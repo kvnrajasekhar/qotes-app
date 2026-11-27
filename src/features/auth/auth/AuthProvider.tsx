@@ -1,21 +1,31 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Platform } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 
+import { registerAuthSessionCallbacks, type AuthTokens } from '../../../core/api/client';
 import { authStorage } from '../../../shared/lib/storage';
 import { SESSION_IDENTITY_KEY } from '../../../shared/lib/session';
+import { refreshAccessToken } from '../api/authApi';
+import { restoreSessionOnBoot } from '../lib/sessionBootstrap';
 
 type AuthContextValue = {
     token: string | null;
     isReady: boolean;
-    signIn: (token: string) => Promise<void>;
+    sessionExpired: boolean;
+    signIn: (tokens: AuthTokens | string) => Promise<void>;
     signOut: () => Promise<void>;
+    expireSession: () => Promise<void>;
+    clearSessionExpired: () => void;
 };
 
 const defaultValue: AuthContextValue = {
     token: null,
     isReady: false,
+    sessionExpired: false,
     signIn: async () => undefined,
     signOut: async () => undefined,
+    expireSession: async () => undefined,
+    clearSessionExpired: () => undefined,
 };
 
 const AuthContext = createContext<AuthContextValue>(defaultValue);
@@ -24,12 +34,47 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const queryClient = useQueryClient();
     const [token, setToken] = useState<string | null>(null);
     const [isReady, setIsReady] = useState(false);
+    const [sessionExpired, setSessionExpired] = useState(false);
+    const sessionExpiredRef = useRef(false);
+
+    const expireSession = useCallback(async () => {
+        if (sessionExpiredRef.current) return;
+        sessionExpiredRef.current = true;
+        try {
+            await authStorage.clear();
+        } finally {
+            setToken(null);
+            queryClient.setQueryData(SESSION_IDENTITY_KEY, null);
+            setSessionExpired(true);
+        }
+    }, [queryClient]);
+
+    const clearSessionExpired = useCallback(() => {
+        sessionExpiredRef.current = false;
+        setSessionExpired(false);
+    }, []);
+
+    useEffect(() => {
+        return registerAuthSessionCallbacks({
+            onTokensRefreshed: (tokens) => {
+                sessionExpiredRef.current = false;
+                setSessionExpired(false);
+                setToken(tokens.accessToken);
+            },
+            onSessionExpired: expireSession,
+        });
+    }, [expireSession]);
 
     useEffect(() => {
         let active = true;
-        authStorage.getTokens()
-            .then(({ accessToken }) => {
-                if (active) setToken(accessToken);
+        restoreSessionOnBoot({
+            getTokens: authStorage.getTokens,
+            refreshTokens: refreshAccessToken,
+            clearTokens: authStorage.clear,
+            isWeb: Platform.OS === 'web',
+        })
+            .then((restoredToken) => {
+                if (active) setToken(restoredToken);
             })
             .catch((error: unknown) => {
                 console.error('Failed to restore authentication state.', error);
@@ -47,13 +92,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         () => ({
             token,
             isReady,
-            signIn: async (next: string) => {
-                await authStorage.setTokens(next);
-                setToken(next);
+            sessionExpired,
+            signIn: async (next: AuthTokens | string) => {
+                const tokens: AuthTokens = typeof next === 'string' ? { accessToken: next } : next;
+                await authStorage.setTokens(tokens.accessToken, tokens.refreshToken);
+                sessionExpiredRef.current = false;
+                setSessionExpired(false);
+                setToken(tokens.accessToken);
                 void queryClient.invalidateQueries({ queryKey: SESSION_IDENTITY_KEY });
                 void queryClient.invalidateQueries({ queryKey: ['feed'] });
             },
             signOut: async () => {
+                sessionExpiredRef.current = false;
+                setSessionExpired(false);
                 try {
                     await authStorage.clear();
                 } finally {
@@ -61,8 +112,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                     queryClient.setQueryData(SESSION_IDENTITY_KEY, null);
                 }
             },
+            expireSession,
+            clearSessionExpired,
         }),
-        [token, isReady, queryClient],
+        [token, isReady, sessionExpired, queryClient, expireSession, clearSessionExpired],
     );
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

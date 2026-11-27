@@ -1,10 +1,12 @@
 import { useEffect } from 'react';
-import { Stack, useRouter, useSegments } from 'expo-router';
+import { type Href, Stack, useGlobalSearchParams, usePathname, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AuthProvider, useAuth } from '../features/auth/auth/AuthProvider';
+import { SessionExpiredSheet } from '../features/auth/components/SessionExpiredSheet';
+import { buildLoginRoute, resolveReturnTo } from '../features/auth/lib/returnTo';
 import { GlobalErrorToast } from '../shared/components/GlobalErrorToast';
 
 SplashScreen.preventAutoHideAsync();
@@ -24,6 +26,7 @@ export default function RootLayout() {
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
           <AuthGate />
+          <SessionExpiredSheet />
           <GlobalErrorToast />
         </AuthProvider>
       </QueryClientProvider>
@@ -32,20 +35,22 @@ export default function RootLayout() {
 }
 
 function AuthGate() {
-  const { token, isReady } = useAuth();
+  const { token, isReady, sessionExpired } = useAuth();
   const router = useRouter();
   const segments = useSegments();
+  const pathname = usePathname();
+  const { returnTo } = useGlobalSearchParams<{ returnTo?: string }>();
 
   useEffect(() => {
     if (isReady) void SplashScreen.hideAsync();
   }, [isReady]);
 
   useEffect(() => {
-    if (!isReady) return;
+    if (!isReady || sessionExpired) return;
 
     const currentSegment = segments[0] as string | undefined;
     const childSegment = segments[1] as string | undefined;
-    // Login lives at /auth; recovery screens live in the (auth) route group.
+    // Login lives at /auth (and /auth/login); recovery screens live in the (auth) route group.
     const inAuthFlow = currentSegment === 'auth' || currentSegment === '(auth)';
     const guestFeedOrProfile =
       currentSegment === '(tabs)' &&
@@ -56,12 +61,14 @@ function AuthGate() {
     if (!token) {
       const guestAccessible = inAuthFlow || guestFeedOrProfile || publicQuoteDetail || publicUserProfile;
       if (!guestAccessible) {
-        router.replace(!currentSegment || currentSegment === 'index' ? '/(tabs)' : '/auth');
+        router.replace(
+          (!currentSegment || currentSegment === 'index' ? '/(tabs)' : buildLoginRoute(pathname)) as Href,
+        );
       }
     } else if (inAuthFlow || !currentSegment) {
-      router.replace('/(tabs)');
+      router.replace(resolveReturnTo(returnTo) as Href);
     }
-  }, [isReady, token, segments, router]);
+  }, [isReady, sessionExpired, token, segments, pathname, returnTo, router]);
 
   if (!isReady) return null;
   return (

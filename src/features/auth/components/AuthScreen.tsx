@@ -20,6 +20,7 @@ import * as authApi from '../api/authApi';
 import { ApiError } from '../api/authApi';
 import { useAuth } from '../auth/AuthProvider';
 import { APP_NAME } from '../config';
+import { navigateAfterLogin } from '../lib/returnTo';
 import {
   EMPTY_VALUES,
   LIMITS,
@@ -65,7 +66,13 @@ type Banner = { tone: 'error' | 'success'; text: string };
 const SPLIT = 900;
 const NARROW = 380;
 
-export default function AuthScreen({ initialMode = 'signin' }: { initialMode?: Mode }) {
+export default function AuthScreen({
+  initialMode = 'signin',
+  returnTo,
+}: {
+  initialMode?: Mode;
+  returnTo?: string;
+}) {
   const router = useRouter();
   const { signIn } = useAuth();
   const { colors: authColors, isDark } = useThemeColors('auth');
@@ -170,11 +177,12 @@ export default function AuthScreen({ initialMode = 'signin' }: { initialMode?: M
         accountCreated = true;
       }
       // The signup response carries no token, so sign in right away with the same credentials.
-      const token = await authApi.signin({
+      const tokens = await authApi.signin({
         identifier: values.username.trim(),
         password: values.password,
       });
-      await signIn(token);
+      await signIn(tokens);
+      navigateAfterLogin(router, returnTo);
     } catch (err) {
       if (accountCreated) {
         // Account exists; only the automatic sign-in failed. Hand over to the sign-in form.

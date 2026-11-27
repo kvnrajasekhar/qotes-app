@@ -1,0 +1,278 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { AxiosError, AxiosHeaders, type AxiosRequestConfig } from 'axios';
+
+import { ApiRequestError, createHttpClient, type TokenStorage } from '../httpClient.ts';
+
+function createMemoryStorage(initial?: { accessToken?: string | null; refreshToken?: string | null }): TokenStorage & {
+  clearedCount: number;
+  savedHistory: Array<{ accessToken: string; refreshToken?: string }>;
+} {
+  let accessToken = initial?.accessToken ?? null;
+  let refreshToken = initial?.refreshToken ?? null;
+  const savedHistory: Array<{ accessToken: string; refreshToken?: string }> = [];
+
+  return {
+    clearedCount: 0,
+    savedHistory,
+    async getTokens() {
+      return { accessToken, refreshToken };
+    },
+    async setTokens(nextAccess, nextRefresh) {
+      accessToken = nextAccess;
+      refreshToken = nextRefresh ?? null;
+      savedHistory.push({ accessToken: nextAccess, refreshToken: nextRefresh });
+    },
+    async clear() {
+      this.clearedCount += 1;
+      accessToken = null;
+      refreshToken = null;
+    },
+  };
+}
+
+function makeAxios401(config: AxiosRequestConfig, message = 'Unauthorized'): AxiosError {
+  return new AxiosError(
+    message,
+    'ERR_BAD_REQUEST',
+    config as never,
+    null,
+    {
+      status: 401,
+      statusText: 'Unauthorized',
+      headers: {},
+      config: config as never,
+      data: { success: false, statusCode: 401, message },
+    },
+  );
+}
+
+test('concurrent 401s trigger a single POST /auth/refresh and retry each request once', async () => {
+  const storage = createMemoryStorage({ accessToken: 'expired-access', refreshToken: 'native-refresh-1' });
+  let refreshCalls = 0;
+  const seenAuthHeaders: Record<string, string[]> = {};
+  let refreshRequestConfig: AxiosRequestConfig | null = null;
+  let sessionExpiredCalls = 0;
+
+  const client = createHttpClient({
+    isWeb: false,
+    requestTimeoutMs: 5000,
+    tokenStorage: storage,
+    axiosInstance: {
+      async request(config: AxiosRequestConfig) {
+        const url = config.url ?? '';
+        if (url === '/auth/refresh') {
+          refreshCalls += 1;
+          refreshRequestConfig = config;
+          // Delay slightly so concurrent callers queue on the single-flight promise
+          await new Promise((r) => setTimeout(r, 15));
+          return {
+            status: 200,
+            data: {
+              success: true,
+              data: { accessToken: 'fresh-access', refreshToken: 'native-refresh-2' },
+            },
+          } as never;
+        }
+
+        const authHeader = (config.headers as Record<string, string>)?.Authorization ?? '';
+        seenAuthHeaders[url] = [...(seenAuthHeaders[url] ?? []), authHeader];
+
+        if (authHeader === 'Bearer expired-access') {
+          throw makeAxios401(config);
+        }
+        return {
+          status: 200,
+          data: { success: true, data: { path: url } },
+        } as never;
+      },
+    },
+  });
+
+  const refreshedTokens: string[] = [];
+  client.registerAuthSessionCallbacks({
+    onTokensRefreshed: (t) => refreshedTokens.push(t.accessToken),
+    onSessionExpired: () => {
+      sessionExpiredCalls += 1;
+    },
+  });
+
+  const results = await Promise.all([
+    client.apiClient.get<{ path: string }>('/feed/following'),
+    client.apiClient.get<{ path: string }>('/user/profile/me'),
+    client.apiClient.get<{ path: string }>('/collections'),
+  ]);
+
+  assert.deepEqual(results, [
+    { path: '/feed/following' },
+    { path: '/user/profile/me' },
+    { path: '/collections' },
+  ]);
+  assert.equal(refreshCalls, 1);
+  assert.equal(sessionExpiredCalls, 0);
+  assert.deepEqual(refreshedTokens, ['fresh-access']);
+  assert.deepEqual(await storage.getTokens(), {
+    accessToken: 'fresh-access',
+    refreshToken: 'native-refresh-2',
+  });
+  assert.equal(
+    (refreshRequestConfig as AxiosRequestConfig | null)?.headers &&
+      ((refreshRequestConfig as AxiosRequestConfig).headers as Record<string, string>)['x-refresh-token'],
+    'native-refresh-1',
+  );
+  assert.deepEqual((refreshRequestConfig as AxiosRequestConfig | null)?.data, {
+    refreshToken: 'native-refresh-1',
+  });
+  assert.deepEqual(seenAuthHeaders['/feed/following'], ['Bearer expired-access', 'Bearer fresh-access']);
+  assert.deepEqual(seenAuthHeaders['/user/profile/me'], ['Bearer expired-access', 'Bearer fresh-access']);
+  assert.deepEqual(seenAuthHeaders['/collections'], ['Bearer expired-access', 'Bearer fresh-access']);
+});
+
+test('second 401 after refresh retries only once and triggers terminal session expiry', async () => {
+  const storage = createMemoryStorage({ accessToken: 'expired-access', refreshToken: 'refresh-1' });
+  let protectedCalls = 0;
+  let refreshCalls = 0;
+  let sessionExpiredCalls = 0;
+
+  const client = createHttpClient({
+    isWeb: false,
+    requestTimeoutMs: 5000,
+    tokenStorage: storage,
+    axiosInstance: {
+      async request(config: AxiosRequestConfig) {
+        if (config.url === '/auth/refresh') {
+          refreshCalls += 1;
+          return {
+            status: 200,
+            data: { success: true, data: { accessToken: 'still-rejected-access' } },
+          } as never;
+        }
+        protectedCalls += 1;
+        throw makeAxios401(config, 'Token still rejected');
+      },
+    },
+  });
+
+  client.registerAuthSessionCallbacks({
+    onSessionExpired: () => {
+      sessionExpiredCalls += 1;
+    },
+  });
+
+  await assert.rejects(
+    () => client.apiClient.get('/user/profile/me'),
+    (err: unknown) => err instanceof ApiRequestError && err.status === 401,
+  );
+
+  assert.equal(refreshCalls, 1);
+  assert.equal(protectedCalls, 2);
+  assert.equal(sessionExpiredCalls, 1);
+  assert.equal(storage.clearedCount, 1);
+  assert.deepEqual(await storage.getTokens(), { accessToken: null, refreshToken: null });
+});
+
+test('terminal refresh 401 clears tokens and invokes session-expired handler', async () => {
+  const storage = createMemoryStorage({ accessToken: 'expired-access', refreshToken: 'invalid-refresh' });
+  let refreshCalls = 0;
+  let sessionExpiredCalls = 0;
+
+  const client = createHttpClient({
+    isWeb: true,
+    requestTimeoutMs: 5000,
+    tokenStorage: storage,
+    axiosInstance: {
+      async request(config: AxiosRequestConfig) {
+        if (config.url === '/auth/refresh') {
+          refreshCalls += 1;
+          assert.equal(config.withCredentials, true);
+          throw makeAxios401(config, 'Invalid refresh token');
+        }
+        throw makeAxios401(config);
+      },
+    },
+  });
+
+  client.registerAuthSessionCallbacks({
+    onSessionExpired: () => {
+      sessionExpiredCalls += 1;
+    },
+  });
+
+  await assert.rejects(
+    () => client.apiClient.post('/quote', { text: 'hello world' }),
+    (err: unknown) => err instanceof ApiRequestError && err.status === 401,
+  );
+
+  assert.equal(refreshCalls, 1);
+  assert.equal(sessionExpiredCalls, 1);
+  assert.equal(storage.clearedCount, 1);
+});
+
+test('unauthenticated endpoints (authenticated: false) do not trigger refresh on 401', async () => {
+  const storage = createMemoryStorage({ accessToken: null, refreshToken: 'refresh-1' });
+  let refreshCalls = 0;
+  let sessionExpiredCalls = 0;
+
+  const client = createHttpClient({
+    isWeb: false,
+    requestTimeoutMs: 5000,
+    tokenStorage: storage,
+    axiosInstance: {
+      async request(config: AxiosRequestConfig) {
+        if (config.url === '/auth/refresh') {
+          refreshCalls += 1;
+        }
+        throw makeAxios401(config, 'Invalid credentials');
+      },
+    },
+  });
+
+  client.registerAuthSessionCallbacks({
+    onSessionExpired: () => {
+      sessionExpiredCalls += 1;
+    },
+  });
+
+  await assert.rejects(
+    () => client.apiClient.post('/auth/login', { identifier: 'u', password: 'p' }, undefined, false),
+    (err: unknown) => err instanceof ApiRequestError && err.status === 401 && err.message === 'Invalid credentials',
+  );
+
+  assert.equal(refreshCalls, 0);
+  assert.equal(sessionExpiredCalls, 0);
+  assert.equal(storage.clearedCount, 0);
+});
+
+test('missing accessToken on authenticated endpoint refreshes once before sending request', async () => {
+  const storage = createMemoryStorage({ accessToken: null, refreshToken: 'native-refresh' });
+  let refreshCalls = 0;
+  let sentAuth = '';
+
+  const client = createHttpClient({
+    isWeb: false,
+    requestTimeoutMs: 5000,
+    tokenStorage: storage,
+    axiosInstance: {
+      async request(config: AxiosRequestConfig) {
+        if (config.url === '/auth/refresh') {
+          refreshCalls += 1;
+          return {
+            status: 200,
+            data: { success: true, data: { accessToken: 'bootstrapped-access' } },
+          } as never;
+        }
+        sentAuth = ((config.headers as AxiosHeaders | Record<string, string>)?.Authorization as string) ?? '';
+        return { status: 200, data: { success: true, data: { ok: true } } } as never;
+      },
+    },
+  });
+
+  const res = await client.apiClient.get<{ ok: boolean }>('/collections');
+  assert.deepEqual(res, { ok: true });
+  assert.equal(refreshCalls, 1);
+  assert.equal(sentAuth, 'Bearer bootstrapped-access');
+  assert.deepEqual(await storage.getTokens(), {
+    accessToken: 'bootstrapped-access',
+    refreshToken: 'native-refresh',
+  });
+});

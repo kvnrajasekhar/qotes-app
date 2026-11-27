@@ -1,7 +1,14 @@
 import type { ImagePickerAsset } from 'expo-image-picker';
 
-import { ApiRequestError, apiClient } from '../../../core/api/client';
+import {
+    ApiRequestError,
+    apiClient,
+    refreshAccessToken as refreshCoreAccessToken,
+    type AuthTokens,
+} from '../../../core/api/client';
 import type { FormValues } from '../lib/validation';
+
+export type { AuthTokens };
 
 const SIGNUP_PATH = '/auth/signup';
 const LOGIN_PATH = '/auth/login';
@@ -56,7 +63,7 @@ export async function signup(values: FormValues, avatar: ImagePickerAsset | null
     await post(SIGNUP_PATH, form);
 }
 
-export async function signin(payload: { identifier: string; password: string }): Promise<string> {
+export async function signin(payload: { identifier: string; password: string }): Promise<AuthTokens> {
     const identifier = payload.identifier.trim();
     if (!identifier) throw new ApiError(400, 'Username or email is required.');
     if (!payload.password) throw new ApiError(400, 'Password is required.');
@@ -69,5 +76,21 @@ export async function signin(payload: { identifier: string; password: string }):
         throw new ApiError(500, 'The server returned an invalid login response.');
     }
 
-    return data.accessToken;
+    return {
+        accessToken: data.accessToken,
+        ...(typeof data.refreshToken === 'string' && data.refreshToken
+            ? { refreshToken: data.refreshToken }
+            : {}),
+    };
+}
+
+export async function refreshAccessToken(): Promise<AuthTokens> {
+    try {
+        return await refreshCoreAccessToken();
+    } catch (error) {
+        if (error instanceof ApiRequestError) {
+            throw new ApiError(error.status, error.message);
+        }
+        throw error;
+    }
 }
