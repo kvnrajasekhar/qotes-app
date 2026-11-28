@@ -1,5 +1,4 @@
-import type { ReactionType } from '../../../features/feed/types/feed.types';
-import { REACTION_TYPES } from '../../../features/feed/types/feed.types';
+import { normalizeReactionType, type ReactionType } from '../../../shared/constants/reactions';
 import type { ReactionUser, ReactionUsersPage } from '../../../features/reactions/types/reaction.types';
 import { ApiRequestError, apiRequest } from '../client';
 
@@ -11,8 +10,8 @@ const str = (v: unknown): string => (typeof v === 'string' ? v : '');
 
 function mapReactionUser(raw: unknown, index: number): ReactionUser | null {
   if (!isRecord(raw)) return null;
-  const type = str(raw.type);
-  if (!(REACTION_TYPES as readonly string[]).includes(type)) return null;
+  const type = normalizeReactionType(raw.type);
+  if (!type) return null;
 
   // The server nests the person under `user` and has used both `avatar` and `avatarUrl`.
   const user = isRecord(raw.user) ? raw.user : raw;
@@ -26,7 +25,7 @@ function mapReactionUser(raw: unknown, index: number): ReactionUser | null {
     userId,
     username,
     ...(avatarUrl ? { avatarUrl } : {}),
-    type: type as ReactionType,
+    type,
     createdAt: str(raw.createdAt),
   };
 }

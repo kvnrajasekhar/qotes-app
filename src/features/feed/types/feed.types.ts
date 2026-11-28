@@ -1,5 +1,6 @@
-export const REACTION_TYPES = ['insightful', 'empowering', 'resonant', 'artistic', 'clap'] as const;
-export type ReactionType = (typeof REACTION_TYPES)[number];
+import { REACTION_TYPES, type ReactionType } from '../../../shared/constants/reactions';
+
+export { REACTION_TYPES, type ReactionType };
 export type ReactionCounts = Record<ReactionType, number>;
 
 export const FEED_CATEGORIES = ['All', 'Philosophy', 'Literature', 'Stoicism', 'Poetry', 'Science', 'Art'] as const;

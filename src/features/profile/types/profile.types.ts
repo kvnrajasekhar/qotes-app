@@ -28,6 +28,8 @@ export interface UserProfile {
   isFollowing: boolean;
   /** Does this user follow the signed-in viewer? */
   followsYou: boolean;
+  /** Has the signed-in viewer blocked this user? */
+  isBlocked?: boolean;
 }
 
 export interface ViewerProfile extends UserProfile {

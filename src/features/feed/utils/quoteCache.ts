@@ -4,7 +4,7 @@ import { quoteKeys } from '../hooks/quoteKeys';
 import type { FeedPage, QuoteItem } from '../types/feed.types';
 
 /** Every cache root that holds paginated lists of quotes. */
-const LIST_ROOTS: readonly QueryKey[] = [['feed'], ['profile', 'quotes'], ['profile', 'saved']];
+const LIST_ROOTS: readonly QueryKey[] = [['feed'], ['profile', 'quotes'], ['profile', 'saved'], ['saved-quotes']];
 
 export type CacheSnapshot = [QueryKey, unknown];
 
@@ -62,6 +62,27 @@ export function patchQuoteEverywhere(
               ),
             })),
           }
+        : old,
+    );
+  }
+}
+
+/** Pure helper: removes quotes created by `blockedUserId` (or echoing a blocked user's quote) from pages. */
+export function filterBlockedUserFromPages(pages: FeedPage[], blockedUserId: string): FeedPage[] {
+  return pages.map((page) => ({
+    ...page,
+    quotes: page.quotes.filter(
+      (q) => q.creator._id !== blockedUserId && q.parent?.creator._id !== blockedUserId,
+    ),
+  }));
+}
+
+/** Removes all cached quotes authored/created by a blocked user across feed and saved lists. */
+export function removeUserQuotesFromCaches(queryClient: QueryClient, blockedUserId: string): void {
+  for (const root of LIST_ROOTS) {
+    queryClient.setQueriesData<InfiniteData<FeedPage>>({ queryKey: root }, (old) =>
+      old && Array.isArray(old.pages)
+        ? { ...old, pages: filterBlockedUserFromPages(old.pages, blockedUserId) }
         : old,
     );
   }

@@ -59,7 +59,15 @@ export function mapProfile(raw: unknown): UserProfile {
     joinedAt: str(raw.createdAt) || undefined,
     isFollowing: raw.isFollowing === true,
     followsYou: raw.followsYou === true,
+    isBlocked: raw.isBlocked === true,
   };
+}
+
+export interface CollectionSummary {
+  _id: string;
+  name: string;
+  isDefault: boolean;
+  itemCount: number;
 }
 
 function mapFollowUser(raw: unknown, kind: FollowListKind, isOwnList: boolean): FollowListUser | null {
@@ -190,23 +198,65 @@ export const userApiV1 = {
     return mapPage(data);
   },
 
-  /** Saved quotes for the signed-in user. A 404 (endpoint not deployed yet) reads as "nothing saved". */
-  async getSavedQuotes(opts: { cursor?: string; limit?: number; signal?: AbortSignal } = {}): Promise<FeedPage> {
+  /** GET /collections: returns the user's default Bookmarks collection. */
+  async getDefaultCollection(signal?: AbortSignal): Promise<CollectionSummary> {
+    const data = await apiRequest<Raw>('/collections', { signal });
+    const list = isRecord(data) && Array.isArray(data.collections) ? data.collections : [];
+    const collections = list
+      .filter((item): item is Raw => isRecord(item) && Boolean(str(item._id)))
+      .map((item) => ({
+        _id: str(item._id),
+        name: str(item.name) || 'Bookmarks',
+        isDefault: item.isDefault === true,
+        itemCount: count(item.itemCount),
+      }));
+    const match = collections.find((c) => c.isDefault) ?? collections[0];
+    if (!match) {
+      throw new ApiRequestError(404, 'Default bookmarks collection not found.');
+    }
+    return match;
+  },
+
+  /** POST /collections/:id/items (409 means already saved — treated as idempotent success). */
+  async addToBookmarks(collectionId: string, quoteId: string): Promise<void> {
     try {
-      const data = await apiRequest<Raw>(withQuery(SAVED_QUOTES_PATH, {
-        cursor: opts.cursor,
-        limit: opts.limit ?? 10,
-      }), {
-        signal: opts.signal,
+      await apiRequest(`/collections/${encodeURIComponent(collectionId)}/items`, {
+        method: 'POST',
+        body: { quoteId },
       });
-      const rows = isRecord(data) ? (data.items ?? data.quotes) : undefined;
-      return mapPage({ quotes: rows, pagination: isRecord(data) ? data.pagination : undefined });
     } catch (err) {
-      if (err instanceof ApiRequestError && err.status === 404) {
-        return { quotes: [], pagination: { cursor: null, hasMore: false } };
-      }
+      if (err instanceof ApiRequestError && err.status === 409) return;
       throw err;
     }
+  },
+
+  /** DELETE /collections/:id/items/:quoteId (404 means already removed — treated as idempotent success). */
+  async removeFromBookmarks(collectionId: string, quoteId: string): Promise<void> {
+    try {
+      await apiRequest(`/collections/${encodeURIComponent(collectionId)}/items/${encodeURIComponent(quoteId)}`, {
+        method: 'DELETE',
+      });
+    } catch (err) {
+      if (err instanceof ApiRequestError && err.status === 404) return;
+      throw err;
+    }
+  },
+
+  /** GET /collections/default/items: saved quotes for the signed-in user. */
+  async getSavedQuotes(opts: { cursor?: string; limit?: number; signal?: AbortSignal } = {}): Promise<FeedPage> {
+    const data = await apiRequest<Raw>(withQuery(SAVED_QUOTES_PATH, {
+      cursor: opts.cursor,
+      limit: opts.limit ?? 10,
+    }), {
+      signal: opts.signal,
+    });
+    const rows = isRecord(data) ? (data.items ?? data.quotes) : undefined;
+    return mapPage({ quotes: rows, pagination: isRecord(data) ? data.pagination : undefined });
+  },
+
+  /** DELETE /user/profile/me */
+  async deleteAccount(): Promise<void> {
+    await apiRequest('/user/profile/me', { method: 'DELETE' });
   },
 
   /** GET /user/suggested/public: most-followed writers; used by the "Your feed is quiet" state. */

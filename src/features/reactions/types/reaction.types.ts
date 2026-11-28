@@ -1,6 +1,6 @@
-export const REACTION_TYPES = ['insightful', 'empowering', 'resonant', 'artistic', 'clap'] as const;
+import { REACTION_TYPES, type ReactionType } from '../../../shared/constants/reactions';
 
-export type ReactionType = (typeof REACTION_TYPES)[number];
+export { REACTION_TYPES, type ReactionType };
 export type ReactionFilter = 'all' | ReactionType;
 
 export interface ReactionUser {

@@ -7,6 +7,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../../auth';
 import { safetyApiV1 } from '../../../core/api/v1/safety.api';
 import { userApiV1 } from '../../../core/api/v1/user.api';
+import { ReportSheet, type ReportReason, type ReportTarget } from '../../../shared/components/ReportSheet';
+import { useToggleSave } from '../../collections';
 import { LoginPromptCard } from '../components/LoginPromptCard';
 import { QuoteOverflowSheet } from '../components/QuoteOverflowSheet';
 import { ReactionPickerSheet } from '../../reactions/components/ReactionPickerSheet';
@@ -61,7 +63,9 @@ export function useQuoteInteractions(): { handlers: QuoteHandlers; sheets: React
   const [reactingId, setReactingId] = useState<string | null>(null);
   const [requoting, setRequoting] = useState<QuoteItem | null>(null);
   const [overflowQuote, setOverflowQuote] = useState<QuoteItem | null>(null);
+  const [reportTarget, setReportTarget] = useState<ReportTarget | null>(null);
   const [authPromptAction, setAuthPromptAction] = useState<string | null>(null);
+  const toggleSave = useToggleSave();
   const isOwnQuote =
     !overflowQuote || !token
       ? false
@@ -90,6 +94,16 @@ export function useQuoteInteractions(): { handlers: QuoteHandlers; sheets: React
 
   const onPressReact = useCallback((quote: QuoteItem) => setReactingId(quote._id), []);
   const onPressRepost = useCallback((quote: QuoteItem) => setRequoting(quote), []);
+  const onToggleSave = useCallback(
+    (quote: QuoteItem, nextSaved: boolean) => {
+      if (!token) {
+        setAuthPromptAction('save quotes');
+        return;
+      }
+      toggleSave.mutate({ quote, nextSaved });
+    },
+    [token, toggleSave],
+  );
   const onPressMore = useCallback((quote: QuoteItem) => setOverflowQuote(quote), []);
   const onEdit = useCallback(
     (quote: QuoteItem) => {
@@ -116,6 +130,20 @@ export function useQuoteInteractions(): { handlers: QuoteHandlers; sheets: React
     },
     [saveNotInterested.mutateAsync, token],
   );
+  const onReportQuote = useCallback((quote: QuoteItem) => {
+    setReportTarget({ targetType: 'quote', targetId: quote._id, label: 'this quote' });
+  }, []);
+  const onSubmitQuoteReport = useCallback(
+    async (reason?: ReportReason) => {
+      if (!reportTarget) return;
+      await safetyApiV1.reportContent({
+        targetType: reportTarget.targetType,
+        targetId: reportTarget.targetId,
+        ...(reason ? { reason } : {}),
+      });
+    },
+    [reportTarget],
+  );
   const onReport = useCallback(
     async (quote: QuoteItem, reason?: string) => {
       await reportUser.mutateAsync({
@@ -132,8 +160,8 @@ export function useQuoteInteractions(): { handlers: QuoteHandlers; sheets: React
   }, []);
 
   const handlers = useMemo<QuoteHandlers>(
-    () => ({ onPressReact, onPressRepost, onPressMore, onPressQuote, onPressUser }),
-    [onPressMore, onPressReact, onPressRepost, onPressQuote, onPressUser],
+    () => ({ onPressReact, onPressRepost, onToggleSave, onPressMore, onPressQuote, onPressUser }),
+    [onPressMore, onPressReact, onPressRepost, onToggleSave, onPressQuote, onPressUser],
   );
 
   const sheets = (
@@ -148,8 +176,10 @@ export function useQuoteInteractions(): { handlers: QuoteHandlers; sheets: React
         onShare={onShare}
         onCopyLink={onCopyLink}
         onNotInterested={onNotInterested}
+        onReportQuote={onReportQuote}
         onReport={onReport}
       />
+      <ReportSheet target={reportTarget} onClose={() => setReportTarget(null)} onSubmit={onSubmitQuoteReport} />
       <LoginPromptCard
         visible={authPromptAction !== null}
         action={authPromptAction ?? 'react'}

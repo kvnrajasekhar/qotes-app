@@ -16,6 +16,7 @@ type QuoteOverflowSheetProps = {
   onShare: (quote: QuoteItem) => Promise<void>;
   onCopyLink: (quote: QuoteItem) => Promise<void>;
   onNotInterested: (quote: QuoteItem) => Promise<void>;
+  onReportQuote: (quote: QuoteItem) => void;
   onReport: (quote: QuoteItem, reason?: string) => Promise<void>;
 };
 
@@ -53,6 +54,7 @@ export function QuoteOverflowSheet({
   onShare,
   onCopyLink,
   onNotInterested,
+  onReportQuote,
   onReport,
 }: QuoteOverflowSheetProps) {
   const { colors } = useThemeColors('app');
@@ -199,6 +201,16 @@ export function QuoteOverflowSheet({
                       onPress={() => quote && void run(() => onNotInterested(quote))}
                     />
                   ) : null}
+                  <MenuAction
+                    label="Report quote"
+                    Icon={Flag}
+                    disabled={pending}
+                    onPress={() => {
+                      if (!quote) return;
+                      onClose();
+                      onReportQuote(quote);
+                    }}
+                  />
                   <MenuAction
                     label={`Report @${username}`}
                     Icon={Flag}

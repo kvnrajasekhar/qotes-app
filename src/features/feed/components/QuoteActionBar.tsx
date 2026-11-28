@@ -66,11 +66,9 @@ function QuoteActionBarBase({ quote, variant = 'inline', onPressReact, onPressRe
   const { colors } = useThemeColors('app');
   const stacked = variant === 'stacked';
 
-  const [saved, setSaved] = useState(quote.isSaved === true);
   const [copied, setCopied] = useState(false);
   const copiedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => setSaved(quote.isSaved === true), [quote.isSaved]);
   useEffect(
     () => () => {
       if (copiedTimer.current) clearTimeout(copiedTimer.current);
@@ -78,13 +76,12 @@ function QuoteActionBarBase({ quote, variant = 'inline', onPressReact, onPressRe
     [],
   );
 
+  const saved = quote.isSaved === true;
   const reactionTotal = REACTION_TYPES.reduce((sum, type) => sum + (quote.reactions[type] ?? 0), 0);
-  const savesCount = Math.max(0, quote.savesCount + (saved ? 1 : 0) - (quote.isSaved ? 1 : 0));
+  const savesCount = Math.max(0, quote.savesCount);
 
   const handleSave = useCallback(() => {
-    const next = !saved;
-    setSaved(next);
-    onToggleSave?.(quote, next);
+    onToggleSave?.(quote, !saved);
   }, [saved, quote, onToggleSave]);
 
   const handleCopy = useCallback(async () => {

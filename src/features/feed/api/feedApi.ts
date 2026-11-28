@@ -1,4 +1,5 @@
 import { ApiRequestError, apiClient } from '../../../core/api/client';
+import { normalizeReactionType } from '../../../shared/constants/reactions';
 import {
   REACTION_TYPES,
   type FeedCategory,
@@ -39,14 +40,22 @@ const asCount = (v: unknown): number => (typeof v === 'number' && Number.isFinit
 
 function mapReactions(v: unknown): ReactionCounts {
   const src = isRecord(v) ? v : {};
-  return REACTION_TYPES.reduce((acc, type) => {
-    acc[type] = asCount(src[type]);
+  const counts = REACTION_TYPES.reduce((acc, type) => {
+    acc[type] = 0;
     return acc;
   }, {} as ReactionCounts);
+
+  for (const [key, value] of Object.entries(src)) {
+    const normalized = normalizeReactionType(key);
+    if (normalized) {
+      counts[normalized] += asCount(value);
+    }
+  }
+  return counts;
 }
 
 function mapUserReaction(v: unknown): ReactionType | null {
-  return typeof v === 'string' && (REACTION_TYPES as readonly string[]).includes(v) ? (v as ReactionType) : null;
+  return normalizeReactionType(v);
 }
 
 function mapCreator(v: unknown): QuoteCreator {
@@ -80,6 +89,8 @@ function mapQuoteAt(raw: unknown, depth: number): QuoteItem | null {
 
   const parentRaw = raw.parentQuote ?? raw.parent;
   const parent = depth === 0 && isRecord(parentRaw) ? mapQuoteAt(parentRaw, 1) : null;
+  const viewer = isRecord(raw.viewer) ? raw.viewer : null;
+  const viewerEchoId = viewer ? asString(viewer.echoId) : '';
 
   return {
     _id,
@@ -89,15 +100,15 @@ function mapQuoteAt(raw: unknown, depth: number): QuoteItem | null {
     category: asString(raw.category),
     tags: mapTags(raw.tags ?? raw.hashtags),
     reactions: mapReactions(raw.reactions),
-    userReaction: mapUserReaction(raw.userReaction),
+    userReaction: mapUserReaction(viewer?.reaction ?? raw.userReaction),
     savesCount: asCount(raw.savesCount ?? raw.saves),
     repostsCount: asCount(raw.repostsCount ?? raw.requotes),
-    isSaved: raw.isSaved === true,
+    isSaved: (viewer?.isSaved ?? raw.isSaved) === true,
     createdAt: asString(raw.createdAt),
     isRequote,
     parentQuoteId: asString(raw.parentQuoteId) || parent?._id || undefined,
     parent: parent ?? undefined,
-    viewerRequoted: raw.viewerRequoted === true,
+    viewerRequoted: raw.viewerRequoted === true || Boolean(viewerEchoId),
   };
 }
 

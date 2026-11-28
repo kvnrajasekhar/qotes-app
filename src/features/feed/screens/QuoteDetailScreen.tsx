@@ -299,6 +299,7 @@ export function QuoteDetailScreen({ id }: QuoteDetailScreenProps) {
             variant="stacked"
             onPressReact={handlers.onPressReact}
             onPressRepost={handlers.onPressRepost}
+            onToggleSave={handlers.onToggleSave}
           />
         </View>
       </View>

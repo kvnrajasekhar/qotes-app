@@ -2,6 +2,7 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
 import { userApiV1 } from '../../../core/api/v1/user.api';
+import { SAVED_QUOTES_KEY } from '../../collections';
 import type { QuoteItem } from '../../feed/types/feed.types';
 import type { ProfileTabKey } from '../types/profile.types';
 import { profileKeys } from './profileKeys';
@@ -10,7 +11,7 @@ const PAGE_SIZE = 20;
 
 export function useProfileQuotes(userId: string, tab: ProfileTabKey) {
   const query = useInfiniteQuery({
-    queryKey: [...profileKeys.quotes(userId), tab],
+    queryKey: tab === 'saved' ? SAVED_QUOTES_KEY : [...profileKeys.quotes(userId), tab],
     enabled: Boolean(userId),
     initialPageParam: undefined as string | undefined,
     queryFn: ({ pageParam, signal }) => {
