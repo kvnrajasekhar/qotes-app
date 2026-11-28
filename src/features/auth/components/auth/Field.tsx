@@ -12,6 +12,7 @@ type Props = {
     label: string;
     value: string;
     onChangeText: (text: string) => void;
+    onFocus?: () => void;
     onBlur?: () => void;
     error?: string;
     hint?: string;
@@ -34,6 +35,7 @@ export const Field = forwardRef<InputHandle, Props>(function Field(
         label,
         value,
         onChangeText,
+        onFocus,
         onBlur,
         error,
         hint,
@@ -67,6 +69,7 @@ export const Field = forwardRef<InputHandle, Props>(function Field(
 
     const handleFocus = () => {
         setIsFocused(true);
+        onFocus?.();
     };
 
     // Border color: Crisp pure white in dark mode, sky blue when focused in light mode, neutral slate when idle

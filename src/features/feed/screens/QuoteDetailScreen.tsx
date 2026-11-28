@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, Text, View, type ListRenderItem } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ListSkeleton } from '../../../shared/components/ListSkeleton';
 import { MonogramAvatar } from '../../../shared/components/MonogramAvatar';
 import { useTheme } from '../../../shared/hooks/useTheme';
 import { fonts } from '../../../shared/tokens/typography';
@@ -209,9 +210,7 @@ export function QuoteDetailScreen({ id }: QuoteDetailScreenProps) {
 
   const footer =
     tab !== 'reflections' ? null : reflections.isLoading ? (
-      <View className="py-12">
-        <ActivityIndicator color={colors.textMuted} />
-      </View>
+      <ListSkeleton variant="quote" count={2} />
     ) : reflections.isError && reflections.reflections.length === 0 ? (
       <View className="items-center px-8 py-12">
         <Text className="text-center text-[14px] text-neutral-600 dark:text-neutral-400">

@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, Text, View, type ListRenderItem } from 'react-native';
 
+import { ListSkeleton } from '../../../shared/components/ListSkeleton';
 import { useThemeColors } from '../../../shared/hooks/useTheme';
 import { QuoteFeedItem } from '../../feed/components/QuoteFeedItem';
 import { useQuoteInteractions } from '../../feed/hooks/useQuoteInteractions';
@@ -86,11 +87,7 @@ export function ProfileContent({ profile, top, header, tabs, onRefreshProfile }:
 
   const footer = (() => {
     if (stream.isLoading) {
-      return (
-        <View className="py-12">
-          <ActivityIndicator color={colors.textMuted} />
-        </View>
-      );
+      return <ListSkeleton variant="quote" count={3} />;
     }
     if (stream.isError && stream.quotes.length === 0) {
       return (

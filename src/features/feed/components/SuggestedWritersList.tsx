@@ -1,8 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
+import { ListSkeleton } from '../../../shared/components/ListSkeleton';
 import { MonogramAvatar } from '../../../shared/components/MonogramAvatar';
 import { useThemeColors } from '../../../shared/hooks/useTheme';
 import { FollowButton } from '../../profile/components/FollowButton';
@@ -15,7 +16,6 @@ import { formatCount } from '../utils/format';
 export function SuggestedWritersList() {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { colors } = useThemeColors('app');
   const { writers, isLoading } = useSuggestedWriters();
   const toggle = useFollowToggle();
   const [followState, setFollowState] = useState<Record<string, boolean>>({});
@@ -46,11 +46,7 @@ export function SuggestedWritersList() {
   };
 
   if (isLoading) {
-    return (
-      <View className="py-8">
-        <ActivityIndicator color={colors.textMuted} />
-      </View>
-    );
+    return <ListSkeleton variant="user" count={3} />;
   }
   if (writers.length === 0) return null;
 

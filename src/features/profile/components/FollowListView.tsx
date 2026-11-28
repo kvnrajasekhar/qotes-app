@@ -1,9 +1,10 @@
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, Text, View, type ListRenderItem } from 'react-native';
+import { Pressable, Text, View, type ListRenderItem } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { LazyFlatList } from '../../../shared/components/LazyFlatList';
 import { useThemeColors } from '../../../shared/hooks/useTheme';
 import { formatCount } from '../../feed/utils/format';
 import { useCurrentIdentity } from '../hooks/useCurrentIdentity';
@@ -24,26 +25,12 @@ export function FollowListView({ username, kind }: FollowListViewProps) {
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useThemeColors('app');
   const { identity } = useCurrentIdentity();
-  const [pulling, setPulling] = useState(false);
   const [pendingId, setPendingId] = useState<string | null>(null);
 
   const list = useFollowList(username, kind);
   const toggle = useFollowToggle();
 
   const goBack = useCallback(() => (router.canGoBack() ? router.back() : router.replace('/')), [router]);
-
-  const onRefresh = useCallback(async () => {
-    setPulling(true);
-    try {
-      await list.refetch();
-    } finally {
-      setPulling(false);
-    }
-  }, [list]);
-
-  const onEndReached = useCallback(() => {
-    if (list.hasNextPage && !list.isFetchingNextPage) void list.fetchNextPage();
-  }, [list]);
 
   const onToggleFollow = useCallback(
     (user: FollowListUser) => {
@@ -118,22 +105,22 @@ export function FollowListView({ username, kind }: FollowListViewProps) {
       </View>
 
       <View className="w-full max-w-md flex-1 self-center">
-        <FlatList
+        <LazyFlatList
           data={list.users}
           renderItem={renderItem}
           keyExtractor={keyExtractor}
-          onEndReached={onEndReached}
-          onEndReachedThreshold={0.5}
-          refreshControl={
-            <RefreshControl
-              refreshing={pulling}
-              onRefresh={onRefresh}
-              tintColor={colors.text}
-              colors={[colors.text]}
-              progressBackgroundColor={colors.background}
-            />
-          }
-          ListEmptyComponent={
+          isLoading={list.isLoading}
+          isError={list.isError}
+          error={list.error}
+          hasNextPage={Boolean(list.hasNextPage)}
+          isFetchingNextPage={list.isFetchingNextPage}
+          fetchNextPage={list.fetchNextPage}
+          refetch={list.refetch}
+          skeletonVariant="user"
+          skeletonCount={6}
+          bottomPadding={insets.bottom + 16}
+          initialNumToRender={12}
+          empty={
             <View className="items-center px-8 py-20">
               <Text className="text-center text-[15px] leading-6 text-neutral-600 dark:text-neutral-400">
                 {kind === 'followers'
@@ -142,17 +129,6 @@ export function FollowListView({ username, kind }: FollowListViewProps) {
               </Text>
             </View>
           }
-          ListFooterComponent={
-            list.isFetchingNextPage ? (
-              <View className="py-6">
-                <ActivityIndicator color={colors.textMuted} />
-              </View>
-            ) : undefined
-          }
-          contentContainerStyle={list.users.length === 0 ? { flexGrow: 1 } : { paddingBottom: insets.bottom + 16 }}
-          initialNumToRender={12}
-          windowSize={9}
-          showsVerticalScrollIndicator={false}
         />
       </View>
     </View>

@@ -1,9 +1,10 @@
 import { useRouter } from 'expo-router';
 import { X } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, ScrollView, Text, View, type ListRenderItem } from 'react-native';
+import { Pressable, ScrollView, Text, View, type ListRenderItem } from 'react-native';
 
 import { BottomSheet } from '../../../shared/components/BottomSheet';
+import { LazyFlatList } from '../../../shared/components/LazyFlatList';
 import { MonogramAvatar } from '../../../shared/components/MonogramAvatar';
 import { useThemeColors } from '../../../shared/hooks/useTheme';
 import { formatRelativeTime } from '../../../shared/utils/date-formatter';
@@ -127,42 +128,28 @@ export function ReactionUsersSheet({ quoteId, reactions, onClose }: ReactionUser
         })}
       </ScrollView>
 
-      <FlatList
+      <LazyFlatList
         data={list.users}
         renderItem={renderItem}
         keyExtractor={keyExtractor}
-        onEndReached={() => {
-          if (list.hasNextPage && !list.isFetchingNextPage) void list.fetchNextPage();
-        }}
-        onEndReachedThreshold={0.5}
-        ListEmptyComponent={
-          list.isLoading ? (
-            <View className="py-12">
-              <ActivityIndicator color={colors.textMuted} />
-            </View>
-          ) : (
-            <View className="items-center px-8 py-12">
-              <Text className="text-center text-[14px] text-neutral-500 dark:text-neutral-400">
-                {list.isError
-                  ? (list.error instanceof Error ? list.error.message : 'Could not load reactions.')
-                  : 'No reactions here yet.'}
-              </Text>
-              {list.isError ? (
-                <Text onPress={() => void list.refetch()} className="mt-3 text-[14px] font-bold text-neutral-900 underline dark:text-neutral-100">
-                  Try again
-                </Text>
-              ) : null}
-            </View>
-          )
+        isLoading={list.isLoading}
+        isError={list.isError}
+        error={list.error}
+        hasNextPage={Boolean(list.hasNextPage)}
+        isFetchingNextPage={list.isFetchingNextPage}
+        fetchNextPage={list.fetchNextPage}
+        refetch={list.refetch}
+        enableRefresh={false}
+        skeletonVariant="user"
+        skeletonCount={4}
+        bottomPadding={16}
+        empty={
+          <View className="items-center px-8 py-12">
+            <Text className="text-center text-[14px] text-neutral-500 dark:text-neutral-400">
+              No reactions here yet.
+            </Text>
+          </View>
         }
-        ListFooterComponent={
-          list.isFetchingNextPage ? (
-            <View className="py-4">
-              <ActivityIndicator color={colors.textMuted} />
-            </View>
-          ) : undefined
-        }
-        showsVerticalScrollIndicator={false}
       />
     </BottomSheet>
   );

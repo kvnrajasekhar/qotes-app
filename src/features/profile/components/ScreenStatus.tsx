@@ -1,6 +1,6 @@
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
-import { useThemeColors } from '../../../shared/hooks/useTheme';
+import { ListSkeleton } from '../../../shared/components/ListSkeleton';
 import { fonts } from '../../../shared/tokens/typography';
 
 type ScreenStatusProps =
@@ -17,12 +17,10 @@ type ScreenStatusProps =
 
 /** Full-screen loading / error / not-found state shared by the profile screens. */
 export function ScreenStatus(props: ScreenStatusProps) {
-  const { colors } = useThemeColors('app');
-
   if (props.kind === 'loading') {
     return (
-      <View className="flex-1 items-center justify-center bg-white dark:bg-black">
-        <ActivityIndicator color={colors.text} />
+      <View className="flex-1 justify-center bg-white pt-12 dark:bg-black">
+        <ListSkeleton variant="quote" count={4} />
       </View>
     );
   }

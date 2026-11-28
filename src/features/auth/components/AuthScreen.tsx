@@ -1,6 +1,6 @@
 import type { ImagePickerAsset } from 'expo-image-picker';
 import { useRouter } from 'expo-router';
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -92,6 +92,16 @@ export default function AuthScreen({
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const inputs = useRef<Partial<Record<FieldName, InputHandle | null>>>({});
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const fieldPositions = useRef<Partial<Record<FieldName, number>>>({});
+
+  const scrollToField = (name: FieldName) => {
+    const y = fieldPositions.current[name];
+    if (y === undefined) return;
+    setTimeout(() => {
+      scrollRef.current?.scrollTo({ y: Math.max(0, y - 40), animated: true });
+    }, 120);
+  };
 
   const copy = COPY[mode];
   const isSignup = mode === 'signup';
@@ -122,6 +132,7 @@ export default function AuthScreen({
     },
     value: values[name],
     onChangeText: (t: string) => setField(name, t),
+    onFocus: () => scrollToField(name),
     onBlur: () => setTouched((t) => ({ ...t, [name]: true })),
     error: shown(name),
   });
@@ -224,17 +235,20 @@ export default function AuthScreen({
             paddingTop: insets.top + 48,
             paddingBottom: insets.bottom + 48,
           }}
-          className="justify-between bg-signal px-12"
+          className="justify-center bg-signal px-12"
         >
-          <Wordmark onColor />
+          <Wordmark size={96} />
         </View>
       )}
 
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 16}
         className="flex-1"
       >
         <ScrollView
+          ref={scrollRef}
+          automaticallyAdjustKeyboardInsets
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
           showsVerticalScrollIndicator={false}
@@ -244,11 +258,11 @@ export default function AuthScreen({
             justifyContent: 'center',
             paddingHorizontal: isSplit ? 48 : 20,
             paddingTop: insets.top + 24,
-            paddingBottom: insets.bottom + 32,
+            paddingBottom: insets.bottom + 48,
           }}
         >
           <View className="w-full max-w-[460px] gap-6">
-            {!isSplit && <Wordmark />}
+            {!isSplit && <Wordmark size={Math.min(80, Math.max(56, Math.round(width * 0.17)))} />}
 
             <View className="gap-2">
               <Text
@@ -331,20 +345,31 @@ export default function AuthScreen({
               />
 
               {isSignup && (
-                <Field
-                  label="Email"
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  autoComplete="email"
-                  textContentType="emailAddress"
-                  returnKeyType="next"
-                  onSubmitEditing={() => focusNext('email')}
-                  {...bind('email')}
-                />
+                <View
+                  onLayout={(e) => {
+                    fieldPositions.current.email = e.nativeEvent.layout.y;
+                  }}
+                >
+                  <Field
+                    label="Email"
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    autoComplete="email"
+                    textContentType="emailAddress"
+                    returnKeyType="next"
+                    onSubmitEditing={() => focusNext('email')}
+                    {...bind('email')}
+                  />
+                </View>
               )}
 
-              <View className="gap-2.5">
+              <View
+                className="gap-2.5"
+                onLayout={(e) => {
+                  fieldPositions.current.password = e.nativeEvent.layout.y;
+                }}
+              >
                 <Field
                   label="Password"
                   secureTextEntry={!showPassword}
@@ -361,14 +386,20 @@ export default function AuthScreen({
               </View>
 
               {isSignup && (
-                <Field
-                  label="Bio (optional)"
-                  multiline
-                  maxLength={LIMITS.bio}
-                  autoCapitalize="sentences"
-                  counter={`${values.bio.length}/${LIMITS.bio}`}
-                  {...bind('bio')}
-                />
+                <View
+                  onLayout={(e) => {
+                    fieldPositions.current.bio = e.nativeEvent.layout.y;
+                  }}
+                >
+                  <Field
+                    label="Bio (optional)"
+                    multiline
+                    maxLength={LIMITS.bio}
+                    autoCapitalize="sentences"
+                    counter={`${values.bio.length}/${LIMITS.bio}`}
+                    {...bind('bio')}
+                  />
+                </View>
               )}
             </View>
 
@@ -432,19 +463,15 @@ export default function AuthScreen({
 
 /* ---------- small local pieces ---------- */
 
-function Wordmark({ onColor = false }: { onColor?: boolean }) {
+function Wordmark({ size = 72 }: { size?: number }) {
   return (
-    <View className="flex-row items-center gap-2.5">
+    <View className="items-center justify-center py-1">
       <Image
         source={BrandLogo}
         resizeMode="contain"
-        className="h-8 w-8"
+        accessibilityLabel={APP_NAME}
+        style={{ width: size, height: size }}
       />
-      <Text
-        className="font-display text-[24px] font-bold tracking-tight text-black dark:text-white"
-      >
-        {APP_NAME}
-      </Text>
     </View>
   );
 }
