@@ -19,13 +19,16 @@ type ProfileHeaderProps = {
 };
 
 function Metric({ value, label, onPress }: { value: number; label: string; onPress?: () => void }) {
+  const { colors } = useThemeColors('app');
   const content = (
-    <Text className="text-[14px] text-neutral-600 dark:text-neutral-400">
-      <Text style={{ fontVariant: ['tabular-nums'] }} className="font-bold text-neutral-900 dark:text-neutral-100">
+    <View className="flex-row items-baseline gap-1">
+      <Text style={{ color: colors.text, fontVariant: ['tabular-nums'] }} className="text-[14px] font-bold">
         {formatCount(value)}
       </Text>
-      {` ${label}`}
-    </Text>
+      <Text style={{ color: colors.textMuted }} className="text-[14px]">
+        {label}
+      </Text>
+    </View>
   );
   if (!onPress) return content;
   return (
