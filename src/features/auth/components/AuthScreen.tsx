@@ -1,5 +1,5 @@
 import type { ImagePickerAsset } from 'expo-image-picker';
-import { useRouter } from 'expo-router';
+import { type Href, useRouter } from 'expo-router';
 import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import {
   ActivityIndicator,
@@ -451,6 +451,39 @@ export default function AuthScreen({
               >
                 <Text style={{ color: authColors.text }} className="font-body-semibold text-[15px]">  
                   {copy.switchAction}
+                </Text>
+              </Pressable>
+            </View>
+
+            <View className="flex-row flex-wrap items-center justify-center gap-x-3 pt-1">
+              <Pressable
+                onPress={() => router.push('/settings/legal?doc=terms' as Href)}
+                accessibilityRole="link"
+                accessibilityLabel="Terms of Service"
+                className="min-h-11 justify-center px-1 active:opacity-70"
+              >
+                <Text style={{ color: authColors.textMuted }} className="text-[12px] underline">
+                  Terms
+                </Text>
+              </Pressable>
+              <Pressable
+                onPress={() => router.push('/settings/legal?doc=privacy' as Href)}
+                accessibilityRole="link"
+                accessibilityLabel="Privacy Policy"
+                className="min-h-11 justify-center px-1 active:opacity-70"
+              >
+                <Text style={{ color: authColors.textMuted }} className="text-[12px] underline">
+                  Privacy Policy
+                </Text>
+              </Pressable>
+              <Pressable
+                onPress={() => router.push('/settings/legal?doc=guidelines' as Href)}
+                accessibilityRole="link"
+                accessibilityLabel="Community Guidelines"
+                className="min-h-11 justify-center px-1 active:opacity-70"
+              >
+                <Text style={{ color: authColors.textMuted }} className="text-[12px] underline">
+                  Community Guidelines
                 </Text>
               </Pressable>
             </View>
