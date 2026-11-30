@@ -1,0 +1,43 @@
+{
+  "cli": {
+    "version": ">= 13.0.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_ENABLE_IMAGE_GENERATION": "false",
+        "EXPO_PUBLIC_FEED_DEV_FALLBACK": "true"
+      }
+    },
+    "preview": {
+      "distribution": "internal",
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://qotes-server.onrender.com",
+        "EXPO_PUBLIC_SOCIAL_SHARE_URL": "https://qotes.com",
+        "EXPO_PUBLIC_ENABLE_IMAGE_GENERATION": "false",
+        "EXPO_PUBLIC_FEED_DEV_FALLBACK": "false"
+      }
+    },
+    "production": {
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://qotes-server.onrender.com",
+        "EXPO_PUBLIC_SOCIAL_SHARE_URL": "https://qotes.com",
+        "EXPO_PUBLIC_ENABLE_IMAGE_GENERATION": "false",
+        "EXPO_PUBLIC_FEED_DEV_FALLBACK": "false"
+      }
+    }
+  },
+  "submit": {
+    "production": {
+      "ios": {},
+      "android": {
+        "track": "internal"
+      }
+    }
+  }
+}
