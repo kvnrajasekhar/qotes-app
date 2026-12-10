@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { Platform, View } from 'react-native';
 import { type Href, Stack, useGlobalSearchParams, usePathname, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -7,6 +8,9 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '../features/auth/auth/AuthProvider';
 import { SessionExpiredSheet } from '../features/auth/components/SessionExpiredSheet';
 import { buildLoginRoute, resolveReturnTo } from '../features/auth/lib/returnTo';
+import { ReducedMotionProvider, useReducedMotion } from './navigation/ReducedMotion';
+import { renderWebScreen } from './navigation/WebScreenTransition';
+import { useThemeColors } from '../shared/hooks/useTheme';
 import { GlobalErrorToast } from '../shared/components/GlobalErrorToast';
 
 SplashScreen.preventAutoHideAsync();
@@ -24,11 +28,13 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
-        <AuthProvider>
-          <AuthGate />
-          <SessionExpiredSheet />
-          <GlobalErrorToast />
-        </AuthProvider>
+        <ReducedMotionProvider>
+          <AuthProvider>
+            <AuthGate />
+            <SessionExpiredSheet />
+            <GlobalErrorToast />
+          </AuthProvider>
+        </ReducedMotionProvider>
       </QueryClientProvider>
     </SafeAreaProvider>
   );
@@ -39,6 +45,8 @@ function AuthGate() {
   const router = useRouter();
   const segments = useSegments();
   const pathname = usePathname();
+  const reducedMotion = useReducedMotion();
+  const { colors } = useThemeColors(segments[0] === 'auth' || segments[0] === '(auth)' ? 'auth' : 'app');
   const { returnTo } = useGlobalSearchParams<{ returnTo?: string }>();
 
   useEffect(() => {
@@ -62,7 +70,12 @@ function AuthGate() {
 
     if (!token) {
       const guestAccessible =
-        inAuthFlow || guestFeedOrProfile || publicQuoteDetail || publicUserProfile || publicLegal || publicSearch;
+        inAuthFlow ||
+        guestFeedOrProfile ||
+        publicQuoteDetail ||
+        publicUserProfile ||
+        publicLegal ||
+        publicSearch;
       if (!guestAccessible) {
         router.replace(
           (!currentSegment || currentSegment === 'index' ? '/(tabs)' : buildLoginRoute(pathname)) as Href,
@@ -75,9 +88,25 @@ function AuthGate() {
 
   if (!isReady) return null;
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="compose" options={{ presentation: 'modal' }} />
-      <Stack.Screen name="requote/[id]" options={{ presentation: 'modal' }} />
-    </Stack>
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
+      <Stack
+        screenLayout={Platform.OS === 'web' ? renderWebScreen : undefined}
+        screenOptions={{
+          headerShown: false,
+          animation: reducedMotion ? 'none' : 'fade',
+          animationDuration: reducedMotion ? 0 : 320,
+          contentStyle: { backgroundColor: colors.background },
+        }}
+      >
+        <Stack.Screen
+          name="compose"
+          options={{ presentation: 'modal', animation: reducedMotion ? 'none' : 'slide_from_bottom' }}
+        />
+        <Stack.Screen
+          name="requote/[id]"
+          options={{ presentation: 'modal', animation: reducedMotion ? 'none' : 'slide_from_bottom' }}
+        />
+      </Stack>
+    </View>
   );
 }
