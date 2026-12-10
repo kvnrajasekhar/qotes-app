@@ -13,7 +13,7 @@ type CompositeQuoteCardProps = {
   /** A requote with commentary: `text` is the commentary, `parent` is the root quote. */
   quote: QuoteItem;
   handlers?: QuoteHandlers;
-  /** Hide the embedded root (used in a quote's own Reflections list, where the root is the page itself). */
+  /** Controls whether the original quote citation is shown. */
   showEmbedded?: boolean;
 };
 

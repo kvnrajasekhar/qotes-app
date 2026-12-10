@@ -276,3 +276,38 @@ test('missing accessToken on authenticated endpoint refreshes once before sendin
     refreshToken: 'native-refresh',
   });
 });
+
+test("comment idempotency key and payload survive a token refresh retry", async () => {
+  const storage = createMemoryStorage({
+    accessToken: "old-access",
+    refreshToken: "refresh",
+  });
+  const sent: { key: unknown; body: unknown }[] = [];
+  const client = createHttpClient({
+    isWeb: false,
+    requestTimeoutMs: 5000,
+    tokenStorage: storage,
+    axiosInstance: {
+      async request(config: AxiosRequestConfig) {
+        if (config.url === "/auth/refresh")
+          return {
+            status: 200,
+            data: { data: { accessToken: "new-access" } },
+          } as never;
+        const headers = AxiosHeaders.from(config.headers);
+        sent.push({ key: headers.get("Idempotency-Key"), body: config.data });
+        if (sent.length === 1) throw makeAxios401(config);
+        return { status: 201, data: { data: { _id: "comment" } } } as never;
+      },
+    },
+  });
+  await client.apiRequest("/quotes/q/comments", {
+    method: "POST",
+    body: { text: "Hello" },
+    idempotencyKey: "same-intent",
+  });
+  assert.deepEqual(sent, [
+    { key: "same-intent", body: { text: "Hello" } },
+    { key: "same-intent", body: { text: "Hello" } },
+  ]);
+});

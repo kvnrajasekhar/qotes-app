@@ -57,11 +57,12 @@ function AuthGate() {
       (childSegment === undefined || childSegment === 'index' || childSegment === 'profile');
     const publicQuoteDetail = currentSegment === 'quote' && segments.length === 2;
     const publicUserProfile = currentSegment === 'u' && segments.length === 2;
+    const publicSearch = currentSegment === 'search';
     const publicLegal = currentSegment === 'settings' && childSegment === 'legal';
 
     if (!token) {
       const guestAccessible =
-        inAuthFlow || guestFeedOrProfile || publicQuoteDetail || publicUserProfile || publicLegal;
+        inAuthFlow || guestFeedOrProfile || publicQuoteDetail || publicUserProfile || publicLegal || publicSearch;
       if (!guestAccessible) {
         router.replace(
           (!currentSegment || currentSegment === 'index' ? '/(tabs)' : buildLoginRoute(pathname)) as Href,

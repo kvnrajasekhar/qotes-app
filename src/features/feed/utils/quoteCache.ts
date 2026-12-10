@@ -4,7 +4,7 @@ import { quoteKeys } from '../hooks/quoteKeys';
 import type { FeedPage, QuoteItem } from '../types/feed.types';
 
 /** Every cache root that holds paginated lists of quotes. */
-const LIST_ROOTS: readonly QueryKey[] = [['feed'], ['profile', 'quotes'], ['profile', 'saved'], ['saved-quotes']];
+const LIST_ROOTS: readonly QueryKey[] = [['search', 'quotes'], ['feed'], ['profile', 'quotes'], ['profile', 'saved'], ['saved-quotes']];
 
 export type CacheSnapshot = [QueryKey, unknown];
 
@@ -79,6 +79,8 @@ export function filterBlockedUserFromPages(pages: FeedPage[], blockedUserId: str
 
 /** Removes all cached quotes authored/created by a blocked user across feed and saved lists. */
 export function removeUserQuotesFromCaches(queryClient: QueryClient, blockedUserId: string): void {
+  void queryClient.invalidateQueries({ queryKey: ['search'] });
+  void queryClient.invalidateQueries({ queryKey: ['comments'] });
   for (const root of LIST_ROOTS) {
     queryClient.setQueriesData<InfiniteData<FeedPage>>({ queryKey: root }, (old) =>
       old && Array.isArray(old.pages)

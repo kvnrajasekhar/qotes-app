@@ -91,7 +91,7 @@ export function RequoteChoiceSheet({ quote, onClose }: RequoteChoiceSheetProps) 
       <Option
         Icon={Pencil}
         title="Requote with commentary"
-        description="Add your reflection (up to 200 characters)."
+        description="Add your commentary (up to 200 characters)."
         disabled={already}
         onPress={withCommentary}
         color={colors.text}

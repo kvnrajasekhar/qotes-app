@@ -42,11 +42,10 @@ export function useRequote() {
     onError: (_err, _vars, context) => {
       if (context) restoreQuoteCaches(queryClient, context.snapshots);
     },
-    onSuccess: (_data, { parent, commentary }) => {
+    onSuccess: () => {
       // The new requote should appear in feeds and on the viewer's profile.
       void queryClient.invalidateQueries({ queryKey: ['feed'] });
       void queryClient.invalidateQueries({ queryKey: ['profile'] });
-      if (commentary?.trim()) void queryClient.invalidateQueries({ queryKey: quoteKeys.reflections(parent._id) });
     },
   });
 }

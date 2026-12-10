@@ -15,7 +15,7 @@ type RequoteWithThoughtsModalProps = {
   onDone: () => void;
 };
 
-/** Reflection input on top, read-only citation of the root quote below. */
+/** Commentary input on top, read-only citation of the root quote below. */
 export function RequoteWithThoughtsModal({ id, onDone }: RequoteWithThoughtsModalProps) {
   const insets = useSafeAreaInsets();
   const { colors } = useThemeColors('app');
@@ -95,11 +95,11 @@ export function RequoteWithThoughtsModal({ id, onDone }: RequoteWithThoughtsModa
               multiline
               scrollEnabled={false}
               textAlignVertical="top"
-              placeholder="Add your reflection..."
+              placeholder="Add your commentary..."
               placeholderTextColor={colors.textMuted}
               selectionColor={colors.text}
               autoCapitalize="sentences"
-              accessibilityLabel="Your reflection"
+              accessibilityLabel="Your commentary"
               style={{ color: colors.text, fontSize: 18, lineHeight: 28, minHeight: 120 }}
             />
             <Text

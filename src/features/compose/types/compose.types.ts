@@ -29,5 +29,5 @@ export interface ComposeQuoteInput {
   tags: string[];
 }
 
-/** "Requote with thoughts" reflections. */
+/** "Requote with thoughts" commentary. */
 export const REQUOTE_COMMENTARY_MAX = 200;

@@ -44,3 +44,5 @@ yarn-error.*
 /dev_docs
 
 vercel.json
+
+/TASK_LOG.md

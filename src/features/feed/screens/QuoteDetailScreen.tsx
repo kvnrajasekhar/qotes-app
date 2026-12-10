@@ -2,10 +2,18 @@ import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { MoreHorizontal } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, Text, View, type ListRenderItem } from 'react-native';
+import {
+  ActivityIndicator,
+  FlatList,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  Text,
+  View,
+  type ListRenderItem,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ListSkeleton } from '../../../shared/components/ListSkeleton';
 import { MonogramAvatar } from '../../../shared/components/MonogramAvatar';
 import { useTheme } from '../../../shared/hooks/useTheme';
 import { fonts } from '../../../shared/tokens/typography';
@@ -13,19 +21,24 @@ import { formatAbsoluteDateTime, formatRelativeTime } from '../../../shared/util
 import { ScreenStatus } from '../../profile/components/ScreenStatus';
 import { ReactionBreakdown } from '../../reactions/components/ReactionBreakdown';
 import { ReactionUsersSheet } from '../../reactions/components/ReactionUsersSheet';
-import { CompositeQuoteCard } from '../components/CompositeQuoteCard';
+import { CommentItem } from '../components/CommentItem';
+import { CommentComposer } from '../components/CommentComposer';
+import type { CommentItem as Comment } from '../../../core/api/v1/comments.api';
 import { EmbeddedQuote } from '../components/EmbeddedQuote';
 import { QuoteActionBar } from '../components/QuoteActionBar';
 import { useQuoteInteractions } from '../hooks/useQuoteInteractions';
 import { useQuote } from '../hooks/useQuote';
-import { useReflections } from '../hooks/useReflections';
+import { useComments } from '../hooks/useComments';
 import { REACTION_TYPES, type QuoteItem } from '../types/feed.types';
 import { formatCount } from '../utils/format';
 
-type DetailTab = 'reactions' | 'reflections';
-type Row = { kind: 'tabs' } | { kind: 'breakdown' } | { kind: 'reflection'; quote: QuoteItem };
+type DetailTab = 'reactions' | 'comments';
+type Row = { kind: 'tabs' } | { kind: 'breakdown' } | { kind: 'comment'; comment: Comment };
 
-const TAB_LABELS: Record<DetailTab, string> = { reactions: 'Reactions', reflections: 'Reflections' };
+const TAB_LABELS: Record<DetailTab, string> = {
+  reactions: 'Reactions',
+  comments: 'Comments',
+};
 
 function DetailTabs({ value, onChange }: { value: DetailTab; onChange: (tab: DetailTab) => void }) {
   return (
@@ -52,7 +65,9 @@ function DetailTabs({ value, onChange }: { value: DetailTab; onChange: (tab: Det
             >
               {TAB_LABELS[tab]}
             </Text>
-            <View className={`h-[2px] w-full ${selected ? 'bg-neutral-900 dark:bg-neutral-100' : 'bg-transparent'}`} />
+            <View
+              className={`h-[2px] w-full ${selected ? 'bg-neutral-900 dark:bg-neutral-100' : 'bg-transparent'}`}
+            />
           </Pressable>
         );
       })}
@@ -113,7 +128,9 @@ function QuoteHero({ quote, onPressUser, onPressParent }: QuoteHeroProps) {
         </>
       )}
 
-      {stamp ? <Text className="mt-1.5 text-[13px] text-neutral-500 dark:text-neutral-400">{stamp}</Text> : null}
+      {stamp ? (
+        <Text className="mt-1.5 text-[13px] text-neutral-500 dark:text-neutral-400">{stamp}</Text>
+      ) : null}
 
       {(quote.category || quote.tags.length > 0) && (
         <View className="mt-4 flex-row flex-wrap items-center gap-2">
@@ -123,7 +140,10 @@ function QuoteHero({ quote, onPressUser, onPressParent }: QuoteHeroProps) {
             </View>
           ) : null}
           {quote.tags.map((tag) => (
-            <View key={tag} className="rounded-full border border-neutral-200 px-3 py-1 dark:border-neutral-800">
+            <View
+              key={tag}
+              className="rounded-full border border-neutral-200 px-3 py-1 dark:border-neutral-800"
+            >
               <Text className="text-[13px] text-neutral-500 dark:text-neutral-400">{tag}</Text>
             </View>
           ))}
@@ -133,12 +153,11 @@ function QuoteHero({ quote, onPressUser, onPressParent }: QuoteHeroProps) {
   );
 }
 
-const keyExtractor = (row: Row) =>
-  row.kind === 'reflection' ? `reflection-${row.quote._id}` : row.kind;
+const keyExtractor = (row: Row) => (row.kind === 'comment' ? `comment-${row.comment._id}` : row.kind);
 
 type QuoteDetailScreenProps = { id: string | undefined };
 
-/** V08: one quote in full, with the 5-emotion breakdown and Reactions / Reflections tabs. */
+/** V08: one quote in full, with the 5-emotion breakdown and Reactions / Comments tabs. */
 export function QuoteDetailScreen({ id }: QuoteDetailScreenProps) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -148,7 +167,11 @@ export function QuoteDetailScreen({ id }: QuoteDetailScreenProps) {
 
   const [tab, setTab] = useState<DetailTab>('reactions');
   const [usersOpen, setUsersOpen] = useState(false);
-  const reflections = useReflections(quote?._id, tab === 'reflections');
+  const comments = useComments(quote?._id, tab === 'comments');
+  useEffect(() => {
+    setTab('reactions');
+    setUsersOpen(false);
+  }, [id]);
 
   const goBack = useCallback(() => (router.canGoBack() ? router.back() : router.replace('/')), [router]);
 
@@ -159,8 +182,8 @@ export function QuoteDetailScreen({ id }: QuoteDetailScreenProps) {
 
   const rows = useMemo<Row[]>(() => {
     if (tab === 'reactions') return [{ kind: 'tabs' }, { kind: 'breakdown' }];
-    return [{ kind: 'tabs' }, ...reflections.reflections.map((q): Row => ({ kind: 'reflection', quote: q }))];
-  }, [tab, reflections.reflections]);
+    return [{ kind: 'tabs' }, ...comments.comments.map((comment): Row => ({ kind: 'comment', comment }))];
+  }, [tab, comments.comments]);
 
   const totalReactions = quote ? REACTION_TYPES.reduce((sum, t) => sum + (quote.reactions[t] ?? 0), 0) : 0;
   const { handlers } = interactions;
@@ -190,7 +213,7 @@ export function QuoteDetailScreen({ id }: QuoteDetailScreenProps) {
           </Pressable>
         );
       }
-      return <CompositeQuoteCard quote={item.quote} handlers={handlers} showEmbedded={false} />;
+      return <CommentItem comment={item.comment} quoteId={quote._id} />;
     },
     [quote, tab, totalReactions, handlers],
   );
@@ -209,35 +232,42 @@ export function QuoteDetailScreen({ id }: QuoteDetailScreenProps) {
   }
 
   const footer =
-    tab !== 'reflections' ? null : reflections.isLoading ? (
-      <ListSkeleton variant="quote" count={2} />
-    ) : reflections.isError && reflections.reflections.length === 0 ? (
-      <View className="items-center px-8 py-12">
-        <Text className="text-center text-[14px] text-neutral-600 dark:text-neutral-400">
-          {reflections.error instanceof Error ? reflections.error.message : 'Could not load reflections.'}
-        </Text>
-        <Text onPress={() => void reflections.refetch()} className="mt-3 text-[14px] font-bold text-neutral-900 underline dark:text-neutral-100">
-          Try again
-        </Text>
+    tab !== 'comments' ? null : (
+      <View className="px-4 py-6">
+        {comments.isFetching ? (
+          <ActivityIndicator color={colors.textMuted} accessibilityLabel="Loading comments" />
+        ) : null}
+        {comments.error ? (
+          <>
+            <Text accessibilityRole="alert" style={{ color: colors.danger }}>
+              {comments.error.message}
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              className="min-h-11 justify-center"
+              onPress={() => void (comments.comments.length ? comments.fetchNextPage() : comments.refetch())}
+            >
+              <Text style={{ color: colors.text }}>Retry comments</Text>
+            </Pressable>
+          </>
+        ) : !comments.isPending && !comments.comments.length ? (
+          <Text style={{ color: colors.textMuted }}>No comments yet. Start the conversation.</Text>
+        ) : null}
       </View>
-    ) : reflections.reflections.length === 0 ? (
-      <View className="items-center px-8 py-12">
-        <Text className="text-center text-[15px] leading-6 text-neutral-600 dark:text-neutral-400">
-          No reflections yet. Requote with commentary to add yours.
-        </Text>
-      </View>
-    ) : reflections.isFetchingNextPage ? (
-      <View className="py-6">
-        <ActivityIndicator color={colors.textMuted} />
-      </View>
-    ) : null;
+    );
 
   return (
-    <View className="flex-1 bg-white dark:bg-black">
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      className="flex-1 bg-white dark:bg-black"
+    >
       <StatusBar style={isDark ? 'light' : 'dark'} />
 
       {/* Top bar */}
-      <View style={{ paddingTop: insets.top }} className="border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-black">
+      <View
+        style={{ paddingTop: insets.top }}
+        className="border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-black"
+      >
         <View className="h-14 w-full max-w-md flex-row items-center justify-between self-center px-3">
           <Pressable
             onPress={goBack}
@@ -248,7 +278,10 @@ export function QuoteDetailScreen({ id }: QuoteDetailScreenProps) {
           >
             <Text style={{ color: colors.text, fontSize: 24, lineHeight: 28 }}>←</Text>
           </Pressable>
-          <Text accessibilityRole="header" className="text-[17px] font-bold text-neutral-900 dark:text-neutral-100">
+          <Text
+            accessibilityRole="header"
+            className="text-[17px] font-bold text-neutral-900 dark:text-neutral-100"
+          >
             Quote
           </Text>
           <Pressable
@@ -268,7 +301,9 @@ export function QuoteDetailScreen({ id }: QuoteDetailScreenProps) {
           data={rows}
           renderItem={renderItem}
           keyExtractor={keyExtractor}
-          stickyHeaderIndices={[0]}
+          stickyHeaderIndices={[1]}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
           ListHeaderComponent={
             <QuoteHero
               quote={quote}
@@ -278,8 +313,8 @@ export function QuoteDetailScreen({ id }: QuoteDetailScreenProps) {
           }
           ListFooterComponent={footer ?? undefined}
           onEndReached={() => {
-            if (tab === 'reflections' && reflections.hasNextPage && !reflections.isFetchingNextPage) {
-              void reflections.fetchNextPage();
+            if (tab === 'comments' && comments.hasNextPage && !comments.isFetching && !comments.error) {
+              void comments.fetchNextPage();
             }
           }}
           onEndReachedThreshold={0.5}
@@ -293,13 +328,17 @@ export function QuoteDetailScreen({ id }: QuoteDetailScreenProps) {
         className="border-t border-neutral-200 bg-white pt-3 dark:border-neutral-800 dark:bg-black"
       >
         <View className="w-full max-w-md self-center px-4">
-          <QuoteActionBar
-            quote={quote}
-            variant="stacked"
-            onPressReact={handlers.onPressReact}
-            onPressRepost={handlers.onPressRepost}
-            onToggleSave={handlers.onToggleSave}
-          />
+          {tab === 'comments' ? (
+            <CommentComposer key={quote._id} quoteId={quote._id} />
+          ) : (
+            <QuoteActionBar
+              quote={quote}
+              variant="stacked"
+              onPressReact={handlers.onPressReact}
+              onPressRepost={handlers.onPressRepost}
+              onToggleSave={handlers.onToggleSave}
+            />
+          )}
         </View>
       </View>
 
@@ -309,6 +348,6 @@ export function QuoteDetailScreen({ id }: QuoteDetailScreenProps) {
         onClose={() => setUsersOpen(false)}
       />
       {interactions.sheets}
-    </View>
+    </KeyboardAvoidingView>
   );
 }

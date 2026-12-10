@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useColorScheme as useSystemScheme } from 'react-native';
+import { Platform, useColorScheme as useSystemScheme } from 'react-native';
 import { useColorScheme as useNativeWindScheme } from 'nativewind';
 
 import { useThemeStore, type ThemePreference } from '../stores/theme.store';
@@ -74,12 +74,11 @@ export function useTheme(scope: ThemeScope = 'app'): UseThemeResult {
   const setPreference = useThemeStore((s) => s.setPreference);
   const { setColorScheme } = useNativeWindScheme();
 
-  // Keep NativeWind's `dark:` variants in sync with what we resolved. Auth screens
-  // explicitly reset to 'system' so a previous in-app override cannot leak into login.
+  // NativeWind's web class mode needs the resolved scheme to update the dark class.
+  // Native platforms retain system tracking through the original preference.
   useEffect(() => {
-    setColorScheme(effective);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [effective]);
+    setColorScheme(Platform.OS === 'web' ? scheme : effective);
+  }, [effective, scheme, setColorScheme]);
 
   return {
     scheme,

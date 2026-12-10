@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useRouter, type Href } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Bell, Search } from 'lucide-react-native';
 import { useCallback, useMemo, useState } from 'react';
@@ -123,7 +123,7 @@ export function GlobalFeedScreen({ onCompose, onPressSearch, onPressNotification
             </View>
             <View className="flex-row items-center gap-1">
               <Pressable
-                onPress={onPressSearch}
+                onPress={onPressSearch ?? (() => router.push('/search' as Href))}
                 hitSlop={8}
                 accessibilityRole="button"
                 accessibilityLabel="Search"

@@ -1764,3 +1764,25 @@ type WebhookEvent =
 -  **Next Review**: November/December, 2026
 - **Approved By**: K.V.N. Rajasekhar (Qotes Eng. Team Head)
 - **Change History**: Initial version for Phase 1 production release
+
+## Client comments and search integration (2026-12-10)
+
+This client uses the comments/search contract implemented on the server's codex/phase-1-2 branch.
+The server checkout must include those endpoints before enabling this client against it.
+
+- Search opens at /search from the Home search button and permits guest reads.
+- GET /search accepts q, type (quotes/users/hashtags), cursor and limit. The client requests 20 items per page and validates the returned type, items and cursor pagination.
+- Quotes, People and Hashtags are separate result tabs. Input is debounced by 300 ms and old query requests are cancellable. Selecting a hashtag searches quotes using #tag.
+- GET /quote/:id uses optional authentication, matching the guest-readable quote detail route.
+- Quote details display Comments alongside Reactions. The former reflections request, hook and cache key are removed.
+- GET /quotes/:quoteId/comments lists root comments. GET /comments/:commentId/replies lists one-level replies.
+- POST /quotes/:quoteId/comments sends trimmed text and optional parentCommentId. Text is limited to 2000 UTF-16 code units.
+- Creation sends an Idempotency-Key that is retained with an unchanged draft after a failed request and across the shared client's token-refresh retry.
+- PATCH /comments/:commentId edits an owned comment. DELETE /comments/:commentId requires confirmation and uses the same ownership rules as the server.
+- Deleted root comments display a placeholder and retain access to replies. Failed submissions preserve their drafts and expose errors inline.
+- Comment/search queries are scoped by viewer identity. Mutations invalidate affected comment lists, quote details, feed/search quotes and notification queries.
+- Empty, error, retry and next-page states are displayed explicitly. Malformed responses fail visibly instead of being converted to empty lists.
+
+The web HTML template consumes Expo SDK 58 server document head/body nodes so its scripts, styles and hydration assets are included.
+
+NativeWind web theme synchronization uses the resolved scheme for class-based dark mode. Native platforms continue to track the configured preference.

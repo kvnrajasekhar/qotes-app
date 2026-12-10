@@ -14,6 +14,7 @@ export type TokenStorage = {
 export type RequestOptions = {
   method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
   body?: unknown;
+  idempotencyKey?: string;
   signal?: AbortSignal;
   authenticated?: boolean | 'optional';
 };
@@ -184,6 +185,7 @@ export function createHttpClient(deps: HttpClientDeps) {
     accessToken: string | null,
   ): Promise<T> {
     const headers: AxiosRequestConfig['headers'] = {};
+    if (options.idempotencyKey) headers['Idempotency-Key'] = options.idempotencyKey;
     if (options.body !== undefined && !(options.body instanceof FormData)) {
       headers['Content-Type'] = 'application/json';
     }

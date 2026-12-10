@@ -50,6 +50,10 @@ This is the canonical project instruction file for all coding assistants and con
 
 ## Working and validation rules
 
+- Do not create commits. The user will commit changes.
+
+- Work directly on the existing `main` branch. Do not create additional branches for this project.
+
 - Inspect the relevant documentation, nearby code, actual package/configuration state, and worktree before editing. Preserve unrelated changes.
 - Make the smallest complete change; follow existing patterns and avoid unrelated refactors, speculative abstractions, and unnecessary dependencies.
 - Keep TypeScript strict. Prefer explicit types and guards over unsafe casts.
