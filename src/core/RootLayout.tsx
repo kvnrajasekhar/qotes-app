@@ -10,7 +10,7 @@ import { SessionExpiredSheet } from '../features/auth/components/SessionExpiredS
 import { buildLoginRoute, resolveReturnTo } from '../features/auth/lib/returnTo';
 import { ReducedMotionProvider, useReducedMotion } from './navigation/ReducedMotion';
 import { renderWebScreen } from './navigation/WebScreenTransition';
-import { useThemeColors } from '../shared/hooks/useTheme';
+import { useTheme } from '../shared/hooks/useTheme';
 import { GlobalErrorToast } from '../shared/components/GlobalErrorToast';
 
 SplashScreen.preventAutoHideAsync();
@@ -46,7 +46,7 @@ function AuthGate() {
   const segments = useSegments();
   const pathname = usePathname();
   const reducedMotion = useReducedMotion();
-  const { colors } = useThemeColors(segments[0] === 'auth' || segments[0] === '(auth)' ? 'auth' : 'app');
+  const { colors } = useTheme(segments[0] === 'auth' || segments[0] === '(auth)' ? 'auth' : 'app');
   const { returnTo } = useGlobalSearchParams<{ returnTo?: string }>();
 
   useEffect(() => {
