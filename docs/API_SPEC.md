@@ -1786,3 +1786,45 @@ The server checkout must include those endpoints before enabling this client aga
 The web HTML template consumes Expo SDK 58 server document head/body nodes so its scripts, styles and hydration assets are included.
 
 NativeWind web theme synchronization uses the resolved scheme for class-based dark mode. Native platforms continue to track the configured preference.
+
+
+## 14. Activity and safety settings
+
+All routes below require Bearer authentication. They use the standard response envelope.
+Activity is a persisted in-app inbox; it does not require an open socket.
+
+| Method | Path | Data / behavior |
+| --- | --- | --- |
+| GET | `/notification?cursor&limit&unreadOnly` | `{ notifications, pagination }`; limit 1–50, default 20; unreadOnly is `true` or `false` |
+| GET | `/notification/unread-count` | `{ unreadCount }`, excluding deleted and bidirectionally blocked senders |
+| PATCH | `/notification/:id/read` | Mark an owned, undeleted notice read |
+| POST | `/notification/read-all` | `{ modifiedCount }`; mark all owned notices read |
+| DELETE | `/notification/:id` | Soft-dismiss an owned notice; updates the unread count |
+| GET | `/safety/blocks?cursor` | `{ blocks: [{ _id, user: { _id, username, avatarUrl? }, createdAt }], pagination }` |
+| DELETE | `/safety/block/:userId` | `{ blocked: false }`; idempotent unblock, without restoring follow relationships |
+| GET | `/preferences/not-interested?cursor` | `{ preferences: [{ _id, type, targetId, reason, label, createdAt, updatedAt }], pagination }` |
+| DELETE | `/preferences/not-interested/:id` | `{ removed: true }`; idempotently remove only the caller's exclusion |
+
+All three lists order by descending `createdAt, _id`, with opaque compound cursors.
+Safety lists return 20 rows per page. Malformed IDs/cursors return 400.
+An exclusion type is `QUOTE`, `AUTHOR`, or `TAG`; legacy input `USER` maps to `AUTHOR`.
+Exclusion IDs identify the preference to delete; blocked account IDs identify the user to unblock.
+Preference saves validate and lock the active caller and existing quote/account target in a transaction.
+
+Activity fields are `_id, sender, type, message, referenceId?, referenceType?, metadata,
+isRead, isDeleted, createdAt, updatedAt`. Populated senders expose only public identity fields;
+a missing sender is permitted when rendering an existing notice.
+Types retain their existing wire names: `LIKE_QUOTE` (all five reactions),
+`COMMENT_QUOTE`, `REPLY_COMMENT`, `FOLLOW_USER`, `REQUOTE_QUOTE`, `MENTION_USER`, `SYSTEM`.
+For comment/reply notices, `metadata.quoteId` is the navigation target.
+Quote references navigate to the quote; follow references navigate to the sender's profile.
+The current client polls the inbox/badge every 30 seconds and refreshes after read/dismiss operations.
+Socket delivery is best effort after commit; cross-process socket fan-out and device push are outside this implementation.
+
+Set `NOTIFICATIONS_ENABLED=true` to produce Activity events (the example environment enables it).
+Follow/reaction/echo/mention events commit with their originating action; self events are skipped.
+Reaction intent replay does not produce another notice. Changing a reaction replaces its prior notice;
+removing a reaction or unfollowing removes the corresponding obsolete notice.
+The inbox and unread count apply the same bidirectional block filter.
+
+This replaces the older proposed notifications contract. The client uses the implemented singular `/notification` routes above.
