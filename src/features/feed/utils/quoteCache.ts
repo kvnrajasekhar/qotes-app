@@ -79,8 +79,14 @@ export function filterBlockedUserFromPages(pages: FeedPage[], blockedUserId: str
 
 /** Removes all cached quotes authored/created by a blocked user across feed and saved lists. */
 export function removeUserQuotesFromCaches(queryClient: QueryClient, blockedUserId: string): void {
+  for (const [key, quote] of queryClient.getQueriesData<QuoteItem>({ queryKey: ['quote'] })) {
+    if (quote?.creator._id === blockedUserId || quote?.parent?.creator._id === blockedUserId)
+      void queryClient.resetQueries({ queryKey: key, exact: true });
+  }
   void queryClient.invalidateQueries({ queryKey: ['search'] });
   void queryClient.invalidateQueries({ queryKey: ['comments'] });
+  void queryClient.invalidateQueries({ queryKey: ['safety'] });
+  void queryClient.invalidateQueries({ queryKey: ['notifications'] });
   for (const root of LIST_ROOTS) {
     queryClient.setQueriesData<InfiniteData<FeedPage>>({ queryKey: root }, (old) =>
       old && Array.isArray(old.pages)

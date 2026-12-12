@@ -82,6 +82,7 @@ export function useQuoteInteractions(): { handlers: QuoteHandlers; sheets: React
       userApiV1.saveNotInterested({ type: 'user', targetId: quote.creator._id }),
     onSuccess: (_result, quote) => {
       void queryClient.invalidateQueries({ queryKey: ['feed'] });
+      void queryClient.invalidateQueries({ queryKey: ['safety'] });
       Alert.alert('Preference saved', `We’ll show you fewer quotes from @${quote.creator.username}.`);
     },
   });

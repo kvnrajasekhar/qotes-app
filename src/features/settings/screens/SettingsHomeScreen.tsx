@@ -1,5 +1,13 @@
 import * as Clipboard from 'expo-clipboard';
-import { ChevronLeft, ChevronRight, FileText, Mail, ShieldCheck, Trash2, UserRound } from 'lucide-react-native';
+import {
+  ChevronLeft,
+  ChevronRight,
+  FileText,
+  Mail,
+  ShieldCheck,
+  Trash2,
+  UserRound,
+} from 'lucide-react-native';
 import { type Href, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Linking, Pressable, ScrollView, Text, View } from 'react-native';
@@ -48,7 +56,10 @@ export function SettingsHomeScreen() {
           >
             <ChevronLeft size={24} color={colors.text} />
           </Pressable>
-          <Text accessibilityRole="header" className="text-xl font-bold text-neutral-900 dark:text-neutral-100">
+          <Text
+            accessibilityRole="header"
+            className="text-xl font-bold text-neutral-900 dark:text-neutral-100"
+          >
             Settings
           </Text>
         </View>
@@ -60,6 +71,16 @@ export function SettingsHomeScreen() {
         >
           <UserRound size={20} color={colors.text} />
           <Text className="flex-1 text-base text-neutral-900 dark:text-neutral-100">Edit profile</Text>
+          <ChevronRight size={20} color={colors.textMuted} />
+        </Pressable>
+
+        <Pressable
+          onPress={() => router.push('/settings/safety' as Href)}
+          accessibilityRole="button"
+          className="h-14 flex-row items-center gap-4 border-b border-neutral-200 dark:border-neutral-800"
+        >
+          <ShieldCheck size={20} color={colors.text} />
+          <Text className="flex-1 text-base text-neutral-900 dark:text-neutral-100">Safety settings</Text>
           <ChevronRight size={20} color={colors.textMuted} />
         </Pressable>
 
@@ -97,7 +118,9 @@ export function SettingsHomeScreen() {
           className="h-14 flex-row items-center gap-4 border-b border-neutral-200 dark:border-neutral-800"
         >
           <FileText size={20} color={colors.text} />
-          <Text className="flex-1 text-base text-neutral-900 dark:text-neutral-100">Community Guidelines</Text>
+          <Text className="flex-1 text-base text-neutral-900 dark:text-neutral-100">
+            Community Guidelines
+          </Text>
           <ChevronRight size={20} color={colors.textMuted} />
         </Pressable>
 

@@ -3,14 +3,10 @@ import test from 'node:test';
 
 import type { FeedPage, QuoteItem } from '../types/feed.types.ts';
 
-function filterBlockedUserFromPages(pages: FeedPage[], blockedUserId: string): FeedPage[] {
-  return pages.map((page) => ({
-    ...page,
-    quotes: page.quotes.filter(
-      (q) => q.creator._id !== blockedUserId && q.parent?.creator._id !== blockedUserId,
-    ),
-  }));
-}
+import { registerHooks } from 'node:module';
+import { QueryClient } from '@tanstack/react-query';
+registerHooks({ resolve(specifier, context, next) { return next(specifier.endsWith('/hooks/quoteKeys') ? specifier + '.ts' : specifier, context); } });
+const { filterBlockedUserFromPages, removeUserQuotesFromCaches } = await import('../utils/quoteCache.ts');
 
 function quote(id: string, creatorId: string, parent?: QuoteItem): QuoteItem {
   return {
@@ -47,4 +43,19 @@ test('filterBlockedUserFromPages removes direct quotes and requotes of blocked u
     filtered[0].quotes.map((q) => q._id),
     ['q-clean'],
   );
+});
+
+test('blocking clears detail data and filtered list data while preserving unrelated quotes', () => {
+  const client = new QueryClient();
+  const blocked = quote('blocked', 'u-bad');
+  const allowed = quote('allowed', 'u-good');
+  client.setQueryData(['quote', 'blocked'], blocked);
+  client.setQueryData(['quote', 'allowed'], allowed);
+  client.setQueryData(['feed', 'global'], { pages: [{ quotes: [blocked, allowed], pagination: { hasMore: false, cursor: null } }], pageParams: [undefined] });
+  removeUserQuotesFromCaches(client, 'u-bad');
+  assert.equal(client.getQueryData(['quote', 'blocked']), undefined);
+  assert.deepEqual(client.getQueryData(['quote', 'allowed']), allowed);
+  const data = client.getQueryData<{ pages: FeedPage[] }>(['feed', 'global']);
+  assert.deepEqual(data?.pages[0].quotes.map(row => row._id), ['allowed']);
+  client.clear();
 });

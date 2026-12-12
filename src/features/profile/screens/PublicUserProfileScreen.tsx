@@ -70,7 +70,10 @@ export function PublicUserProfileScreen({ username, onReport, onBlock }: PublicU
       if (nextBlocked) {
         removeUserQuotesFromCaches(queryClient, target._id);
       }
-      void queryClient.invalidateQueries({ queryKey: ['feed'] });
+      for (const root of ['feed', 'safety', 'notifications', 'search', 'comments'])
+        void queryClient.invalidateQueries({ queryKey: [root] });
+      void queryClient.invalidateQueries({ queryKey: profileKeys.followLists });
+      void queryClient.invalidateQueries({ queryKey: profileKeys.currentRoot });
       setBlockTarget(null);
       setBlockError(undefined);
     },
