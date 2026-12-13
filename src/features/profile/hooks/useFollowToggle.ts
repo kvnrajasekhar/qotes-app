@@ -55,8 +55,7 @@ function applyFollow(queryClient: QueryClient, target: FollowTarget, follow: boo
 }
 
 /**
- * Optimistic follow / unfollow. The server endpoint toggles, so the response's `followed`
- * is treated as the source of truth and corrects the UI if it disagrees.
+ * Optimistic follow / unfollow sends the desired state, so retries preserve the intent.
  */
 export function useFollowToggle() {
   const queryClient = useQueryClient();
@@ -67,7 +66,7 @@ export function useFollowToggle() {
     Variables,
     { snapshots: ReturnType<QueryClient['getQueriesData']> }
   >({
-    mutationFn: ({ user }) => userApiV1.toggleFollow(user._id),
+    mutationFn: ({ user, follow }) => userApiV1.setFollow(user._id, follow),
     onMutate: async ({ user, follow }) => {
       await queryClient.cancelQueries({ queryKey: profileKeys.all });
       const snapshots = queryClient.getQueriesData({ queryKey: profileKeys.all });

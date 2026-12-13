@@ -161,12 +161,14 @@ export const userApiV1 = {
     return { avatarUrl: data?.avatarUrl ?? '' };
   },
 
-  /** POST /user/follow/:id. The server TOGGLES; `followed` is the resulting state. */
-  async toggleFollow(targetUserId: string): Promise<{ followed: boolean }> {
+  /** POST /user/follow/:id. Repeating the desired state is safe. */
+  async setFollow(targetUserId: string, followed: boolean): Promise<{ followed: boolean }> {
     const data = await apiRequest<{ followed?: boolean }>(`/user/follow/${encodeURIComponent(targetUserId)}`, {
       method: 'POST',
+      body: { followed },
     });
-    return { followed: data?.followed === true };
+    if (typeof data?.followed !== 'boolean') throw new ApiRequestError(502, 'Invalid follow response');
+    return { followed: data.followed };
   },
 
   /** GET /user/:userId/followers | /user/:userId/following */

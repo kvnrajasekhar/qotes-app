@@ -311,3 +311,24 @@ test("comment idempotency key and payload survive a token refresh retry", async 
     { key: "same-intent", body: { text: "Hello" } },
   ]);
 });
+
+test('follow desired state survives a token refresh retry', async () => {
+  const storage = createMemoryStorage({ accessToken: 'old', refreshToken: 'refresh' });
+  const bodies: unknown[] = [];
+  const client = createHttpClient({
+    isWeb: false,
+    requestTimeoutMs: 5000,
+    tokenStorage: storage,
+    axiosInstance: {
+      async request(config: AxiosRequestConfig) {
+        if (config.url === '/auth/refresh')
+          return { status: 200, data: { data: { accessToken: 'new' } } } as never;
+        bodies.push(config.data);
+        if (bodies.length === 1) throw makeAxios401(config);
+        return { status: 200, data: { data: { followed: true } } } as never;
+      },
+    },
+  });
+  await client.apiRequest('/user/follow/peer', { method: 'POST', body: { followed: true } });
+  assert.deepEqual(bodies, [{ followed: true }, { followed: true }]);
+});

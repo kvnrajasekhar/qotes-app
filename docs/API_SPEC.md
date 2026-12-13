@@ -1134,7 +1134,7 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 
 ## 7. Social
 
-### 7.1 Toggle Follow
+### 7.1 Set Follow State
 
 **Endpoint**: `POST /user/:id/follow`  
 **Authentication**: Bearer JWT  
@@ -1162,6 +1162,10 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 - `401`: Invalid authentication token
 - `404`: User not found
 - `409`: Already following this user
+
+Both POST aliases require JSON `{ "followed": true }` or `{ "followed": false }`.
+Retries preserve state, counters and Activity notices. Missing/non-boolean `followed` returns 400.
+Deploy the updated app with this server contract.
 
 ### 7.2 Get User Followers
 
@@ -1445,7 +1449,7 @@ The reason is optional. The success response shape is not specified; the client 
 **Request Body**:
 ```
 multipart/form-data
-avatar: File (image/*, max 5MB)
+avatar: File (image/jpeg or image/png, max 5 MiB)
 ```
 
 **Success Response (200)**:
@@ -1828,3 +1832,8 @@ removing a reaction or unfollowing removes the corresponding obsolete notice.
 The inbox and unread count apply the same bidirectional block filter.
 
 This replaces the older proposed notifications contract. The client uses the implemented singular `/notification` routes above.
+
+
+### Follow and avatar integration update (2026-12-12)
+
+Follow requests use userApiV1.setFollow(targetUserId, followed), preserving the explicit desired boolean during authentication retries. Empty toggle requests are no longer supported. Avatar uploads accept one JPEG/PNG image up to 5 MiB, with server content checks; replacement permits 5 attempts/hour and only removes the previous image after the new URL commits. See the server API specification for all request bounds and throttles.
