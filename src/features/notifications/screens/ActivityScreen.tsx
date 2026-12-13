@@ -1,3 +1,4 @@
+import { ActivitySkeleton } from '../components/ActivitySkeleton';
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { type Href, useRouter } from 'expo-router';
 import { FlatList, Pressable, Text, View } from 'react-native';
@@ -79,13 +80,13 @@ export function ActivityScreen() {
           refreshing={query.isRefetching && !query.isFetchingNextPage}
           onRefresh={() => void query.refetch()}
           ListEmptyComponent={
-            <Text style={{ color: colors.textMuted }} className="px-4 py-6">
-              {query.isPending
-                ? 'Loading activity…'
-                : query.isError
-                  ? ''
-                  : "You're all caught up. Reactions, comments, follows and echoes will appear here."}
-            </Text>
+            query.isPending ? (
+              <ActivitySkeleton />
+            ) : query.isError ? undefined : (
+              <Text style={{ color: colors.textMuted }} className="px-4 py-6">
+                You're all caught up. Reactions, comments, follows and echoes will appear here.
+              </Text>
+            )
           }
           renderItem={({ item }) => (
             <View className="flex-row items-center border-b border-neutral-200 px-4 py-4 dark:border-neutral-800">
@@ -124,16 +125,16 @@ export function ActivityScreen() {
             </View>
           )}
           ListFooterComponent={
-            query.hasNextPage ? (
+            query.isFetchingNextPage ? (
+              <ActivitySkeleton count={1} />
+            ) : query.hasNextPage ? (
               <Pressable
                 accessibilityRole="button"
                 disabled={query.isFetchingNextPage}
                 onPress={() => void query.fetchNextPage()}
                 className="min-h-11 items-center justify-center py-4"
               >
-                <Text style={{ color: colors.text }}>
-                  {query.isFetchingNextPage ? 'Loading…' : 'Load more activity'}
-                </Text>
+                <Text style={{ color: colors.text }}>Load more activity</Text>
               </Pressable>
             ) : undefined
           }

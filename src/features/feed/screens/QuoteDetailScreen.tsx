@@ -1,9 +1,9 @@
+import { QuoteDetailSkeleton, CommentSkeleton } from '../components/QuoteDetailSkeleton';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { MoreHorizontal } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  ActivityIndicator,
   FlatList,
   KeyboardAvoidingView,
   Platform,
@@ -218,8 +218,48 @@ export function QuoteDetailScreen({ id }: QuoteDetailScreenProps) {
     [quote, tab, totalReactions, handlers],
   );
 
+  const topBar = (
+    <View
+      style={{ paddingTop: insets.top }}
+      className="border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-black"
+    >
+      <View className="h-14 w-full max-w-md flex-row items-center justify-between self-center px-3">
+        <Pressable
+          onPress={goBack}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
+          className="h-10 w-10 items-center justify-center active:opacity-60"
+        >
+          <Text style={{ color: colors.text, fontSize: 24, lineHeight: 28 }}>←</Text>
+        </Pressable>
+        <Text
+          accessibilityRole="header"
+          className="text-[17px] font-bold text-neutral-900 dark:text-neutral-100"
+        >
+          Quote
+        </Text>
+        <Pressable
+          onPress={() => quote && handlers.onPressMore?.(quote)}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel="More options"
+          disabled={!quote}
+          className="h-10 w-10 items-center justify-center active:opacity-60"
+        >
+          <MoreHorizontal size={22} color={colors.text} />
+        </Pressable>
+      </View>
+    </View>
+  );
   if (!quote) {
-    if (isLoading) return <ScreenStatus kind="loading" />;
+    if (isLoading)
+      return (
+        <>
+          <StatusBar style={isDark ? 'light' : 'dark'} />
+          <QuoteDetailSkeleton top={topBar} />
+        </>
+      );
     return (
       <ScreenStatus
         kind="message"
@@ -234,8 +274,8 @@ export function QuoteDetailScreen({ id }: QuoteDetailScreenProps) {
   const footer =
     tab !== 'comments' ? null : (
       <View className="px-4 py-6">
-        {comments.isFetching ? (
-          <ActivityIndicator color={colors.textMuted} accessibilityLabel="Loading comments" />
+        {(comments.isPending && !comments.comments.length) || comments.isFetchingNextPage ? (
+          <CommentSkeleton count={comments.comments.length ? 1 : 3} />
         ) : null}
         {comments.error ? (
           <>
@@ -263,38 +303,7 @@ export function QuoteDetailScreen({ id }: QuoteDetailScreenProps) {
     >
       <StatusBar style={isDark ? 'light' : 'dark'} />
 
-      {/* Top bar */}
-      <View
-        style={{ paddingTop: insets.top }}
-        className="border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-black"
-      >
-        <View className="h-14 w-full max-w-md flex-row items-center justify-between self-center px-3">
-          <Pressable
-            onPress={goBack}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel="Go back"
-            className="h-10 w-10 items-center justify-center active:opacity-60"
-          >
-            <Text style={{ color: colors.text, fontSize: 24, lineHeight: 28 }}>←</Text>
-          </Pressable>
-          <Text
-            accessibilityRole="header"
-            className="text-[17px] font-bold text-neutral-900 dark:text-neutral-100"
-          >
-            Quote
-          </Text>
-          <Pressable
-            onPress={() => quote && handlers.onPressMore?.(quote)}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel="More options"
-            className="h-10 w-10 items-center justify-center active:opacity-60"
-          >
-            <MoreHorizontal size={22} color={colors.text} />
-          </Pressable>
-        </View>
-      </View>
+      {topBar}
 
       <View className="w-full max-w-md flex-1 self-center">
         <FlatList

@@ -1,3 +1,4 @@
+import { ProfileSkeleton } from '../components/ProfileSkeleton';
 import { useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { Alert, Platform, Pressable, Text } from 'react-native';
@@ -49,7 +50,8 @@ export function CurrentUserProfileScreen() {
     router.replace(mode === 'signup' ? '/auth?mode=signup' : '/auth');
   };
 
-  if (isLoading) return <ScreenStatus kind="loading" />;
+  if (isLoading && !profile)
+    return <ProfileSkeleton top={<ProfileTopBar title="Me" onMore={confirmLogout} />} />;
   if (signedOut) {
     return (
       <ScreenStatus
@@ -91,7 +93,9 @@ export function CurrentUserProfileScreen() {
               accessibilityLabel="Edit profile"
               className="h-10 items-center justify-center rounded-full border border-neutral-900 px-5 active:opacity-70 dark:border-neutral-100"
             >
-              <Text className="text-[14px] font-bold text-neutral-900 dark:text-neutral-100">Edit profile</Text>
+              <Text className="text-[14px] font-bold text-neutral-900 dark:text-neutral-100">
+                Edit profile
+              </Text>
             </Pressable>
           }
         />

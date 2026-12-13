@@ -1,5 +1,6 @@
+import { CommentSkeleton } from './QuoteDetailSkeleton';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import type { CommentItem as Comment } from '../../../core/api/v1/comments.api';
 import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
@@ -150,7 +151,7 @@ function CommentReplies({ quoteId, parentId }: { quoteId: string; parentId: stri
         <CommentItem key={comment._id} quoteId={quoteId} comment={comment} isReply />
       ))}
       {query.isPending || query.isFetchingNextPage ? (
-        <ActivityIndicator color={colors.textMuted} accessibilityLabel="Loading replies" />
+        <CommentSkeleton count={query.comments.length ? 1 : 2} />
       ) : null}
       {query.error ? (
         <View className="p-4">

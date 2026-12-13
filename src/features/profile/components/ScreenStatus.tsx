@@ -1,30 +1,19 @@
 import { Pressable, Text, View } from 'react-native';
 
-import { ListSkeleton } from '../../../shared/components/ListSkeleton';
 import { fonts } from '../../../shared/tokens/typography';
 
-type ScreenStatusProps =
-  | { kind: 'loading' }
-  | {
-      kind: 'message';
-      title: string;
-      message?: string;
-      onRetry?: () => void;
-      retryLabel?: string;
-      secondaryAction?: { label: string; onPress: () => void };
-      onBack?: () => void;
-    };
+type ScreenStatusProps = {
+  kind: 'message';
+  title: string;
+  message?: string;
+  onRetry?: () => void;
+  retryLabel?: string;
+  secondaryAction?: { label: string; onPress: () => void };
+  onBack?: () => void;
+};
 
-/** Full-screen loading / error / not-found state shared by the profile screens. */
+/** Full-screen error / not-found state shared by the profile screens. */
 export function ScreenStatus(props: ScreenStatusProps) {
-  if (props.kind === 'loading') {
-    return (
-      <View className="flex-1 justify-center bg-white pt-12 dark:bg-black">
-        <ListSkeleton variant="quote" count={4} />
-      </View>
-    );
-  }
-
   return (
     <View className="flex-1 items-center justify-center bg-white px-8 dark:bg-black">
       <Text
@@ -54,7 +43,9 @@ export function ScreenStatus(props: ScreenStatusProps) {
             accessibilityRole="button"
             className="h-11 items-center justify-center rounded-full bg-black px-6 active:opacity-80 dark:bg-white"
           >
-            <Text className="text-[14px] font-bold text-white dark:text-black">{props.retryLabel ?? 'Try again'}</Text>
+            <Text className="text-[14px] font-bold text-white dark:text-black">
+              {props.retryLabel ?? 'Try again'}
+            </Text>
           </Pressable>
         ) : null}
         {props.secondaryAction ? (

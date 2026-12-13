@@ -1,5 +1,15 @@
+import { ComposeSkeleton } from '../components/ComposeSkeleton';
 import { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View, type TextInputInstance } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  Text,
+  TextInput,
+  View,
+  type TextInputInstance,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useThemeColors } from '../../../shared/hooks/useTheme';
@@ -29,8 +39,57 @@ export function RequoteWithThoughtsModal({ id, onDone }: RequoteWithThoughtsModa
     return () => clearTimeout(t);
   }, [root?._id]);
 
+  const length = text.length;
+  const over = length > REQUOTE_COMMENTARY_MAX;
+  const already = root?.viewerRequoted === true;
+  const canPost = Boolean(root && text.trim().length > 0 && !over && !requote.isPending && !already);
+
+  const post = () => {
+    if (!canPost || !root) return;
+    requote.mutate({ parent: root, commentary: text }, { onSuccess: onDone });
+  };
+
+  const topBar = (
+    <View
+      style={{ paddingTop: Platform.OS === 'ios' ? 12 : insets.top }}
+      className="border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-black"
+    >
+      <View className="h-14 w-full max-w-md flex-row items-center justify-between self-center px-4">
+        <Pressable onPress={onDone} hitSlop={8} accessibilityRole="button" className="active:opacity-60">
+          <Text className="text-[16px] text-neutral-900 dark:text-neutral-100">Cancel</Text>
+        </Pressable>
+        <Text
+          accessibilityRole="header"
+          className="text-[17px] font-bold text-neutral-900 dark:text-neutral-100"
+        >
+          Requote
+        </Text>
+        <Pressable
+          onPress={post}
+          disabled={!canPost}
+          accessibilityRole="button"
+          accessibilityLabel="Post requote"
+          accessibilityState={{ disabled: !canPost, busy: requote.isPending }}
+          style={{ opacity: canPost ? 1 : 0.35 }}
+          className="h-9 items-center justify-center rounded-full bg-black px-5 active:opacity-80 dark:bg-white"
+        >
+          <Text className="text-[14px] font-bold text-white dark:text-black">
+            {requote.isPending ? 'Posting…' : 'Requote'}
+          </Text>
+        </Pressable>
+      </View>
+    </View>
+  );
   if (!root) {
-    if (isLoading) return <ScreenStatus kind="loading" />;
+    if (isLoading)
+      return (
+        <View className="flex-1 bg-white dark:bg-black">
+          {topBar}
+          <ScrollView>
+            <ComposeSkeleton echo />
+          </ScrollView>
+        </View>
+      );
     return (
       <ScreenStatus
         kind="message"
@@ -42,44 +101,9 @@ export function RequoteWithThoughtsModal({ id, onDone }: RequoteWithThoughtsModa
     );
   }
 
-  const length = text.length;
-  const over = length > REQUOTE_COMMENTARY_MAX;
-  const already = root.viewerRequoted === true;
-  const canPost = text.trim().length > 0 && !over && !requote.isPending && !already;
-
-  const post = () => {
-    if (!canPost) return;
-    requote.mutate({ parent: root, commentary: text }, { onSuccess: onDone });
-  };
-
   return (
     <View className="flex-1 bg-white dark:bg-black">
-      <View
-        style={{ paddingTop: Platform.OS === 'ios' ? 12 : insets.top }}
-        className="border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-black"
-      >
-        <View className="h-14 w-full max-w-md flex-row items-center justify-between self-center px-4">
-          <Pressable onPress={onDone} hitSlop={8} accessibilityRole="button" className="active:opacity-60">
-            <Text className="text-[16px] text-neutral-900 dark:text-neutral-100">Cancel</Text>
-          </Pressable>
-          <Text accessibilityRole="header" className="text-[17px] font-bold text-neutral-900 dark:text-neutral-100">
-            Requote
-          </Text>
-          <Pressable
-            onPress={post}
-            disabled={!canPost}
-            accessibilityRole="button"
-            accessibilityLabel="Post requote"
-            accessibilityState={{ disabled: !canPost, busy: requote.isPending }}
-            style={{ opacity: canPost ? 1 : 0.35 }}
-            className="h-9 items-center justify-center rounded-full bg-black px-5 active:opacity-80 dark:bg-white"
-          >
-            <Text className="text-[14px] font-bold text-white dark:text-black">
-              {requote.isPending ? 'Posting…' : 'Requote'}
-            </Text>
-          </Pressable>
-        </View>
-      </View>
+      {topBar}
 
       <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <ScrollView

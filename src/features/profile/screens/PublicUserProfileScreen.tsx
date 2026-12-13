@@ -1,3 +1,4 @@
+import { ProfileSkeleton } from '../components/ProfileSkeleton';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type Href, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
@@ -137,7 +138,12 @@ export function PublicUserProfileScreen({ username, onReport, onBlock }: PublicU
     [onReport, onBlock, token, router],
   );
 
-  if (isLoading) return <ScreenStatus kind="loading" />;
+  if (isLoading && !profile)
+    return (
+      <ProfileSkeleton
+        top={<ProfileTopBar title={username ? `@${username}` : 'Profile'} onBack={goBack} />}
+      />
+    );
   if (notFound) {
     return (
       <ScreenStatus
@@ -215,7 +221,11 @@ export function PublicUserProfileScreen({ username, onReport, onBlock }: PublicU
       />
       <ConfirmDialog
         visible={blockTarget !== null}
-        title={blockTarget?.isBlocked ? `Unblock @${blockTarget.username}?` : `Block @${blockTarget?.username ?? 'user'}?`}
+        title={
+          blockTarget?.isBlocked
+            ? `Unblock @${blockTarget.username}?`
+            : `Block @${blockTarget?.username ?? 'user'}?`
+        }
         message={
           blockTarget?.isBlocked
             ? 'Their quotes will be able to appear in your feeds again.'
@@ -233,7 +243,11 @@ export function PublicUserProfileScreen({ username, onReport, onBlock }: PublicU
           }
         }}
       />
-      <ReportSheet target={reportTarget} onClose={() => setReportTarget(null)} onSubmit={handleReportSubmit} />
+      <ReportSheet
+        target={reportTarget}
+        onClose={() => setReportTarget(null)}
+        onSubmit={handleReportSubmit}
+      />
     </>
   );
 }

@@ -1,13 +1,5 @@
 import { useCallback, useState, type ReactElement, type ReactNode } from 'react';
-import {
-  ActivityIndicator,
-  FlatList,
-  Pressable,
-  RefreshControl,
-  Text,
-  View,
-  type ListRenderItem,
-} from 'react-native';
+import { FlatList, Pressable, RefreshControl, Text, View, type ListRenderItem } from 'react-native';
 
 import { useThemeColors } from '../hooks/useTheme';
 import { ListSkeleton, type SkeletonVariant } from './ListSkeleton';
@@ -36,6 +28,8 @@ export type LazyFlatListProps<T> = {
   header?: ReactElement | null;
   skeletonVariant?: SkeletonVariant;
   skeletonCount?: number;
+  loadingFallback?: ReactNode;
+  loadingMoreFallback?: ReactNode;
   bottomPadding?: number;
   enableRefresh?: boolean;
   initialNumToRender?: number;
@@ -62,7 +56,9 @@ export function LazyFlatList<T>({
   errorFallback,
   header,
   skeletonVariant = 'quote',
-  skeletonCount = 4,
+  skeletonCount,
+  loadingFallback,
+  loadingMoreFallback,
   bottomPadding = 24,
   enableRefresh = true,
   initialNumToRender = 6,
@@ -90,13 +86,19 @@ export function LazyFlatList<T>({
 
   const emptyComponent = (() => {
     if (isLoading) {
-      return <ListSkeleton variant={skeletonVariant} count={skeletonCount} />;
+      return (
+        <View>{loadingFallback ?? <ListSkeleton variant={skeletonVariant} count={skeletonCount} />}</View>
+      );
     }
     if (isError && data.length === 0) {
-      if (errorFallback) return <>{errorFallback}</>;
+      if (errorFallback) return <View>{errorFallback}</View>;
       return (
         <View className="flex-1 items-center justify-center px-8 py-16">
-          <Text accessibilityRole="header" style={{ color: colors.text }} className="text-center text-[17px] font-bold">
+          <Text
+            accessibilityRole="header"
+            style={{ color: colors.text }}
+            className="text-center text-[17px] font-bold"
+          >
             Couldn’t load content
           </Text>
           <Text style={{ color: colors.textMuted }} className="mt-2 text-center text-[14px] leading-5">
@@ -118,7 +120,7 @@ export function LazyFlatList<T>({
         </View>
       );
     }
-    return <>{empty}</>;
+    return <View>{empty}</View>;
   })();
 
   return (
@@ -143,9 +145,7 @@ export function LazyFlatList<T>({
       ListEmptyComponent={emptyComponent}
       ListFooterComponent={
         isFetchingNextPage ? (
-          <View className="py-6">
-            <ActivityIndicator color={colors.textMuted} />
-          </View>
+          <View>{loadingMoreFallback ?? <ListSkeleton variant={skeletonVariant} count={1} />}</View>
         ) : undefined
       }
       contentContainerStyle={data.length === 0 ? { flexGrow: 1 } : { paddingBottom: bottomPadding }}

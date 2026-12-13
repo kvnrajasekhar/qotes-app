@@ -44,7 +44,9 @@ export function FollowListView({ username, kind }: FollowListViewProps) {
     ({ item }) => (
       <UserListItem
         user={item}
-        isSelf={identity?.userId === item._id || identity?.username.toLowerCase() === item.username.toLowerCase()}
+        isSelf={
+          identity?.userId === item._id || identity?.username.toLowerCase() === item.username.toLowerCase()
+        }
         pending={pendingId === item._id}
         onPress={(u) => router.push(`/u/${u.username}`)}
         onToggleFollow={onToggleFollow}
@@ -53,7 +55,6 @@ export function FollowListView({ username, kind }: FollowListViewProps) {
     [identity, pendingId, router, onToggleFollow],
   );
 
-  if (list.isLoading) return <ScreenStatus kind="loading" />;
   if (list.notFound) {
     return <ScreenStatus kind="message" title="This profile doesn't exist." onBack={goBack} />;
   }
@@ -117,7 +118,7 @@ export function FollowListView({ username, kind }: FollowListViewProps) {
           fetchNextPage={list.fetchNextPage}
           refetch={list.refetch}
           skeletonVariant="user"
-          skeletonCount={6}
+          skeletonCount={8}
           bottomPadding={insets.bottom + 16}
           initialNumToRender={12}
           empty={

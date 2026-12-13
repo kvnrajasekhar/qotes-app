@@ -22,7 +22,10 @@ export function CollectionsScreen() {
   const saved = useSavedQuotes();
   const interactions = useQuoteInteractions();
 
-  const goBack = useCallback(() => (router.canGoBack() ? router.back() : router.replace('/(tabs)')), [router]);
+  const goBack = useCallback(
+    () => (router.canGoBack() ? router.back() : router.replace('/(tabs)')),
+    [router],
+  );
 
   const renderItem: ListRenderItem<QuoteItem> = useCallback(
     ({ item }) => <QuoteFeedItem quote={item} handlers={interactions.handlers} />,
@@ -63,11 +66,14 @@ export function CollectionsScreen() {
           fetchNextPage={saved.fetchNextPage}
           refetch={saved.refetch}
           skeletonVariant="quote"
-          skeletonCount={3}
           empty={
             <View className="flex-1 items-center justify-center px-8 py-16">
               <Bookmark size={36} color={colors.textMuted} strokeWidth={1.6} />
-              <Text accessibilityRole="header" style={{ color: colors.text }} className="mt-4 text-center text-[18px] font-bold">
+              <Text
+                accessibilityRole="header"
+                style={{ color: colors.text }}
+                className="mt-4 text-center text-[18px] font-bold"
+              >
                 No saved quotes yet
               </Text>
               <Text style={{ color: colors.textMuted }} className="mt-2 text-center text-[14px] leading-5">

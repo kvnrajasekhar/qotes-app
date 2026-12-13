@@ -1,6 +1,6 @@
+import { ComposeSkeleton } from '../components/ComposeSkeleton';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import {
-  ActivityIndicator,
   Alert,
   KeyboardAvoidingView,
   Platform,
@@ -68,56 +68,47 @@ export function ComposeModalScreen({ mode = 'create', quoteId, onDone }: Compose
   const hasChanges = isEditing
     ? Boolean(
         editQuote &&
-          (text.trim() !== editQuote.text ||
-            (author.trim() || 'Anonymous') !== editQuote.author ||
-            (category ?? '') !== editQuote.category ||
-            tags.join('\u0000') !== originalTags.join('\u0000')),
+        (text.trim() !== editQuote.text ||
+          (author.trim() || 'Anonymous') !== editQuote.author ||
+          (category ?? '') !== editQuote.category ||
+          tags.join('\u0000') !== originalTags.join('\u0000')),
       )
     : text.trim().length > 0 || author.trim().length > 0 || tags.length > 0 || category !== null;
   const isSubmitting = isEditing ? update.isPending : create.isPending;
   const canPost =
-    quoteValidity(text) === 'valid' &&
-    !isSubmitting &&
-    (!isEditing || Boolean(editQuote && hasChanges));
+    quoteValidity(text) === 'valid' && !isSubmitting && (!isEditing || Boolean(editQuote && hasChanges));
   const mutationError = isEditing ? update.error : create.error;
   const editStatus =
-    isEditing && !editQuote
-      ? editQuoteQuery.isLoading
-        ? (
-            <View className="items-center gap-3 py-16">
-              <ActivityIndicator color={colors.text} />
-              <Text className="text-[14px] text-neutral-600 dark:text-neutral-400">Loading quote…</Text>
-            </View>
-          )
-        : editQuoteQuery.isError
-          ? (
-              <View className="items-center gap-3 px-6 py-16">
-                <Text className="text-center text-[14px] text-neutral-600 dark:text-neutral-400">
-                  {editQuoteQuery.error.status === 404
-                    ? 'This quote is no longer available.'
-                    : editQuoteQuery.error.message}
-                </Text>
-                {editQuoteQuery.error.status === 404 ? null : (
-                  <Pressable
-                    onPress={() => void editQuoteQuery.refetch()}
-                    accessibilityRole="button"
-                    className="min-h-11 justify-center px-4"
-                  >
-                    <Text className="text-[14px] font-bold text-neutral-900 underline dark:text-neutral-100">
-                      Try again
-                    </Text>
-                  </Pressable>
-                )}
-              </View>
-            )
-          : (
-              <View className="items-center px-6 py-16">
-                <Text className="text-center text-[14px] text-neutral-600 dark:text-neutral-400">
-                  This quote could not be loaded.
-                </Text>
-              </View>
-            )
-      : null;
+    isEditing && !editQuote ? (
+      editQuoteQuery.isLoading ? (
+        <ComposeSkeleton />
+      ) : editQuoteQuery.isError ? (
+        <View className="items-center gap-3 px-6 py-16">
+          <Text className="text-center text-[14px] text-neutral-600 dark:text-neutral-400">
+            {editQuoteQuery.error.status === 404
+              ? 'This quote is no longer available.'
+              : editQuoteQuery.error.message}
+          </Text>
+          {editQuoteQuery.error.status === 404 ? null : (
+            <Pressable
+              onPress={() => void editQuoteQuery.refetch()}
+              accessibilityRole="button"
+              className="min-h-11 justify-center px-4"
+            >
+              <Text className="text-[14px] font-bold text-neutral-900 underline dark:text-neutral-100">
+                Try again
+              </Text>
+            </Pressable>
+          )}
+        </View>
+      ) : (
+        <View className="items-center px-6 py-16">
+          <Text className="text-center text-[14px] text-neutral-600 dark:text-neutral-400">
+            This quote could not be loaded.
+          </Text>
+        </View>
+      )
+    ) : null;
 
   const cancel = () => {
     if (!hasChanges || isSubmitting) {
@@ -155,7 +146,10 @@ export function ComposeModalScreen({ mode = 'create', quoteId, onDone }: Compose
           <Pressable onPress={cancel} hitSlop={8} accessibilityRole="button" className="active:opacity-60">
             <Text className="text-[16px] text-neutral-900 dark:text-neutral-100">Cancel</Text>
           </Pressable>
-          <Text accessibilityRole="header" className="text-[17px] font-bold text-neutral-900 dark:text-neutral-100">
+          <Text
+            accessibilityRole="header"
+            className="text-[17px] font-bold text-neutral-900 dark:text-neutral-100"
+          >
             {isEditing ? 'Edit Quote' : 'New Quote'}
           </Text>
           <Pressable
@@ -180,76 +174,96 @@ export function ComposeModalScreen({ mode = 'create', quoteId, onDone }: Compose
           keyboardDismissMode="interactive"
           contentContainerStyle={{ alignItems: 'center', paddingBottom: 24 }}
         >
-          {editStatus ?? <View className="w-full max-w-md gap-6 px-5 pt-4">
-            {/* Identity */}
-            <View className="flex-row items-center gap-2.5">
-              <UserAvatar username={identity?.username ?? 'you'} size={36} />
-              <Text className="text-[14px] font-semibold text-neutral-900 dark:text-neutral-100">
-                @{identity?.username ?? 'you'}
-              </Text>
-            </View>
+          {editStatus ?? (
+            <View className="w-full max-w-md gap-6 px-5 pt-4">
+              {/* Identity */}
+              <View className="flex-row items-center gap-2.5">
+                <UserAvatar username={identity?.username ?? 'you'} size={36} />
+                <Text className="text-[14px] font-semibold text-neutral-900 dark:text-neutral-100">
+                  @{identity?.username ?? 'you'}
+                </Text>
+              </View>
 
-            {/* Quote body */}
-            <TextInput
-              ref={inputRef}
-              value={text}
-              onChangeText={setText}
-              multiline
-              scrollEnabled={false}
-              textAlignVertical="top"
-              placeholder={isEditing ? 'Edit quote text...' : 'Write a quote worth keeping...'}
-              placeholderTextColor={colors.textMuted}
-              selectionColor={colors.text}
-              autoCapitalize="sentences"
-              accessibilityLabel="Quote text"
-              style={{ fontFamily: fonts.serif, color: colors.text, fontSize: 20, lineHeight: 32, minHeight: 150 }}
-            />
-
-            {/* Author */}
-            <View className="gap-1.5">
-              <Text className="text-[13px] font-semibold text-neutral-900 dark:text-neutral-100">Author</Text>
+              {/* Quote body */}
               <TextInput
-                value={author}
-                onChangeText={setAuthor}
-                placeholder="Anonymous"
+                ref={inputRef}
+                value={text}
+                onChangeText={setText}
+                multiline
+                scrollEnabled={false}
+                textAlignVertical="top"
+                placeholder={isEditing ? 'Edit quote text...' : 'Write a quote worth keeping...'}
                 placeholderTextColor={colors.textMuted}
-                maxLength={AUTHOR_MAX_LENGTH}
-                autoCapitalize="words"
-                returnKeyType="next"
-                accessibilityLabel="Author"
-                style={{ color: colors.text, borderColor: colors.border, backgroundColor: colors.background }}
-                className="h-[50px] rounded-2xl border px-3.5 text-[15px]"
+                selectionColor={colors.text}
+                autoCapitalize="sentences"
+                accessibilityLabel="Quote text"
+                style={{
+                  fontFamily: fonts.serif,
+                  color: colors.text,
+                  fontSize: 20,
+                  lineHeight: 32,
+                  minHeight: 150,
+                }}
               />
-            </View>
 
-            {/* Category */}
-            <View className="gap-2">
-              <Text className="text-[13px] font-semibold text-neutral-900 dark:text-neutral-100">Category</Text>
-              <CategoryChips value={category} onChange={setCategory} />
-              {isEditing && category && !COMPOSE_CATEGORIES.some((item) => item === category) ? (
-                <View className="flex-row items-center justify-between">
-                  <Text className="text-[13px] text-neutral-600 dark:text-neutral-400">Current category: {category}</Text>
-                  <Pressable
-                    onPress={() => setCategory(null)}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Clear category ${category}`}
-                    className="min-h-11 justify-center px-3"
-                  >
-                    <Text className="text-[13px] font-semibold text-neutral-800 underline dark:text-neutral-200">Clear</Text>
-                  </Pressable>
-                </View>
+              {/* Author */}
+              <View className="gap-1.5">
+                <Text className="text-[13px] font-semibold text-neutral-900 dark:text-neutral-100">
+                  Author
+                </Text>
+                <TextInput
+                  value={author}
+                  onChangeText={setAuthor}
+                  placeholder="Anonymous"
+                  placeholderTextColor={colors.textMuted}
+                  maxLength={AUTHOR_MAX_LENGTH}
+                  autoCapitalize="words"
+                  returnKeyType="next"
+                  accessibilityLabel="Author"
+                  style={{
+                    color: colors.text,
+                    borderColor: colors.border,
+                    backgroundColor: colors.background,
+                  }}
+                  className="h-[50px] rounded-2xl border px-3.5 text-[15px]"
+                />
+              </View>
+
+              {/* Category */}
+              <View className="gap-2">
+                <Text className="text-[13px] font-semibold text-neutral-900 dark:text-neutral-100">
+                  Category
+                </Text>
+                <CategoryChips value={category} onChange={setCategory} />
+                {isEditing && category && !COMPOSE_CATEGORIES.some((item) => item === category) ? (
+                  <View className="flex-row items-center justify-between">
+                    <Text className="text-[13px] text-neutral-600 dark:text-neutral-400">
+                      Current category: {category}
+                    </Text>
+                    <Pressable
+                      onPress={() => setCategory(null)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Clear category ${category}`}
+                      className="min-h-11 justify-center px-3"
+                    >
+                      <Text className="text-[13px] font-semibold text-neutral-800 underline dark:text-neutral-200">
+                        Clear
+                      </Text>
+                    </Pressable>
+                  </View>
+                ) : null}
+              </View>
+
+              {/* Tags */}
+              <TagInput tags={tags} onChange={setTags} />
+
+              {mutationError ? (
+                <Text accessibilityRole="alert" style={{ color: colors.danger }} className="text-[14px]">
+                  {mutationError.message}
+                </Text>
               ) : null}
             </View>
-
-            {/* Tags */}
-            <TagInput tags={tags} onChange={setTags} />
-
-            {mutationError ? (
-              <Text accessibilityRole="alert" style={{ color: colors.danger }} className="text-[14px]">
-                {mutationError.message}
-              </Text>
-            ) : null}
-          </View>}
+          )}
         </ScrollView>
 
         {/* Rides above the keyboard */}

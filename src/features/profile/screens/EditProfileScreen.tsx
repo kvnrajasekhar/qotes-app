@@ -1,3 +1,4 @@
+import { EditProfileSkeleton } from '../components/ProfileSkeleton';
 import * as ImagePicker from 'expo-image-picker';
 import { useEffect, useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
@@ -71,7 +72,48 @@ export function EditProfileScreen({ onDone }: EditProfileScreenProps) {
     update.mutate({ username: profile.username, firstName, lastName, bio, avatar }, { onSuccess: onDone });
   };
 
-  if (isLoading || (profile && !ready)) return <ScreenStatus kind="loading" />;
+  const loading = isLoading || Boolean(profile && !ready);
+  const canSave = dirty && !update.isPending && !loading;
+  const topBar = (
+    <View
+      style={{ paddingTop: insets.top }}
+      className="border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-black"
+    >
+      <View className="h-14 w-full max-w-md flex-row items-center justify-between self-center px-4">
+        <Pressable onPress={onDone} hitSlop={8} accessibilityRole="button" className="active:opacity-60">
+          <Text className="text-[16px] text-neutral-900 dark:text-neutral-100">Cancel</Text>
+        </Pressable>
+        <Text
+          accessibilityRole="header"
+          className="text-[17px] font-bold text-neutral-900 dark:text-neutral-100"
+        >
+          Edit profile
+        </Text>
+        <Pressable
+          onPress={save}
+          disabled={!canSave}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityState={{ disabled: !canSave, busy: update.isPending }}
+          className="active:opacity-60"
+        >
+          <Text
+            style={{ opacity: canSave ? 1 : 0.4 }}
+            className="text-[16px] font-bold text-neutral-900 dark:text-neutral-100"
+          >
+            {update.isPending ? 'Saving…' : 'Save'}
+          </Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+  if (loading)
+    return (
+      <View className="flex-1 bg-white dark:bg-black">
+        {topBar}
+        <EditProfileSkeleton />
+      </View>
+    );
   if (isError || !profile) {
     return (
       <ScreenStatus
@@ -84,38 +126,9 @@ export function EditProfileScreen({ onDone }: EditProfileScreenProps) {
     );
   }
 
-  const canSave = dirty && !update.isPending;
-
   return (
     <View className="flex-1 bg-white dark:bg-black">
-      <View
-        style={{ paddingTop: insets.top }}
-        className="border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-black"
-      >
-        <View className="h-14 w-full max-w-md flex-row items-center justify-between self-center px-4">
-          <Pressable onPress={onDone} hitSlop={8} accessibilityRole="button" className="active:opacity-60">
-            <Text className="text-[16px] text-neutral-900 dark:text-neutral-100">Cancel</Text>
-          </Pressable>
-          <Text accessibilityRole="header" className="text-[17px] font-bold text-neutral-900 dark:text-neutral-100">
-            Edit profile
-          </Text>
-          <Pressable
-            onPress={save}
-            disabled={!canSave}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityState={{ disabled: !canSave, busy: update.isPending }}
-            className="active:opacity-60"
-          >
-            <Text
-              style={{ opacity: canSave ? 1 : 0.4 }}
-              className="text-[16px] font-bold text-neutral-900 dark:text-neutral-100"
-            >
-              {update.isPending ? 'Saving…' : 'Save'}
-            </Text>
-          </Pressable>
-        </View>
-      </View>
+      {topBar}
 
       <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <ScrollView

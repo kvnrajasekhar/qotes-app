@@ -1,6 +1,7 @@
+import { ListSkeleton } from '../../../shared/components/ListSkeleton';
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter, type Href } from 'expo-router';
-import { ActivityIndicator, FlatList, Pressable, Text, TextInput, View } from 'react-native';
+import { FlatList, Pressable, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeft, X } from 'lucide-react-native';
 import type { SearchType, SearchPerson, SearchTag } from '../../../core/api/v1/search.api';
@@ -188,21 +189,31 @@ export function SearchScreen() {
           }}
           ListEmptyComponent={
             !error ? (
-              <View className="px-4 py-12">
-                {loading ? (
-                  <ActivityIndicator color={colors.textMuted} accessibilityLabel="Searching" />
-                ) : (
-                  <Text accessibilityLiveRegion="polite" style={{ color: colors.textMuted }}>
-                    {!q ? 'Search for quotes, people, or hashtags.' : 'No results found. Try another search.'}
-                  </Text>
-                )}
-              </View>
+              loading ? (
+                <ListSkeleton
+                  variant={type === 'quotes' ? 'quote' : type === 'users' ? 'compact' : 'row'}
+                  count={type === 'quotes' ? undefined : 6}
+                  action={type === 'quotes'}
+                />
+              ) : (
+                <Text
+                  accessibilityLiveRegion="polite"
+                  style={{ color: colors.textMuted }}
+                  className="px-4 py-12"
+                >
+                  {!q ? 'Search for quotes, people, or hashtags.' : 'No results found. Try another search.'}
+                </Text>
+              )
             ) : undefined
           }
           ListFooterComponent={
             <View className="px-4 py-4">
               {query.isFetchingNextPage ? (
-                <ActivityIndicator color={colors.textMuted} accessibilityLabel="Loading more results" />
+                <ListSkeleton
+                  variant={type === 'quotes' ? 'quote' : type === 'users' ? 'compact' : 'row'}
+                  count={1}
+                  action={type === 'quotes'}
+                />
               ) : null}
               {error ? (
                 <>

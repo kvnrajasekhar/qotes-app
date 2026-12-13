@@ -54,7 +54,6 @@ export function QuoteFeedList({
       empty={empty}
       header={header}
       skeletonVariant="quote"
-      skeletonCount={4}
       bottomPadding={bottomPadding}
       initialNumToRender={5}
       maxToRenderPerBatch={6}

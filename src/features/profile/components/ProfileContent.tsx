@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl, Text, View, type ListRenderItem } from 'react-native';
+import { FlatList, RefreshControl, Text, View, type ListRenderItem } from 'react-native';
 
 import { ListSkeleton } from '../../../shared/components/ListSkeleton';
 import { useThemeColors } from '../../../shared/hooks/useTheme';
@@ -29,7 +29,9 @@ const keyExtractor = (row: Row) => (row.kind === 'tabs' ? 'tabs' : row.quote._id
 
 function emptyCopy(tab: ProfileTabKey, profile: ViewerProfile): string {
   if (tab === 'saved') return 'Nothing saved yet. Tap the bookmark on a quote to keep it here.';
-  return profile.isSelf ? "You haven't shared a quote yet." : `@${profile.username} hasn't shared any quotes yet.`;
+  return profile.isSelf
+    ? "You haven't shared a quote yet."
+    : `@${profile.username} hasn't shared any quotes yet.`;
 }
 
 /** Shared body of both profile screens: sticky tabs over a paginated quote stream. */
@@ -86,8 +88,8 @@ export function ProfileContent({ profile, top, header, tabs, onRefreshProfile }:
   );
 
   const footer = (() => {
-    if (stream.isLoading) {
-      return <ListSkeleton variant="quote" count={3} />;
+    if (stream.isLoading && stream.quotes.length === 0) {
+      return <ListSkeleton variant="quote" />;
     }
     if (stream.isError && stream.quotes.length === 0) {
       return (
@@ -95,7 +97,10 @@ export function ProfileContent({ profile, top, header, tabs, onRefreshProfile }:
           <Text className="text-center text-[14px] text-neutral-600 dark:text-neutral-400">
             {stream.error instanceof Error ? stream.error.message : 'Could not load quotes.'}
           </Text>
-          <Text onPress={() => void stream.refetch()} className="mt-3 text-[14px] font-bold text-neutral-900 underline dark:text-neutral-100">
+          <Text
+            onPress={() => void stream.refetch()}
+            className="mt-3 text-[14px] font-bold text-neutral-900 underline dark:text-neutral-100"
+          >
             Try again
           </Text>
         </View>
@@ -110,11 +115,7 @@ export function ProfileContent({ profile, top, header, tabs, onRefreshProfile }:
         </View>
       );
     }
-    return stream.isFetchingNextPage ? (
-      <View className="py-6">
-        <ActivityIndicator color={colors.textMuted} />
-      </View>
-    ) : null;
+    return stream.isFetchingNextPage ? <ListSkeleton variant="quote" count={1} /> : null;
   })();
 
   return (

@@ -1,3 +1,4 @@
+import { ListSkeleton } from '../../../shared/components/ListSkeleton';
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { Pressable, ScrollView, Text, View } from 'react-native';
@@ -42,11 +43,7 @@ function SafetyList({ kind }: { kind: 'blocks' | 'preferences' }) {
           ? 'Unblocking lets you see and interact with each other again. It does not restore follows.'
           : 'Undo an exclusion to allow this content in Discover again.'}
       </Text>
-      {query.isPending && (
-        <Text style={{ color: colors.textMuted }} className="py-4">
-          Loading…
-        </Text>
-      )}
+      {query.isPending && !items.length && <ListSkeleton variant="row" count={3} />}
       {query.error && (
         <View>
           <Text accessibilityRole="alert" style={{ color: colors.danger }}>
@@ -96,14 +93,15 @@ function SafetyList({ kind }: { kind: 'blocks' | 'preferences' }) {
           </Pressable>
         </View>
       ))}
-      {query.hasNextPage && (
+      {query.isFetchingNextPage && <ListSkeleton variant="row" count={1} />}
+      {query.hasNextPage && !query.isFetchingNextPage && (
         <Pressable
           accessibilityRole="button"
           disabled={query.isFetchingNextPage}
           onPress={() => void query.fetchNextPage()}
           className="min-h-11 justify-center"
         >
-          <Text style={{ color: colors.text }}>{query.isFetchingNextPage ? 'Loading…' : 'Load more'}</Text>
+          <Text style={{ color: colors.text }}>Load more</Text>
         </Pressable>
       )}
     </View>
