@@ -332,3 +332,50 @@ test('follow desired state survives a token refresh retry', async () => {
   await client.apiRequest('/user/follow/peer', { method: 'POST', body: { followed: true } });
   assert.deepEqual(bodies, [{ followed: true }, { followed: true }]);
 });
+
+
+for (const isWeb of [false, true]) {
+  test(`${isWeb ? 'web' : 'native'} platform header survives login, refresh and authenticated retry`, async () => {
+    const storage = createMemoryStorage({ accessToken: 'expired', refreshToken: 'refresh' });
+    const seen: Array<{ path: string; platform: unknown }> = [];
+    let protectedCalls = 0;
+    const client = createHttpClient({
+      isWeb,
+      tokenStorage: storage,
+      requestTimeoutMs: 5000,
+      axiosInstance: {
+        async request(config: AxiosRequestConfig) {
+          seen.push({
+            path: config.url ?? '',
+            platform: AxiosHeaders.from(config.headers).get('X-Client-Platform'),
+          });
+          if (config.url === '/auth/login')
+            return {
+              status: 200,
+              data: { data: { accessToken: 'login', refreshToken: 'refresh' } },
+            } as never;
+          if (config.url === '/auth/refresh')
+            return { status: 200, data: { data: { accessToken: 'new', refreshToken: 'rotated' } } } as never;
+          if (config.url === '/protected' && ++protectedCalls === 1) throw makeAxios401(config);
+          return { status: 200, data: { data: {} } } as never;
+        },
+      },
+    });
+    await client.apiClient.post(
+      '/auth/login',
+      { identifier: 'fixture', password: 'fixture' },
+      undefined,
+      false,
+    );
+    await client.apiClient.get('/protected');
+    await client.apiClient.post('/auth/logout', {});
+    assert.deepEqual(
+      seen,
+      ['/auth/login', '/protected', '/auth/refresh', '/protected', '/auth/logout'].map((path) => ({
+        path,
+        platform: isWeb ? 'web' : 'native',
+      })),
+    );
+    assert.equal(protectedCalls, 2);
+  });
+}

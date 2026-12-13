@@ -123,7 +123,9 @@ export function createHttpClient(deps: HttpClientDeps) {
     }
 
     try {
-      const headers: AxiosRequestConfig['headers'] = {};
+      const headers: AxiosRequestConfig['headers'] = {
+        'X-Client-Platform': deps.isWeb ? 'web' : 'native',
+      };
       if (!deps.isWeb && refreshToken) {
         headers['x-refresh-token'] = refreshToken;
       }
@@ -184,7 +186,9 @@ export function createHttpClient(deps: HttpClientDeps) {
     options: RequestOptions,
     accessToken: string | null,
   ): Promise<T> {
-    const headers: AxiosRequestConfig['headers'] = {};
+    const headers: AxiosRequestConfig['headers'] = {
+      'X-Client-Platform': deps.isWeb ? 'web' : 'native',
+    };
     if (options.idempotencyKey) headers['Idempotency-Key'] = options.idempotencyKey;
     if (options.body !== undefined && !(options.body instanceof FormData)) {
       headers['Content-Type'] = 'application/json';

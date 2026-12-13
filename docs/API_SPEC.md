@@ -1837,3 +1837,8 @@ This replaces the older proposed notifications contract. The client uses the imp
 ### Follow and avatar integration update (2026-12-12)
 
 Follow requests use userApiV1.setFollow(targetUserId, followed), preserving the explicit desired boolean during authentication retries. Empty toggle requests are no longer supported. Avatar uploads accept one JPEG/PNG image up to 5 MiB, with server content checks; replacement permits 5 attempts/hour and only removes the previous image after the new URL commits. See the server API specification for all request bounds and throttles.
+
+
+### Native login/refresh platform header (2026-12-13)
+
+The shared HTTP client sends X-Client-Platform: native on native requests and X-Client-Platform: web on browser requests, including unauthenticated login, refresh, logout and authentication retries. This is required by the server native-only authentication contract. Native clients receive refresh tokens in JSON and send them through the existing body/header contract; browser clients continue using HttpOnly cookies. The header does not replace authentication.
