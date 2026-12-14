@@ -1,7 +1,7 @@
 import type { ImagePickerAsset } from 'expo-image-picker';
 import { Platform } from 'react-native';
 
-import { mapPage } from '../../../features/feed/api/feedApi';
+import { mapPage } from './feed.api';
 import type { FeedPage } from '../../../features/feed/types/feed.types';
 import type {
   FollowListKind,
@@ -158,7 +158,8 @@ export const userApiV1 = {
       method: 'PUT',
       body: form,
     });
-    return { avatarUrl: data?.avatarUrl ?? '' };
+    if (!data?.avatarUrl || typeof data.avatarUrl !== 'string') throw new ApiRequestError(502, 'Invalid avatar response. Please refresh your profile.');
+    return { avatarUrl: data.avatarUrl };
   },
 
   /** POST /user/follow/:id. Repeating the desired state is safe. */
@@ -253,7 +254,8 @@ export const userApiV1 = {
       signal: opts.signal,
     });
     const rows = isRecord(data) ? (data.items ?? data.quotes) : undefined;
-    return mapPage({ quotes: rows, pagination: isRecord(data) ? data.pagination : undefined });
+    const page = mapPage({ quotes: rows, pagination: isRecord(data) ? data.pagination : undefined });
+    return { ...page, quotes: page.quotes.map((quote) => ({ ...quote, isSaved: true })) };
   },
 
   /** DELETE /user/profile/me */

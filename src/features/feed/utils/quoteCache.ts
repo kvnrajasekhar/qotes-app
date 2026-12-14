@@ -6,7 +6,6 @@ import type { FeedPage, QuoteItem } from '../types/feed.types';
 /** Every cache root that holds paginated lists of quotes. */
 const LIST_ROOTS: readonly QueryKey[] = [['search', 'quotes'], ['feed'], ['profile', 'quotes'], ['profile', 'saved'], ['saved-quotes']];
 
-export type CacheSnapshot = [QueryKey, unknown];
 
 /** Looks for a quote in the detail cache, then any cached list. */
 export function findCachedQuote(queryClient: QueryClient, id: string): QuoteItem | undefined {
@@ -31,15 +30,81 @@ export function seedQuoteDetail(queryClient: QueryClient, id: string): void {
   if (found) queryClient.setQueryData(quoteKeys.detail(id), found);
 }
 
-export function snapshotQuoteCaches(queryClient: QueryClient): CacheSnapshot[] {
-  return [
-    ...queryClient.getQueriesData({ queryKey: ['quote'] }),
-    ...LIST_ROOTS.flatMap((root) => queryClient.getQueriesData({ queryKey: root })),
-  ];
+export interface QuoteCacheChange { rollback: () => void; release: () => void }
+const activeChanges = new WeakMap<QueryClient, Set<string>>();
+
+function mapQuoteData(data: unknown, update: (q: QuoteItem, slot: string) => QuoteItem): unknown {
+  if (!data || typeof data !== 'object') return data;
+  const map = (q: QuoteItem) => {
+    const next = update(q, q._id);
+    const parent = next.parent ? update(next.parent, q._id + ':parent') : undefined;
+    return parent !== next.parent ? { ...next, parent } : next;
+  };
+  if ('pages' in data && Array.isArray(data.pages)) {
+    return { ...data, pages: data.pages.map((page: FeedPage) => ({ ...page, quotes: page.quotes.map(map) })) };
+  }
+  if ('_id' in data && 'reactions' in data) return map(data as QuoteItem);
+  return data;
 }
 
-export function restoreQuoteCaches(queryClient: QueryClient, snapshots: CacheSnapshot[]): void {
-  snapshots.forEach(([key, data]) => queryClient.setQueryData(key, data));
+/** Own only these fields; unrelated successful mutations must survive rollback. */
+export async function beginQuoteChange(client: QueryClient, id: string, fields: readonly (keyof QuoteItem)[],
+  update: (q: QuoteItem) => QuoteItem): Promise<QuoteCacheChange> {
+  const active = activeChanges.get(client) ?? new Set<string>();
+  activeChanges.set(client, active);
+  const keys = fields.map((field) => id + ':' + field);
+  if (keys.some((key) => active.has(key))) throw new Error('Please wait for the previous action to finish.');
+  keys.forEach((key) => active.add(key));
+  const release = () => keys.forEach((key) => active.delete(key));
+  try {
+    await Promise.all([['quote'], ...LIST_ROOTS].map((queryKey) => client.cancelQueries({ queryKey })));
+    seedQuoteDetail(client, id);
+    const undo: (() => void)[] = [];
+    for (const [key, data] of [...client.getQueriesData({ queryKey: ['quote'] }),
+      ...LIST_ROOTS.flatMap((queryKey) => client.getQueriesData({ queryKey }))]) {
+      const changed = new Map<string, { before: QuoteItem; after: QuoteItem }>();
+      client.setQueryData(key, mapQuoteData(data, (q, slot) => {
+        if (q._id !== id) return q;
+        const after = update(q);
+        changed.set(slot, { before: q, after });
+        return after;
+      }));
+      if (!changed.size) continue;
+      undo.push(() => client.setQueryData(key, (current: unknown) => mapQuoteData(current, (q, slot) => {
+        const row = changed.get(slot);
+        if (!row || q._id !== id || !fields.every((field) => field === 'reactions'
+          ? Object.keys(row.after.reactions).every((type) => q.reactions[type as keyof typeof q.reactions] === row.after.reactions[type as keyof typeof q.reactions])
+          : q[field] === row.after[field])) return q;
+        const previous = Object.fromEntries(fields.map((field) => [field, row.before[field]]));
+        return { ...q, ...previous };
+      })));
+    }
+    return { rollback: () => undo.forEach((restore) => restore()), release };
+  } catch (error) { release(); throw error; }
+}
+
+/** Record removed positions, and reinsert without replacing newer pages or other rows. */
+export function removeQuoteRows(client: QueryClient, id: string, roots: readonly QueryKey[] = LIST_ROOTS): () => void {
+  const undo: (() => void)[] = [];
+  for (const root of roots) for (const [key, data] of client.getQueriesData<InfiniteData<FeedPage>>({ queryKey: root })) {
+    if (!data?.pages) continue;
+    const removed = data.pages.flatMap((page, pageIndex) => page.quotes.flatMap((quote, index) =>
+      quote._id === id || quote.parent?._id === id ? [{ quote, index, pageIndex }] : []));
+    if (!removed.length) continue;
+    client.setQueryData(key, { ...data, pages: data.pages.map((page) => ({ ...page,
+      quotes: page.quotes.filter((q) => q._id !== id && q.parent?._id !== id) })) });
+    undo.push(() => client.setQueryData<InfiniteData<FeedPage>>(key, (current) => {
+      if (!current) return current;
+      const pages = current.pages.map((page) => ({ ...page, quotes: [...page.quotes] }));
+      for (const row of removed) {
+        if (pages.some((page) => page.quotes.some((q) => q._id === row.quote._id))) continue;
+        const page = pages[row.pageIndex];
+        if (page) page.quotes.splice(row.index, 0, findCachedQuote(client, row.quote._id) ?? row.quote);
+      }
+      return { ...current, pages };
+    }));
+  }
+  return () => undo.forEach((restore) => restore());
 }
 
 /** Applies `updater` to one quote everywhere it is cached: detail view and every paginated list. */

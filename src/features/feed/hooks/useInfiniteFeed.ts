@@ -2,15 +2,17 @@ import { useMemo } from 'react';
 import { useInfiniteQuery, type InfiniteData } from '@tanstack/react-query';
 
 import { feedStorage } from '../../../shared/lib/storage';
-import { fetchFeed } from '../api/feedApi';
+import { readSessionIdentity } from '../../../shared/lib/session';
+import { useAuth } from '../../auth';
+import { fetchFeed, mapPage } from '../api/feedApi';
 import type { FeedCategory, FeedPage, FeedType, QuoteItem } from '../types/feed.types';
 
 export const FEED_PAGE_SIZE = 10;
 const SNAPSHOT_KEY = 'last_global_feed_snapshot';
-const SNAPSHOT_VERSION = 1;
+const SNAPSHOT_VERSION = 2;
 
 export const feedKeys = {
-  list: (type: FeedType, category: FeedCategory, limit: number) => ['feed', type, category, limit] as const,
+  list: (type: FeedType, category: FeedCategory, limit: number, viewer: string) => ['feed', type, category, limit, viewer] as const,
 };
 
 export interface UseInfiniteFeedOptions {
@@ -21,22 +23,23 @@ export interface UseInfiniteFeedOptions {
 
 /* ----------------------- MMKV snapshot (sync, global feed only) ----------------------- */
 
-function readSnapshot(): FeedPage | null {
+function readSnapshot(viewer: string): FeedPage | null {
   try {
     const raw = feedStorage.getString(SNAPSHOT_KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as { v?: number; page?: FeedPage };
-    if (parsed.v !== SNAPSHOT_VERSION || !parsed.page || !Array.isArray(parsed.page.quotes)) return null;
-    return parsed.page.quotes.length > 0 ? parsed.page : null;
+    const parsed = JSON.parse(raw) as { v?: number; viewer?: string; page?: FeedPage };
+    if (parsed.v !== SNAPSHOT_VERSION || parsed.viewer !== viewer || !parsed.page || !Array.isArray(parsed.page.quotes)) return null;
+    const page = mapPage(parsed.page);
+    return page.quotes.length > 0 ? page : null;
   } catch {
     return null; // corrupt snapshot: behave like a cold cache
   }
 }
 
-function writeSnapshot(page: FeedPage): void {
+function writeSnapshot(page: FeedPage, viewer: string): void {
   try {
-    if (page.quotes.length === 0) return;
-    feedStorage.set(SNAPSHOT_KEY, JSON.stringify({ v: SNAPSHOT_VERSION, page }));
+    if (page.quotes.length === 0) { feedStorage.delete(SNAPSHOT_KEY); return; }
+    feedStorage.set(SNAPSHOT_KEY, JSON.stringify({ v: SNAPSHOT_VERSION, viewer, page }));
   } catch {
     // Disk cache is best-effort.
   }
@@ -76,19 +79,22 @@ function flattenUnique(pages: FeedPage[] | undefined, category: FeedCategory): Q
  * legacy shorthand `useInfiniteFeed('Philosophy')` for the global feed.
  */
 export function useInfiniteFeed(input: UseInfiniteFeedOptions | FeedCategory = {}) {
+  const { token } = useAuth();
+  const viewer = token ? readSessionIdentity(token)?.userId ?? 'pending' : 'guest';
   const options: UseInfiniteFeedOptions = typeof input === 'string' ? { category: input } : input;
   const type = options.type ?? 'global';
   const category = options.category ?? 'All';
   const limit = options.limit ?? FEED_PAGE_SIZE;
 
   const useSnapshot = type === 'global' && category === 'All';
-  const snapshot = useMemo(() => (useSnapshot ? readSnapshot() : null), [useSnapshot]);
+  const snapshot = useMemo(() => (useSnapshot ? readSnapshot(viewer) : null), [useSnapshot, viewer]);
 
   const query = useInfiniteQuery({
-    queryKey: feedKeys.list(type, category, limit),
+    queryKey: feedKeys.list(type, category, limit, viewer),
+    enabled: type === 'global' || Boolean(token),
     queryFn: async ({ pageParam, signal }) => {
       const page = await fetchFeed({ type, cursor: pageParam, limit, category, signal });
-      if (!pageParam && useSnapshot) writeSnapshot(page);
+      if (!pageParam && useSnapshot) writeSnapshot(page, viewer);
       return page;
     },
     initialPageParam: undefined as string | undefined,
@@ -113,6 +119,7 @@ export function useInfiniteFeed(input: UseInfiniteFeedOptions | FeedCategory = {
     isRefetching: query.isRefetching && !query.isFetchingNextPage,
     isLoading: query.isLoading,
     isError: query.isError,
+    isFetchNextPageError: query.isFetchNextPageError,
     error: query.error,
   };
 }

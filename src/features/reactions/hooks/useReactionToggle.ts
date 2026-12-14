@@ -1,17 +1,15 @@
+import { showGlobalErrorToast } from '../../../shared/stores/global-error-toast.store';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import type { ApiRequestError } from '../../../core/api/client';
 import { reactionApiV1, type ReactionAction } from '../../../core/api/v1/reaction.api';
-import { isMockQuoteId } from '../../feed/data/mockQuotes';
-import { quoteKeys } from '../../feed/hooks/quoteKeys';
-import type { QuoteItem, ReactionType } from '../../feed/types/feed.types';
+import { isMockQuoteId } from '../../feed/public';
+import { quoteKeys } from '../../feed/public';
+import type { QuoteItem, ReactionType } from '../../feed/public';
 import {
-  patchQuoteEverywhere,
-  restoreQuoteCaches,
-  seedQuoteDetail,
-  snapshotQuoteCaches,
-  type CacheSnapshot,
-} from '../../feed/utils/quoteCache';
+  beginQuoteChange,
+  type QuoteCacheChange,
+} from '../../feed/public';
 
 export interface ToggleReactionVariables {
   quoteId: string;
@@ -42,22 +40,17 @@ function actionFor({ current, type }: ToggleReactionVariables): ReactionAction {
 export function useReactionToggle() {
   const queryClient = useQueryClient();
 
-  return useMutation<void, ApiRequestError, ToggleReactionVariables, { snapshots: CacheSnapshot[] }>({
+  return useMutation<void, ApiRequestError, ToggleReactionVariables, QuoteCacheChange>({
     mutationFn: async (vars) => {
       if (isMockQuoteId(vars.quoteId)) return; // dev sample data: local only
       await reactionApiV1.toggle(vars.quoteId, { type: vars.type, action: actionFor(vars) });
     },
     onMutate: async ({ quoteId, type }) => {
-      await queryClient.cancelQueries({ queryKey: quoteKeys.detail(quoteId) });
-      seedQuoteDetail(queryClient, quoteId);
-      const snapshots = snapshotQuoteCaches(queryClient);
-      patchQuoteEverywhere(queryClient, quoteId, (q) => withToggledReaction(q, type));
-      return { snapshots };
+      return beginQuoteChange(queryClient, quoteId, ['reactions', 'userReaction'], (q) => withToggledReaction(q, type));
     },
-    onError: (_err, _vars, context) => {
-      if (context) restoreQuoteCaches(queryClient, context.snapshots);
-    },
-    onSettled: (_data, _err, { quoteId }) => {
+    onError: (error, _vars, context) => { context?.rollback(); showGlobalErrorToast(error.message); },
+    onSettled: (_data, _err, { quoteId }, context) => {
+      context?.release();
       // Server counts are written behind (Redis -> Kafka -> Mongo): mark stale but don't refetch now,
       // or the optimistic numbers would briefly snap back.
       void queryClient.invalidateQueries({ queryKey: quoteKeys.detail(quoteId), refetchType: 'none' });

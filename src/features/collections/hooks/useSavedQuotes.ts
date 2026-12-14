@@ -2,7 +2,7 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
 import { userApiV1 } from '../../../core/api/v1/user.api';
-import type { QuoteItem } from '../../feed/types/feed.types';
+import type { QuoteItem } from '../../feed/public';
 
 export const SAVED_QUOTES_KEY = ['saved-quotes'] as const;
 const PAGE_SIZE = 20;

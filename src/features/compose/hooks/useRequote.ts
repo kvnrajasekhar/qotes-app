@@ -1,17 +1,15 @@
+import { showGlobalErrorToast } from '../../../shared/stores/global-error-toast.store';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import type { ApiRequestError } from '../../../core/api/client';
 import { quoteApiV1 } from '../../../core/api/v1/quote.api';
-import { isMockQuoteId } from '../../feed/data/mockQuotes';
-import { quoteKeys } from '../../feed/hooks/quoteKeys';
-import type { QuoteItem } from '../../feed/types/feed.types';
+import { isMockQuoteId } from '../../feed/public';
+import { quoteKeys } from '../../feed/public';
+import type { QuoteItem } from '../../feed/public';
 import {
-  patchQuoteEverywhere,
-  restoreQuoteCaches,
-  seedQuoteDetail,
-  snapshotQuoteCaches,
-  type CacheSnapshot,
-} from '../../feed/utils/quoteCache';
+  beginQuoteChange,
+  type QuoteCacheChange,
+} from '../../feed/public';
 
 export interface RequoteVariables {
   parent: QuoteItem;
@@ -23,25 +21,18 @@ export interface RequoteVariables {
 export function useRequote() {
   const queryClient = useQueryClient();
 
-  return useMutation<void, ApiRequestError, RequoteVariables, { snapshots: CacheSnapshot[] }>({
+  return useMutation<void, ApiRequestError, RequoteVariables, QuoteCacheChange>({
     mutationFn: async ({ parent, commentary }) => {
       if (isMockQuoteId(parent._id)) return; // dev sample data: local only
       await quoteApiV1.requote(parent._id, commentary);
     },
     onMutate: async ({ parent }) => {
-      await queryClient.cancelQueries({ queryKey: quoteKeys.detail(parent._id) });
-      seedQuoteDetail(queryClient, parent._id);
-      const snapshots = snapshotQuoteCaches(queryClient);
-      patchQuoteEverywhere(queryClient, parent._id, (q) => ({
-        ...q,
-        repostsCount: q.repostsCount + 1,
-        viewerRequoted: true,
+      return beginQuoteChange(queryClient, parent._id, ['repostsCount', 'viewerRequoted'], (q) => ({
+        ...q, repostsCount: q.repostsCount + 1, viewerRequoted: true,
       }));
-      return { snapshots };
     },
-    onError: (_err, _vars, context) => {
-      if (context) restoreQuoteCaches(queryClient, context.snapshots);
-    },
+    onError: (error, _vars, context) => { context?.rollback(); showGlobalErrorToast(error.message); },
+    onSettled: (_data, _err, _vars, context) => { context?.release(); },
     onSuccess: () => {
       // The new requote should appear in feeds and on the viewer's profile.
       void queryClient.invalidateQueries({ queryKey: ['feed'] });

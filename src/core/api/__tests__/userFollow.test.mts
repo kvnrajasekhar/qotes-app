@@ -16,7 +16,7 @@ function followApi(apiRequest: (path: string, options: unknown) => Promise<unkno
     exports,
     require(name: string) {
       if (name === 'react-native') return { Platform: { OS: 'web' } };
-      if (name === '../../../features/feed/api/feedApi') return { mapPage: () => {} };
+      if (name === './feed.api') return { mapPage: () => {} };
       if (name === '../client') return { apiRequest, ApiRequestError };
       throw new Error('Unexpected dependency: ' + name);
     },

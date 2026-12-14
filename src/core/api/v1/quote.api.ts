@@ -1,4 +1,4 @@
-import { mapQuote } from '../../../features/feed/api/feedApi';
+import { mapQuote } from './feed.api';
 import type { QuoteItem } from '../../../features/feed/types/feed.types';
 import { ApiRequestError, apiRequest } from '../client';
 
@@ -27,6 +27,14 @@ function toQuote(data: unknown): QuoteItem {
 }
 
 export const quoteApiV1 = {
+  async remove(id: string): Promise<void> {
+    try {
+      const data = await apiRequest<{ _id?: unknown }>(`${QUOTE_PATH}/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      if (data?._id !== id) throw new ApiRequestError(502, 'Invalid delete response. Please refresh your quotes.');
+    } catch (error) {
+      if (!(error instanceof ApiRequestError && error.status === 404)) throw error;
+    }
+  },
   /** POST /quote */
   async create(payload: CreateQuotePayload): Promise<QuoteItem> {
     return toQuote(await apiRequest(QUOTE_PATH, { method: 'POST', body: payload }));
