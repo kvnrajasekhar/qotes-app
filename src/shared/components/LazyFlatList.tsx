@@ -1,5 +1,6 @@
 import { useCallback, useState, type ReactElement, type ReactNode } from 'react';
-import { FlatList, Pressable, RefreshControl, Text, View, type ListRenderItem } from 'react-native';
+import { FlatList, Pressable, RefreshControl, View, type ListRenderItem } from 'react-native';
+import { Text } from './Typography';
 
 import { useThemeColors } from '../hooks/useTheme';
 import { ListSkeleton, type SkeletonVariant } from './ListSkeleton';
@@ -18,6 +19,7 @@ export type LazyFlatListProps<T> = {
   keyExtractor: (item: T, index: number) => string;
   isLoading: boolean;
   isError?: boolean;
+  isFetchNextPageError?: boolean;
   error?: unknown;
   hasNextPage: boolean;
   isFetchingNextPage: boolean;
@@ -47,6 +49,7 @@ export function LazyFlatList<T>({
   keyExtractor,
   isLoading,
   isError = false,
+  isFetchNextPageError = false,
   error,
   hasNextPage,
   isFetchingNextPage,
@@ -79,10 +82,10 @@ export function LazyFlatList<T>({
   }, [refetch]);
 
   const onEndReached = useCallback(() => {
-    if (shouldFetchNextPage({ hasNextPage, isFetchingNextPage, isLoading })) {
+    if (!isError && shouldFetchNextPage({ hasNextPage, isFetchingNextPage, isLoading })) {
       void fetchNextPage();
     }
-  }, [hasNextPage, isFetchingNextPage, isLoading, fetchNextPage]);
+  }, [hasNextPage, isFetchingNextPage, isLoading, isError, fetchNextPage]);
 
   const emptyComponent = (() => {
     if (isLoading) {
@@ -93,7 +96,7 @@ export function LazyFlatList<T>({
     if (isError && data.length === 0) {
       if (errorFallback) return <View>{errorFallback}</View>;
       return (
-        <View className="flex-1 items-center justify-center px-8 py-16">
+        <View className="flex-1 items-center justify-center px-8 py-12">
           <Text
             accessibilityRole="header"
             style={{ color: colors.text }}
@@ -110,7 +113,7 @@ export function LazyFlatList<T>({
               accessibilityRole="button"
               accessibilityLabel="Try again"
               style={{ backgroundColor: colors.buttonBg }}
-              className="mt-5 h-11 items-center justify-center rounded-full px-6 active:opacity-80"
+              className="min-h-11 min-w-11 mt-6 h-11 items-center justify-center rounded-full px-6 active:opacity-80"
             >
               <Text style={{ color: colors.buttonText }} className="text-[14px] font-bold">
                 Try again
@@ -139,6 +142,16 @@ export function LazyFlatList<T>({
             colors={[colors.text]}
             progressBackgroundColor={colors.background}
           />
+        ) : isError && data.length > 0 ? (
+          <View className="px-4 py-4">
+            <Text accessibilityRole="alert" style={{ color: colors.danger }}>
+              {error instanceof Error ? error.message : 'Could not load content.'}
+            </Text>
+            <Pressable accessibilityRole="button" className="min-h-11 min-w-11 min-h-11 justify-center"
+              onPress={() => void (isFetchNextPageError ? fetchNextPage() : refetch?.())}>
+              <Text style={{ color: colors.text }}>{isFetchNextPageError ? 'Retry next page' : 'Retry refresh'}</Text>
+            </Pressable>
+          </View>
         ) : undefined
       }
       ListHeaderComponent={header ?? undefined}

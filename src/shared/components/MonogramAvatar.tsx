@@ -1,5 +1,6 @@
 import { memo, useState } from 'react';
-import { Image, Text, View } from 'react-native';
+import { Image, View } from 'react-native';
+import { Text } from './Typography';
 
 type MonogramAvatarProps = {
   username: string;

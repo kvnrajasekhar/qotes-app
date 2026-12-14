@@ -1,6 +1,7 @@
 import { CheckCircle2, X } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
+import { Text } from './Typography';
 
 import { useThemeColors } from '../hooks/useTheme';
 import { BottomSheet } from './BottomSheet';
@@ -72,7 +73,7 @@ export function ReportSheet({ target, onClose, onSubmit }: ReportSheetProps) {
               onPress={onClose}
               accessibilityRole="button"
               accessibilityLabel="Close report sheet"
-              className="h-11 w-11 items-center justify-center"
+              className="min-h-11 min-w-11 h-11 w-11 items-center justify-center"
             >
               <X size={20} color={colors.textMuted} />
             </Pressable>
@@ -84,7 +85,7 @@ export function ReportSheet({ target, onClose, onSubmit }: ReportSheetProps) {
               <Text style={{ color: colors.text }} className="mt-3 text-center text-[16px] font-semibold">
                 Thanks for letting us know
               </Text>
-              <Text style={{ color: colors.textMuted }} className="mt-1.5 text-center text-[14px] leading-5">
+              <Text style={{ color: colors.textMuted }} className="mt-2 text-center text-[14px] leading-5">
                 We received your report about {target.label} and will review it shortly.
               </Text>
               <Pressable
@@ -92,7 +93,7 @@ export function ReportSheet({ target, onClose, onSubmit }: ReportSheetProps) {
                 accessibilityRole="button"
                 accessibilityLabel="Done"
                 style={{ backgroundColor: colors.buttonBg }}
-                className="mt-6 h-12 w-full items-center justify-center rounded-full active:opacity-80"
+                className="min-h-11 min-w-11 mt-6 h-12 w-full items-center justify-center rounded-full active:opacity-80"
               >
                 <Text style={{ color: colors.buttonText }} className="text-[15px] font-bold">
                   Done
@@ -113,7 +114,7 @@ export function ReportSheet({ target, onClose, onSubmit }: ReportSheetProps) {
                       onPress={() => setSelectedReason(selected ? undefined : reason)}
                       accessibilityRole="radio"
                       accessibilityState={{ selected }}
-                      className="min-h-11 flex-row items-center gap-3"
+                      className="min-h-11 min-w-11 min-h-11 flex-row items-center gap-3"
                     >
                       <View
                         className={`h-5 w-5 items-center justify-center rounded-full border ${
@@ -145,7 +146,7 @@ export function ReportSheet({ target, onClose, onSubmit }: ReportSheetProps) {
                 accessibilityLabel="Submit report"
                 accessibilityState={{ disabled: pending, busy: pending }}
                 style={{ backgroundColor: colors.buttonBg }}
-                className="mt-5 h-12 flex-row items-center justify-center gap-2 rounded-full active:opacity-80 disabled:opacity-60"
+                className="min-h-11 min-w-11 mt-6 h-12 flex-row items-center justify-center gap-2 rounded-full active:opacity-80 disabled:opacity-60"
               >
                 {pending ? <ActivityIndicator size="small" color={colors.buttonText} /> : null}
                 <Text style={{ color: colors.buttonText }} className="text-[15px] font-bold">

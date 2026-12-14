@@ -1,4 +1,5 @@
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from './Typography';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useThemeColors } from '../hooks/useTheme';
@@ -18,7 +19,7 @@ export function PlaceholderScreen({ title, description, onBack }: PlaceholderScr
       <View className="w-full max-w-md flex-1 self-center px-6">
         <View className="h-14 justify-center">
           {onBack ? (
-            <Pressable onPress={onBack} hitSlop={12} accessibilityRole="button" accessibilityLabel="Go back" className="h-10 w-10 justify-center">
+            <Pressable onPress={onBack} hitSlop={12} accessibilityRole="button" accessibilityLabel="Go back" className="min-h-11 min-w-11 h-10 w-10 justify-center">
               <Text style={{ color: colors.text, fontSize: 32, lineHeight: 36 }}>‹</Text>
             </Pressable>
           ) : null}

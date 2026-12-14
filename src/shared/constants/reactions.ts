@@ -14,6 +14,11 @@ export const REACTION_WIRE_MAP: Record<string, ReactionType> = {
   resonant: 'resonant',
   artistic: 'artistic',
   clap: 'clap',
+  thoughtful: 'insightful',
+  inspriring: 'empowering',
+  realatable: 'resonant',
+  'eye-opening': 'artistic',
+  like: 'clap',
 };
 
 export function normalizeReactionType(raw: unknown): ReactionType | null {

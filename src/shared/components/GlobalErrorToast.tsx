@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Text } from './Typography';
 import { X } from 'lucide-react-native';
 import { useSegments } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -14,6 +15,7 @@ export function GlobalErrorToast() {
   const dismissError = useGlobalErrorToastStore((state) => state.dismissError);
   const segments = useSegments();
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
   const currentSegment = segments[0];
   const inAuthFlow = currentSegment === 'auth' || currentSegment === '(auth)';
   const inTabs = currentSegment === '(tabs)';
@@ -26,26 +28,28 @@ export function GlobalErrorToast() {
   }, [error, dismissError]);
 
   if (!error) return null;
+  const status = error.kind === 'status';
+  const tint = status ? colors.text : colors.danger;
 
   return (
     <View
       pointerEvents="box-none"
-      style={[styles.container, { bottom: insets.bottom + (inTabs ? 72 : 16) }]}
+      style={[styles.container, { bottom: insets.bottom + (inTabs && width < 768 ? 72 : 16) }]}
     >
       <View
-        accessibilityRole="alert"
-        accessibilityLiveRegion="assertive"
+        accessibilityRole={status ? 'status' : 'alert'}
+        accessibilityLiveRegion={status ? 'polite' : 'assertive'}
         style={[styles.toast, { backgroundColor: colors.surface, borderColor: colors.border }]}
       >
-        <Text style={[styles.message, { color: colors.danger }]}>{error.message}</Text>
-        <Pressable
+        <Text style={[styles.message, { color: tint }]}>{error.message}</Text>
+        <Pressable className="min-h-11 min-w-11"
           accessibilityRole="button"
-          accessibilityLabel="Dismiss error message"
+          accessibilityLabel="Dismiss message"
           onPress={() => dismissError(error.id)}
           style={styles.dismiss}
           hitSlop={8}
         >
-          <X size={18} color={colors.danger} />
+          <X size={18} color={tint} />
         </Pressable>
       </View>
     </View>
@@ -61,6 +65,7 @@ const styles = StyleSheet.create({
     zIndex: 60,
   },
   toast: {
+    maxWidth: 640,
     width: '100%',
     minHeight: 44,
     flexDirection: 'row',

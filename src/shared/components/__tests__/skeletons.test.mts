@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { createRequire } from 'node:module';
 import { runInNewContext } from 'node:vm';
@@ -70,7 +70,8 @@ function harness({ width = 390, reduced = true, surface = '#F5F5F5' } = {}) {
   };
   const cache = new Map<string, any>();
   function load(relative: string): any {
-    const path = resolve(root, relative);
+    const requested = resolve(root, relative);
+    const path = existsSync(requested) ? requested : requested.replace(/\.tsx$/, '.ts');
     if (cache.has(path)) return cache.get(path);
     const exports = {};
     cache.set(path, exports);

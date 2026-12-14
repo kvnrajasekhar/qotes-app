@@ -42,15 +42,17 @@ if (Platform.OS === "web") {
 } else {
   // Native iOS / Android: safely require MMKV
   try {
-    const { MMKV } = require("react-native-mmkv");
-    const mmkv = new MMKV({ id: "qotes-feed-cache" });
+    const { createMMKV } = require("react-native-mmkv") as typeof import('react-native-mmkv');
+    const mmkv = createMMKV({ id: "qotes-feed-cache" });
     feedStorage = {
       getString: (key) => mmkv.getString(key),
       set: (key, value) => mmkv.set(key, value),
-      delete: (key) => mmkv.delete(key),
+      delete: (key) => { mmkv.remove(key); },
       clearAll: () => mmkv.clearAll(),
     };
   } catch (e) {
+    if (!__DEV__) throw new Error('Qotes could not initialize persistent storage.', { cause: e });
+    console.warn('Native storage is unavailable; this development session uses memory.', e);
     // Fallback if native module isn't compiled yet (e.g. in Expo Go)
     const memStore = new Map<string, string>();
     feedStorage = {
@@ -63,7 +65,11 @@ if (Platform.OS === "web") {
 }
 
 export { feedStorage };
-export const clearPersistentCache = () => feedStorage.clearAll();
+export const clearPersistentCache = () => {
+  const theme = feedStorage.getString('qotes-theme-preference');
+  feedStorage.clearAll();
+  if (theme) feedStorage.set('qotes-theme-preference', theme);
+};
 
 export const authStorage = {
   async getTokens() {
