@@ -1,4 +1,5 @@
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '../../../shared/components/Typography';
 
 import { fonts } from '../../../shared/tokens/typography';
 import { SuggestedWritersList } from './SuggestedWritersList';
@@ -11,7 +12,7 @@ type FollowingEmptyStateProps = {
 /** "Your feed is quiet" plus a Suggested writers module. */
 export function FollowingEmptyState({ errorMessage, onRetry }: FollowingEmptyStateProps) {
   return (
-    <View className="w-full max-w-md self-center px-4 pb-10 pt-12">
+    <View className="w-full max-w-[640px] self-center px-4 pb-12 pt-12">
       <View className="items-center">
         <Text
           accessibilityElementsHidden
@@ -28,10 +29,10 @@ export function FollowingEmptyState({ errorMessage, onRetry }: FollowingEmptySta
           Follow writers to see their quotes here.
         </Text>
         {errorMessage ? (
-          <View className="mt-4 items-center gap-1.5">
+          <View className="mt-4 items-center gap-2">
             <Text className="text-center text-[13px] text-neutral-500 dark:text-neutral-400">{errorMessage}</Text>
             {onRetry ? (
-              <Pressable onPress={onRetry} accessibilityRole="button" hitSlop={8}>
+              <Pressable className="min-h-11 min-w-11" onPress={onRetry} accessibilityRole="button" hitSlop={8}>
                 <Text className="text-[14px] font-bold text-neutral-900 underline dark:text-neutral-100">Try again</Text>
               </Pressable>
             ) : null}
@@ -39,7 +40,7 @@ export function FollowingEmptyState({ errorMessage, onRetry }: FollowingEmptySta
         ) : null}
       </View>
 
-      <View className="mt-10">
+      <View className="mt-12">
         <SuggestedWritersList />
       </View>
     </View>

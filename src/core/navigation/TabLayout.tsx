@@ -1,6 +1,6 @@
 import { Tabs, type BottomTabBarButtonProps } from 'expo-router/js-tabs';
 import { Bell, Compass, Home, User, Users, type LucideIcon } from 'lucide-react-native';
-import { Easing, StyleSheet, View, type ColorValue } from 'react-native';
+import { Easing, StyleSheet, View, useWindowDimensions, type ColorValue } from 'react-native';
 import { PlatformPressable } from 'expo-router/react-navigation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -40,7 +40,8 @@ function TabButton(props: BottomTabBarButtonProps) {
 export default function TabLayout() {
   const { isDark } = useThemeColors('app');
   const insets = useSafeAreaInsets();
-  const unread = useUnreadCount();
+  const { width } = useWindowDimensions();
+  const unread = useUnreadCount(width < 768);
   const reducedMotion = useReducedMotion();
 
   const background = isDark ? '#000000' : '#FFFFFF';
@@ -59,9 +60,10 @@ export default function TabLayout() {
         tabBarButton: TabButton,
         tabBarActiveTintColor: active,
         tabBarInactiveTintColor: INACTIVE,
-        tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
+        tabBarLabelStyle: { fontSize: 12, fontWeight: '600' },
         tabBarItemStyle: { height: TAB_BAR_HEIGHT, justifyContent: 'center' },
         tabBarStyle: {
+          display: width >= 768 ? "none" : "flex",
           backgroundColor: background,
           borderTopColor: isDark ? '#262626' : '#E5E5E5',
           borderTopWidth: StyleSheet.hairlineWidth,

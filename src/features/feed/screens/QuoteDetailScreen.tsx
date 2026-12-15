@@ -3,24 +3,17 @@ import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { MoreHorizontal } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  FlatList,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  Text,
-  View,
-  type ListRenderItem,
-} from 'react-native';
+import { FlatList, KeyboardAvoidingView, Platform, Pressable, View, type ListRenderItem } from 'react-native';
+import { Text } from '../../../shared/components/Typography';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MonogramAvatar } from '../../../shared/components/MonogramAvatar';
 import { useTheme } from '../../../shared/hooks/useTheme';
 import { fonts } from '../../../shared/tokens/typography';
 import { formatAbsoluteDateTime, formatRelativeTime } from '../../../shared/utils/date-formatter';
-import { ScreenStatus } from '../../profile/components/ScreenStatus';
-import { ReactionBreakdown } from '../../reactions/components/ReactionBreakdown';
-import { ReactionUsersSheet } from '../../reactions/components/ReactionUsersSheet';
+import { ScreenStatus } from '../../profile/public';
+import { ReactionBreakdown } from '../../reactions';
+import { ReactionUsersSheet } from '../../reactions';
 import { CommentItem } from '../components/CommentItem';
 import { CommentComposer } from '../components/CommentComposer';
 import type { CommentItem as Comment } from '../../../core/api/v1/comments.api';
@@ -54,10 +47,10 @@ function DetailTabs({ value, onChange }: { value: DetailTab; onChange: (tab: Det
             onPress={() => onChange(tab)}
             accessibilityRole="tab"
             accessibilityState={{ selected }}
-            className="flex-1 items-center active:opacity-70"
+            className="min-h-11 min-w-11 flex-1 items-center active:opacity-70"
           >
             <Text
-              className={`py-3.5 text-[15px] ${
+              className={`py-4 text-[15px] ${
                 selected
                   ? 'font-bold text-neutral-900 dark:text-neutral-100'
                   : 'font-medium text-neutral-500 dark:text-neutral-400'
@@ -85,16 +78,16 @@ function QuoteHero({ quote, onPressUser, onPressParent }: QuoteHeroProps) {
   const time = formatRelativeTime(quote.createdAt);
   const stamp = formatAbsoluteDateTime(quote.createdAt);
   const hasCreator = Boolean(quote.creator.username) && quote.creator.username !== 'unknown';
-  const isCommentary = quote.isRequote === true && quote.text.trim().length > 0 && Boolean(quote.parent);
+  const isCommentary = quote.isRequote === true;
 
   return (
-    <View className="px-6 pb-5 pt-5">
+    <View className="px-6 pb-6 pt-6">
       {hasCreator ? (
         <Pressable
           onPress={onPressUser}
           accessibilityRole="button"
           accessibilityLabel={`View @${quote.creator.username}`}
-          className="flex-row items-center gap-2.5 active:opacity-70"
+          className="min-h-11 min-w-11 flex-row items-center gap-3 active:opacity-70"
         >
           <MonogramAvatar username={quote.creator.username} avatarUrl={quote.creator.avatarUrl} size={36} />
           <Text className="text-[14px] font-semibold text-neutral-900 dark:text-neutral-100">
@@ -104,21 +97,23 @@ function QuoteHero({ quote, onPressUser, onPressParent }: QuoteHeroProps) {
         </Pressable>
       ) : null}
 
-      {isCommentary && quote.parent ? (
+      {isCommentary ? (
         <>
-          <Text selectable className="mt-5 text-[18px] leading-7 text-neutral-900 dark:text-neutral-100">
+          <Text selectable className="mt-6 text-[18px] leading-7 text-neutral-900 dark:text-neutral-100">
             {quote.text}
           </Text>
           <View className="mt-4">
-            <EmbeddedQuote quote={quote.parent} onPress={onPressParent} />
+            {quote.parent ? <EmbeddedQuote quote={quote.parent} onPress={onPressParent} /> :
+              <Text className="text-neutral-600 dark:text-neutral-400">The original quote isn't available.</Text>}
           </View>
         </>
       ) : (
         <>
           <Text
             selectable
-            style={{ fontFamily: fonts.serif, fontSize: 24, lineHeight: 36 }}
-            className={`${hasCreator ? 'mt-5' : ''} text-neutral-900 dark:text-neutral-100`}
+            maxFontSizeMultiplier={1.6}
+          style={{ fontFamily: fonts.serif, fontSize: 24, lineHeight: 36 }}
+            className={`${hasCreator ? 'mt-6' : ''} text-neutral-900 dark:text-neutral-100`}
           >
             {`\u201C${quote.text}\u201D`}
           </Text>
@@ -129,7 +124,7 @@ function QuoteHero({ quote, onPressUser, onPressParent }: QuoteHeroProps) {
       )}
 
       {stamp ? (
-        <Text className="mt-1.5 text-[13px] text-neutral-500 dark:text-neutral-400">{stamp}</Text>
+        <Text className="mt-2 text-[13px] text-neutral-500 dark:text-neutral-400">{stamp}</Text>
       ) : null}
 
       {(quote.category || quote.tags.length > 0) && (
@@ -199,7 +194,7 @@ export function QuoteDetailScreen({ id }: QuoteDetailScreenProps) {
             accessibilityRole="button"
             accessibilityLabel="See who reacted"
             accessibilityHint="Opens the list of people who reacted"
-            className="px-6 py-5 active:opacity-80"
+            className="min-h-11 min-w-11 px-6 py-6 active:opacity-80"
           >
             <Text className="text-[13px] text-neutral-500 dark:text-neutral-400">
               {`${formatCount(totalReactions)} reactions \u00B7 ${formatCount(quote.repostsCount)} echoes \u00B7 ${formatCount(quote.savesCount)} saves`}
@@ -207,7 +202,7 @@ export function QuoteDetailScreen({ id }: QuoteDetailScreenProps) {
             <View className="mt-4">
               <ReactionBreakdown reactions={quote.reactions} userReaction={quote.userReaction} />
             </View>
-            <Text className="mt-5 text-[13px] font-semibold text-neutral-900 dark:text-neutral-100">
+            <Text className="mt-6 text-[13px] font-semibold text-neutral-900 dark:text-neutral-100">
               See who reacted {'\u203A'}
             </Text>
           </Pressable>
@@ -223,13 +218,13 @@ export function QuoteDetailScreen({ id }: QuoteDetailScreenProps) {
       style={{ paddingTop: insets.top }}
       className="border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-black"
     >
-      <View className="h-14 w-full max-w-md flex-row items-center justify-between self-center px-3">
+      <View className="h-14 w-full max-w-[640px] flex-row items-center justify-between self-center px-3">
         <Pressable
           onPress={goBack}
           hitSlop={8}
           accessibilityRole="button"
           accessibilityLabel="Go back"
-          className="h-10 w-10 items-center justify-center active:opacity-60"
+          className="min-h-11 min-w-11 h-10 w-10 items-center justify-center active:opacity-60"
         >
           <Text style={{ color: colors.text, fontSize: 24, lineHeight: 28 }}>←</Text>
         </Pressable>
@@ -245,7 +240,7 @@ export function QuoteDetailScreen({ id }: QuoteDetailScreenProps) {
           accessibilityRole="button"
           accessibilityLabel="More options"
           disabled={!quote}
-          className="h-10 w-10 items-center justify-center active:opacity-60"
+          className="min-h-11 min-w-11 h-10 w-10 items-center justify-center active:opacity-60"
         >
           <MoreHorizontal size={22} color={colors.text} />
         </Pressable>
@@ -284,8 +279,8 @@ export function QuoteDetailScreen({ id }: QuoteDetailScreenProps) {
             </Text>
             <Pressable
               accessibilityRole="button"
-              className="min-h-11 justify-center"
-              onPress={() => void (comments.comments.length ? comments.fetchNextPage() : comments.refetch())}
+              className="min-h-11 min-w-11 min-h-11 justify-center"
+              onPress={() => void (comments.isFetchNextPageError ? comments.fetchNextPage() : comments.refetch())}
             >
               <Text style={{ color: colors.text }}>Retry comments</Text>
             </Pressable>
@@ -305,7 +300,7 @@ export function QuoteDetailScreen({ id }: QuoteDetailScreenProps) {
 
       {topBar}
 
-      <View className="w-full max-w-md flex-1 self-center">
+      <View className="w-full max-w-[640px] flex-1 self-center">
         <FlatList
           data={rows}
           renderItem={renderItem}
@@ -336,7 +331,7 @@ export function QuoteDetailScreen({ id }: QuoteDetailScreenProps) {
         style={{ paddingBottom: insets.bottom + 8 }}
         className="border-t border-neutral-200 bg-white pt-3 dark:border-neutral-800 dark:bg-black"
       >
-        <View className="w-full max-w-md self-center px-4">
+        <View className="w-full max-w-[640px] self-center px-4">
           {tab === 'comments' ? (
             <CommentComposer key={quote._id} quoteId={quote._id} />
           ) : (

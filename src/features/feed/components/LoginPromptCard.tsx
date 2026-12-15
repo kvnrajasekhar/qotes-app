@@ -1,4 +1,5 @@
-import { Modal, Pressable, Text, View } from 'react-native';
+import { Modal, Pressable, View } from 'react-native';
+import { Text } from '../../../shared/components/Typography';
 
 type LoginPromptCardProps = {
   visible: boolean;
@@ -13,7 +14,7 @@ export function LoginPromptCard({ visible, action = 'react', onDismiss, onSignIn
     <Modal transparent animationType="fade" statusBarTranslucent visible={visible} onRequestClose={onDismiss}>
       <View className="flex-1 items-center justify-center bg-black/50 px-4">
         <Pressable
-          className="absolute inset-0"
+          className="min-h-11 min-w-11 absolute inset-0"
           onPress={onDismiss}
           accessibilityRole="button"
           accessibilityLabel="Dismiss sign-in prompt"
@@ -35,21 +36,21 @@ export function LoginPromptCard({ visible, action = 'react', onDismiss, onSignIn
           <Pressable
             onPress={onSignIn}
             accessibilityRole="button"
-            className="mt-6 h-12 items-center justify-center rounded-full bg-neutral-900 active:opacity-80 dark:bg-white"
+            className="min-h-11 min-w-11 mt-6 h-12 items-center justify-center rounded-full bg-neutral-900 active:opacity-80 dark:bg-white"
           >
             <Text className="text-[15px] font-bold text-white dark:text-black">Sign in</Text>
           </Pressable>
           <Pressable
             onPress={onSignUp}
             accessibilityRole="button"
-            className="mt-3 h-12 items-center justify-center rounded-full border border-neutral-300 active:bg-neutral-100 dark:border-neutral-700 dark:active:bg-neutral-900"
+            className="min-h-11 min-w-11 mt-3 h-12 items-center justify-center rounded-full border border-neutral-300 active:bg-neutral-100 dark:border-neutral-700 dark:active:bg-neutral-900"
           >
             <Text className="text-[15px] font-bold text-neutral-900 dark:text-neutral-100">Create account</Text>
           </Pressable>
           <Pressable
             onPress={onDismiss}
             accessibilityRole="button"
-            className="mt-3 h-11 items-center justify-center"
+            className="min-h-11 min-w-11 mt-3 h-11 items-center justify-center"
           >
             <Text className="text-[14px] font-medium text-neutral-600 dark:text-neutral-400">Maybe later</Text>
           </Pressable>

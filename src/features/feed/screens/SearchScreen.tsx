@@ -1,7 +1,8 @@
 import { ListSkeleton } from '../../../shared/components/ListSkeleton';
 import { useEffect, useMemo, useState } from 'react';
-import { useRouter, type Href } from 'expo-router';
-import { FlatList, Pressable, Text, TextInput, View } from 'react-native';
+import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
+import { FlatList, Pressable, View } from 'react-native';
+import { Text, TextInput } from '../../../shared/components/Typography';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeft, X } from 'lucide-react-native';
 import type { SearchType, SearchPerson, SearchTag } from '../../../core/api/v1/search.api';
@@ -27,13 +28,17 @@ export function SearchScreen() {
   const router = useRouter();
   const { colors } = useTheme('app');
   const { token } = useAuth();
-  const [text, setText] = useState('');
-  const [q, setQ] = useState('');
-  const [type, setType] = useState<SearchType>('quotes');
+  const params = useLocalSearchParams<{ q?: string; type?: string }>();
+  const initial = typeof params.q === 'string' ? params.q.slice(0, 100) : '';
+  const [text, setText] = useState(initial);
+  const [q, setQ] = useState(initial.trim());
+  const type: SearchType = params.type === 'users' || params.type === 'hashtags' ? params.type : 'quotes';
+  const setType = (type: SearchType) => router.setParams({ type });
+  useEffect(() => { setText(initial); setQ(initial.trim()); }, [initial]);
   const trimmed = text.trim();
   const waiting = trimmed !== q;
   useEffect(() => {
-    const timer = setTimeout(() => setQ(trimmed), 300);
+    const timer = setTimeout(() => { setQ(trimmed); router.setParams({ q: trimmed }); }, 300);
     return () => clearTimeout(timer);
   }, [trimmed]);
   const query = useSearch(q, type, !waiting);
@@ -71,12 +76,12 @@ export function SearchScreen() {
   };
   return (
     <SafeAreaView edges={['top', 'bottom']} style={{ backgroundColor: colors.background }} className="flex-1">
-      <View className="w-full max-w-md flex-1 self-center">
+      <View className="w-full max-w-[640px] flex-1 self-center">
         <View className="flex-row items-center gap-2 border-b border-neutral-200 px-4 py-2 dark:border-neutral-800">
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Go back"
-            className="h-11 w-11 items-center justify-center"
+            className="min-h-11 min-w-11 h-11 w-11 items-center justify-center"
             onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
           >
             <ArrowLeft color={colors.text} size={24} />
@@ -100,7 +105,7 @@ export function SearchScreen() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Clear search"
-              className="h-11 w-11 items-center justify-center"
+              className="min-h-11 min-w-11 h-11 w-11 items-center justify-center"
               onPress={() => {
                 setText('');
                 setQ('');
@@ -124,7 +129,7 @@ export function SearchScreen() {
                 borderBottomColor: type === tab.type ? colors.text : 'transparent',
                 borderBottomWidth: 2,
               }}
-              className="min-h-11 flex-1 items-center justify-center px-2 py-3"
+              className="min-h-11 min-w-11 min-h-11 flex-1 items-center justify-center px-2 py-3"
             >
               <Text
                 style={{
@@ -158,7 +163,7 @@ export function SearchScreen() {
                       params: { username: item.user.username },
                     })
                   }
-                  className="min-h-11 flex-row items-center gap-3 border-b border-neutral-200 px-4 py-4 dark:border-neutral-800"
+                  className="min-h-11 min-w-11 min-h-11 flex-row items-center gap-3 border-b border-neutral-200 px-4 py-4 dark:border-neutral-800"
                 >
                   <MonogramAvatar username={item.user.username} avatarUrl={item.user.avatarUrl} size={40} />
                   <View className="min-w-0 flex-1">
@@ -178,7 +183,7 @@ export function SearchScreen() {
                   setQ('#' + item.tag.tag);
                   setType('quotes');
                 }}
-                className="min-h-11 border-b border-neutral-200 px-4 py-4 dark:border-neutral-800"
+                className="min-h-11 min-w-11 min-h-11 border-b border-neutral-200 px-4 py-4 dark:border-neutral-800"
               >
                 <Text style={{ color: colors.text }} className="font-semibold">
                   #{item.tag.tag}
@@ -220,13 +225,13 @@ export function SearchScreen() {
                   <Text accessibilityRole="alert" style={{ color: colors.danger }}>
                     {error.message}
                   </Text>
-                  <Pressable accessibilityRole="button" className="min-h-11 justify-center" onPress={retry}>
+                  <Pressable accessibilityRole="button" className="min-h-11 min-w-11 min-h-11 justify-center" onPress={retry}>
                     <Text style={{ color: colors.text }}>Try again</Text>
                   </Pressable>
                 </>
               ) : null}
               {query.hasNextPage && !query.isFetching && !error ? (
-                <Pressable accessibilityRole="button" className="min-h-11 justify-center" onPress={loadMore}>
+                <Pressable accessibilityRole="button" className="min-h-11 min-w-11 min-h-11 justify-center" onPress={loadMore}>
                   <Text style={{ color: colors.text }}>More results</Text>
                 </Pressable>
               ) : null}

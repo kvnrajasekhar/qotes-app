@@ -17,6 +17,7 @@ function QuoteFeedItemBase({ quote, handlers }: QuoteFeedItemProps) {
     if (quote.text.trim()) return <CompositeQuoteCard quote={quote} handlers={handlers} />;
     return <QuoteCard quote={quote.parent} requotedBy={quote.creator.username} {...handlers} />;
   }
+  if (quote.isRequote) return <CompositeQuoteCard quote={quote} handlers={handlers} />;
   return <QuoteCard quote={quote} {...handlers} />;
 }
 

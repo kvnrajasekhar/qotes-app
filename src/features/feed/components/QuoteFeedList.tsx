@@ -9,6 +9,9 @@ import { QuoteFeedItem } from './QuoteFeedItem';
 type QuoteFeedListProps = {
   data: QuoteItem[];
   isLoading: boolean;
+  isError?: boolean;
+  error?: unknown;
+  isFetchNextPageError?: boolean;
   hasNextPage: boolean;
   isFetchingNextPage: boolean;
   fetchNextPage: () => unknown;
@@ -27,6 +30,9 @@ const keyExtractor = (item: QuoteItem) => item._id;
 export function QuoteFeedList({
   data,
   isLoading,
+  isError,
+  error,
+  isFetchNextPageError,
   hasNextPage,
   isFetchingNextPage,
   fetchNextPage,
@@ -47,6 +53,9 @@ export function QuoteFeedList({
       renderItem={renderItem}
       keyExtractor={keyExtractor}
       isLoading={isLoading}
+      isError={isError}
+      error={error}
+      isFetchNextPageError={isFetchNextPageError}
       hasNextPage={hasNextPage}
       isFetchingNextPage={isFetchingNextPage}
       fetchNextPage={fetchNextPage}

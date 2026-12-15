@@ -1,4 +1,5 @@
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '../../../shared/components/Typography';
 
 import { fonts } from '../../../shared/tokens/typography';
 
@@ -12,7 +13,7 @@ type FeedEmptyStateProps = {
 
 export function FeedEmptyState({ onWrite, errorMessage, onRetry, onSignIn }: FeedEmptyStateProps) {
   return (
-    <View className="flex-1 items-center justify-center px-8 py-16">
+    <View className="flex-1 items-center justify-center px-8 py-12">
       <Text
         accessibilityElementsHidden
         importantForAccessibility="no"
@@ -37,7 +38,7 @@ export function FeedEmptyState({ onWrite, errorMessage, onRetry, onSignIn }: Fee
         onPress={onWrite}
         accessibilityRole="button"
         accessibilityLabel="Write a quote"
-        className="mt-8 h-[52px] items-center justify-center rounded-full bg-black px-8 active:opacity-85 dark:bg-white"
+        className="min-h-11 min-w-11 mt-8 h-[52px] items-center justify-center rounded-full bg-black px-8 active:opacity-85 dark:bg-white"
       >
         <Text className="text-[16px] font-bold tracking-tight text-white dark:text-black">Write a Quote</Text>
       </Pressable>
@@ -46,12 +47,12 @@ export function FeedEmptyState({ onWrite, errorMessage, onRetry, onSignIn }: Fee
         <View className="mt-6 items-center gap-2">
           <Text className="text-center text-[13px] text-neutral-500 dark:text-neutral-400">{errorMessage}</Text>
           {onRetry ? (
-            <Pressable onPress={onRetry} accessibilityRole="button" hitSlop={8} className="active:opacity-70">
+            <Pressable onPress={onRetry} accessibilityRole="button" hitSlop={8} className="min-h-11 min-w-11 active:opacity-70">
               <Text className="text-[14px] font-bold text-neutral-900 underline dark:text-neutral-100">Try again</Text>
             </Pressable>
           ) : null}
           {onSignIn ? (
-            <Pressable onPress={onSignIn} accessibilityRole="button" className="min-h-11 justify-center px-4">
+            <Pressable onPress={onSignIn} accessibilityRole="button" className="min-h-11 min-w-11 min-h-11 justify-center px-4">
               <Text className="text-[14px] font-bold text-neutral-900 underline dark:text-neutral-100">Sign in</Text>
             </Pressable>
           ) : null}

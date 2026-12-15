@@ -1,11 +1,12 @@
 import { useRouter } from 'expo-router';
 import { Pencil, Repeat2, type LucideIcon } from 'lucide-react-native';
 import { useRef } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '../../../shared/components/Typography';
 
 import { BottomSheet } from '../../../shared/components/BottomSheet';
 import { useThemeColors } from '../../../shared/hooks/useTheme';
-import { useRequote } from '../../compose/hooks/useRequote';
+import { useRequote } from '../../compose';
 import type { QuoteItem } from '../types/feed.types';
 
 type RequoteChoiceSheetProps = {
@@ -32,14 +33,14 @@ function Option({ Icon, title, description, disabled, onPress, color }: OptionPr
       accessibilityLabel={`${title}. ${description}`}
       accessibilityState={{ disabled }}
       style={{ opacity: disabled ? 0.4 : 1 }}
-      className="flex-row items-center gap-4 px-5 py-4 active:bg-neutral-100 dark:active:bg-neutral-900"
+      className="min-h-11 min-w-11 flex-row items-center gap-4 px-6 py-4 active:bg-neutral-100 dark:active:bg-neutral-900"
     >
       <View className="h-11 w-11 items-center justify-center rounded-full border border-neutral-300 dark:border-neutral-700">
         <Icon size={22} color={color} strokeWidth={1.9} />
       </View>
       <View className="flex-1">
         <Text className="text-[16px] font-bold text-neutral-900 dark:text-neutral-100">{title}</Text>
-        <Text className="mt-0.5 text-[13px] text-neutral-500 dark:text-neutral-400">{description}</Text>
+        <Text className="mt-1 text-[13px] text-neutral-500 dark:text-neutral-400">{description}</Text>
       </View>
     </Pressable>
   );
@@ -71,11 +72,11 @@ export function RequoteChoiceSheet({ quote, onClose }: RequoteChoiceSheetProps) 
 
   return (
     <BottomSheet visible={quote !== null} onClose={onClose} accessibilityLabel="Requote options">
-      <Text accessibilityRole="header" className="px-5 pb-2 pt-2 text-[18px] font-bold text-neutral-900 dark:text-neutral-100">
+      <Text accessibilityRole="header" className="px-6 pb-2 pt-2 text-[18px] font-bold text-neutral-900 dark:text-neutral-100">
         Requote
       </Text>
       {already ? (
-        <Text className="px-5 pb-2 text-[13px] text-neutral-500 dark:text-neutral-400">
+        <Text className="px-6 pb-2 text-[13px] text-neutral-500 dark:text-neutral-400">
           You&apos;ve already requoted this quote.
         </Text>
       ) : null}

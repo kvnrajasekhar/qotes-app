@@ -1,3 +1,6 @@
+import { useAppFonts } from './useAppFonts';
+import { AppShell } from './navigation/AppShell';
+import { nativeOrientation } from './navigation/orientation';
 import { useEffect } from 'react';
 import { Platform, View } from 'react-native';
 import { type Href, Stack, useGlobalSearchParams, usePathname, useRouter, useSegments } from 'expo-router';
@@ -25,6 +28,8 @@ const queryClient = new QueryClient({
 });
 
 export default function RootLayout() {
+  const fontsReady = useAppFonts();
+  if (!fontsReady) return null;
   return (
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
@@ -81,18 +86,19 @@ function AuthGate() {
           (!currentSegment || currentSegment === 'index' ? '/(tabs)' : buildLoginRoute(pathname)) as Href,
         );
       }
-    } else if (inAuthFlow || !currentSegment) {
+    } else if ((inAuthFlow && !pathname.includes('reset-password') && !pathname.includes('forgotpassword') && !pathname.includes('forgot-password')) || !currentSegment) {
       router.replace(resolveReturnTo(returnTo) as Href);
     }
   }, [isReady, sessionExpired, token, segments, pathname, returnTo, router]);
 
   if (!isReady) return null;
   return (
-    <View style={{ flex: 1, backgroundColor: colors.background }}>
+    <AppShell bare={segments[0] === "auth" || segments[0] === "(auth)"}>
       <Stack
         screenLayout={Platform.OS === 'web' ? renderWebScreen : undefined}
         screenOptions={{
           headerShown: false,
+          orientation: nativeOrientation,
           animation: reducedMotion ? 'none' : 'fade',
           animationDuration: reducedMotion ? 0 : 320,
           contentStyle: { backgroundColor: colors.background },
@@ -107,6 +113,6 @@ function AuthGate() {
           options={{ presentation: 'modal', animation: reducedMotion ? 'none' : 'slide_from_bottom' }}
         />
       </Stack>
-    </View>
+    </AppShell>
   );
 }

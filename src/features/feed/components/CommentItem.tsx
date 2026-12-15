@@ -1,6 +1,7 @@
 import { CommentSkeleton } from './QuoteDetailSkeleton';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '../../../shared/components/Typography';
 import { useRouter } from 'expo-router';
 import type { CommentItem as Comment } from '../../../core/api/v1/comments.api';
 import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
@@ -42,7 +43,7 @@ export function CommentItem({
             params: { username: comment.author.username },
           })
         }
-        className="min-h-11 flex-row items-center gap-2"
+        className="min-h-11 min-w-11 min-h-11 flex-row items-center gap-2"
       >
         <MonogramAvatar username={comment.author.username} avatarUrl={comment.author.avatarUrl} size={32} />
         <Text style={{ color: colors.text }} className="shrink font-semibold">
@@ -74,7 +75,7 @@ export function CommentItem({
           <Pressable
             accessibilityRole="button"
             onPress={() => setReplying((value) => !value)}
-            className="min-h-11 justify-center"
+            className="min-h-11 min-w-11 min-h-11 justify-center"
           >
             <Text style={{ color: colors.text }}>Reply</Text>
           </Pressable>
@@ -84,7 +85,7 @@ export function CommentItem({
             accessibilityRole="button"
             accessibilityState={{ expanded }}
             onPress={() => setExpanded((value) => !value)}
-            className="min-h-11 justify-center"
+            className="min-h-11 min-w-11 min-h-11 justify-center"
           >
             <Text style={{ color: colors.text }}>
               {expanded ? 'Hide replies' : 'Replies (' + comment.repliesCount + ')'}
@@ -96,7 +97,7 @@ export function CommentItem({
             <Pressable
               accessibilityRole="button"
               onPress={() => setEditing((value) => !value)}
-              className="min-h-11 justify-center"
+              className="min-h-11 min-w-11 min-h-11 justify-center"
             >
               <Text style={{ color: colors.text }}>Edit</Text>
             </Pressable>
@@ -106,7 +107,7 @@ export function CommentItem({
                 mutation.reset();
                 setDeleting(true);
               }}
-              className="min-h-11 justify-center"
+              className="min-h-11 min-w-11 min-h-11 justify-center"
             >
               <Text style={{ color: colors.danger }}>Delete</Text>
             </Pressable>
@@ -161,7 +162,7 @@ function CommentReplies({ quoteId, parentId }: { quoteId: string; parentId: stri
           <Pressable
             accessibilityRole="button"
             onPress={() => void (query.isFetchNextPageError ? query.fetchNextPage() : query.refetch())}
-            className="min-h-11 justify-center"
+            className="min-h-11 min-w-11 min-h-11 justify-center"
           >
             <Text style={{ color: colors.text }}>Retry replies</Text>
           </Pressable>
@@ -175,7 +176,7 @@ function CommentReplies({ quoteId, parentId }: { quoteId: string; parentId: stri
       {query.hasNextPage && !query.isFetching ? (
         <Pressable
           accessibilityRole="button"
-          className="min-h-11 justify-center px-4"
+          className="min-h-11 min-w-11 min-h-11 justify-center px-4"
           onPress={() => void query.fetchNextPage()}
         >
           <Text style={{ color: colors.text }}>More replies</Text>

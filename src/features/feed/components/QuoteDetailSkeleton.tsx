@@ -24,7 +24,7 @@ export function QuoteDetailSkeleton({ top }: { top: ReactNode }) {
   return (
     <View className="flex-1 bg-white dark:bg-black">
       {top}
-      <ScrollView showsVerticalScrollIndicator={false} className="w-full max-w-md flex-1 self-center">
+      <ScrollView showsVerticalScrollIndicator={false} className="w-full max-w-[640px] flex-1 self-center">
         <SkeletonRegion label="Loading quote details">
           <View className="gap-4 p-6">
             <View className="flex-row items-center gap-3">

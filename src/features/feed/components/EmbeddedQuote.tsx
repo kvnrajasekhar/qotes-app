@@ -1,4 +1,5 @@
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '../../../shared/components/Typography';
 
 import { MonogramAvatar } from '../../../shared/components/MonogramAvatar';
 import { fonts } from '../../../shared/tokens/typography';
@@ -20,7 +21,7 @@ export function EmbeddedQuote({ quote, onPress }: EmbeddedQuoteProps) {
       disabled={!onPress}
       accessibilityRole={onPress ? 'button' : undefined}
       accessibilityLabel={`Original quote by ${quote.author}: ${quote.text}`}
-      className="rounded-xl border border-neutral-300 p-3 active:opacity-80 dark:border-neutral-700"
+      className="min-h-11 min-w-11 rounded-xl border border-neutral-300 p-3 active:opacity-80 dark:border-neutral-700"
     >
       <View className="flex-row items-center gap-2">
         <MonogramAvatar username={quote.creator.username} avatarUrl={quote.creator.avatarUrl} size={20} />
@@ -30,8 +31,9 @@ export function EmbeddedQuote({ quote, onPress }: EmbeddedQuoteProps) {
         {time ? <Text className="text-[12px] text-neutral-500 dark:text-neutral-400">· {time}</Text> : null}
       </View>
       <Text
-        style={{ fontFamily: fonts.serif }}
-        className="mt-2 text-[16px] leading-6 text-neutral-900 dark:text-neutral-100"
+        maxFontSizeMultiplier={1.6}
+          style={{ fontFamily: fonts.serif }}
+        className="mt-2 text-[16px] leading-[26px] md:text-[17px] md:leading-7 text-neutral-900 dark:text-neutral-100"
       >
         {`\u201C${quote.text}\u201D`}
       </Text>

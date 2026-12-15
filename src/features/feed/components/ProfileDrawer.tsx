@@ -1,15 +1,8 @@
+import { useReducedMotion } from '../../../core/navigation/ReducedMotion';
 import { Bookmark, LogIn, LogOut, Settings, UserPlus, UserRound } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
-import {
-  Alert,
-  Animated,
-  Modal,
-  Pressable,
-  Platform,
-  Text,
-  useWindowDimensions,
-  View,
-} from 'react-native';
+import { Alert, Animated, Modal, Pressable, Platform, useWindowDimensions, View } from 'react-native';
+import { Text } from '../../../shared/components/Typography';
 import type { ReactNode } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -48,6 +41,7 @@ export function ProfileDrawer({
   onNavigateSignUp,
   onLogout,
 }: ProfileDrawerProps) {
+  const reducedMotion = useReducedMotion();
   const { width: screenWidth } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const { colors } = useThemeColors('app');
@@ -64,21 +58,21 @@ export function ProfileDrawer({
       setMounted(true);
       requestAnimationFrame(() => {
         Animated.parallel([
-          Animated.timing(translateX, { toValue: 0, duration: 220, useNativeDriver: true }),
-          Animated.timing(backdropOpacity, { toValue: 1, duration: 220, useNativeDriver: true }),
+          Animated.timing(translateX, { toValue: 0, duration: reducedMotion ? 0 : 200, useNativeDriver: Platform.OS !== 'web' }),
+          Animated.timing(backdropOpacity, { toValue: 1, duration: reducedMotion ? 0 : 200, useNativeDriver: Platform.OS !== 'web' }),
         ]).start();
       });
       return;
     }
     if (mounted) {
       Animated.parallel([
-        Animated.timing(translateX, { toValue: -drawerWidth, duration: 180, useNativeDriver: true }),
-        Animated.timing(backdropOpacity, { toValue: 0, duration: 180, useNativeDriver: true }),
+        Animated.timing(translateX, { toValue: -drawerWidth, duration: reducedMotion ? 0 : 200, useNativeDriver: Platform.OS !== 'web' }),
+        Animated.timing(backdropOpacity, { toValue: 0, duration: reducedMotion ? 0 : 200, useNativeDriver: Platform.OS !== 'web' }),
       ]).start(({ finished }) => {
         if (finished) setMounted(false);
       });
     }
-  }, [backdropOpacity, drawerWidth, mounted, open, translateX]);
+  }, [backdropOpacity, drawerWidth, mounted, open, translateX, reducedMotion]);
 
   const confirmLogout = () => {
     const title = 'Log out of Qotes?';
@@ -123,7 +117,7 @@ export function ProfileDrawer({
           accessibilityRole="button"
           accessibilityLabel="Close navigation menu"
           onPress={onClose}
-          className="absolute inset-0"
+          className="min-h-11 min-w-11 absolute inset-0"
         />
         <Animated.View
           style={{ width: drawerWidth, height: '100%', paddingTop: insets.top + 16, paddingBottom: insets.bottom + 16, transform: [{ translateX }] }}
@@ -228,7 +222,7 @@ function Metric({ count, label, onPress }: { count: number; label: string; onPre
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`${count} ${label}`}
-      className="min-h-11 flex-row items-center gap-1"
+      className="min-h-11 min-w-11 min-h-11 flex-row items-center gap-1"
     >
       <Text className="text-sm font-bold text-neutral-900 dark:text-neutral-100">{count}</Text>
       <Text className="text-sm text-neutral-500 dark:text-neutral-400">{label}</Text>
@@ -254,7 +248,7 @@ function NavigationRow({
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
-      className="h-12 flex-row items-center gap-4 active:opacity-60"
+      className="min-h-11 min-w-11 h-12 flex-row items-center gap-4 active:opacity-60"
     >
       {icon}
       <Text className={`text-base font-medium ${labelClassName}`}>{label}</Text>

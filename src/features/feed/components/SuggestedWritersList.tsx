@@ -1,14 +1,15 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '../../../shared/components/Typography';
 
 import { ListSkeleton } from '../../../shared/components/ListSkeleton';
 import { MonogramAvatar } from '../../../shared/components/MonogramAvatar';
 import { useThemeColors } from '../../../shared/hooks/useTheme';
-import { FollowButton } from '../../profile/components/FollowButton';
-import { useFollowToggle } from '../../profile/hooks/useFollowToggle';
-import type { SuggestedWriter } from '../../profile/types/profile.types';
+import { FollowButton } from '../../profile/public';
+import { useFollowToggle } from '../../profile/public';
+import type { SuggestedWriter } from '../../profile/public';
 import { useSuggestedWriters } from '../hooks/useSuggestedWriters';
 import { formatCount } from '../utils/format';
 
@@ -64,14 +65,14 @@ export function SuggestedWritersList() {
             onPress={() => router.push(`/u/${writer.username}`)}
             accessibilityRole="button"
             accessibilityLabel={`View @${writer.username}`}
-            className="flex-1 flex-row items-center gap-3 active:opacity-70"
+            className="min-h-11 min-w-11 flex-1 flex-row items-center gap-3 active:opacity-70"
           >
             <MonogramAvatar username={writer.username} displayName={writer.displayName} avatarUrl={writer.avatarUrl} size={48} />
             <View className="flex-1">
               <Text numberOfLines={1} className="text-[15px] font-bold text-neutral-900 dark:text-neutral-100">
                 @{writer.username}
               </Text>
-              <Text className="mt-0.5 text-[13px] text-neutral-500 dark:text-neutral-400">
+              <Text className="mt-1 text-[13px] text-neutral-500 dark:text-neutral-400">
                 {formatCount(writer.followerCount)} followers
               </Text>
             </View>

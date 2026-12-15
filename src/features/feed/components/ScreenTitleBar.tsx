@@ -1,4 +1,5 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '../../../shared/components/Typography';
 
 /** Centered title strip used by the secondary feeds ("Following", "Discover"). */
 export function ScreenTitleBar({ title }: { title: string }) {

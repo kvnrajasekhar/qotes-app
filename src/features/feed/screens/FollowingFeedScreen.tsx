@@ -18,11 +18,14 @@ export function FollowingFeedScreen() {
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-white dark:bg-black">
       <StatusBar style={isDark ? 'light' : 'dark'} />
-      <View className="w-full max-w-md flex-1 self-center">
+      <View className="w-full max-w-[640px] flex-1 self-center">
         <ScreenTitleBar title="Following" />
         <QuoteFeedList
           data={feed.quotes}
           isLoading={feed.isLoading}
+          isError={feed.isError}
+          error={feed.error}
+          isFetchNextPageError={feed.isFetchNextPageError}
           hasNextPage={Boolean(feed.hasNextPage)}
           isFetchingNextPage={feed.isFetchingNextPage}
           fetchNextPage={feed.fetchNextPage}

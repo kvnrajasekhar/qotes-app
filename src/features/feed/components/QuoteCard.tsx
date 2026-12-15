@@ -1,6 +1,8 @@
+import { MonogramAvatar } from '../../../shared/components/MonogramAvatar';
 import { MoreHorizontal, Repeat2 } from 'lucide-react-native';
-import { memo, useState } from 'react';
-import { Image, Pressable, Text, View } from 'react-native';
+import { memo } from 'react';
+import { Pressable, View } from 'react-native';
+import { Text } from '../../../shared/components/Typography';
 
 import { useThemeColors } from '../../../shared/hooks/useTheme';
 import { fonts } from '../../../shared/tokens/typography';
@@ -26,27 +28,6 @@ export type QuoteCardProps = {
   requotedBy?: string;
 };
 
-function Monogram({ creator }: { creator: QuoteCreator }) {
-  const [failed, setFailed] = useState(false);
-  const letter = (creator.username.trim()[0] ?? '?').toUpperCase();
-
-  if (creator.avatarUrl && !failed) {
-    return (
-      <Image
-        source={{ uri: creator.avatarUrl }}
-        onError={() => setFailed(true)}
-        accessibilityIgnoresInvertColors
-        className="h-9 w-9 rounded-full bg-neutral-200 dark:bg-neutral-800"
-      />
-    );
-  }
-  return (
-    <View className="h-9 w-9 items-center justify-center rounded-full bg-neutral-200 dark:bg-neutral-800">
-      <Text className="text-[15px] font-semibold text-neutral-700 dark:text-neutral-300">{letter}</Text>
-    </View>
-  );
-}
-
 function QuoteCardBase({
   quote,
   onPressReact,
@@ -66,10 +47,10 @@ function QuoteCardBase({
   return (
     <View
       testID={`quote-card-${quote._id}`}
-      className="w-full max-w-md self-center border-b border-neutral-200 bg-white px-4 pb-3 pt-4 dark:border-neutral-800 dark:bg-black"
+      className="w-full max-w-[640px] self-center border-b border-neutral-200 bg-white px-4 pb-3 pt-4 md:px-6 md:py-6 dark:border-neutral-800 dark:bg-black"
     >
       {requotedBy ? (
-        <View className="mb-2 flex-row items-center gap-1.5" accessibilityLabel={`Requoted by ${requotedBy}`}>
+        <View className="mb-2 flex-row items-center gap-2" accessibilityLabel={`Requoted by ${requotedBy}`}>
           <Repeat2 size={14} color={colors.textMuted} />
           <Text className="text-[12px] font-medium text-neutral-500 dark:text-neutral-400">@{requotedBy} requoted</Text>
         </View>
@@ -81,9 +62,9 @@ function QuoteCardBase({
           onPress={() => onPressUser?.(quote.creator)}
           accessibilityRole="button"
           accessibilityLabel={`View @${quote.creator.username}`}
-          className="flex-1 flex-row items-center gap-2.5 active:opacity-70"
+          className="min-h-11 min-w-11 min-h-11 min-w-0 flex-1 flex-row items-center gap-3 active:opacity-70"
         >
-          <Monogram creator={quote.creator} />
+          <MonogramAvatar username={quote.creator.username} avatarUrl={quote.creator.avatarUrl} size={40} />
           <Text numberOfLines={1} className="shrink text-[14px] font-semibold text-neutral-900 dark:text-neutral-100">
             @{quote.creator.username}
           </Text>
@@ -94,22 +75,23 @@ function QuoteCardBase({
           hitSlop={12}
           accessibilityRole="button"
           accessibilityLabel="More options"
-          className="h-9 w-9 items-center justify-center active:opacity-60"
+          className="min-h-11 min-w-11 h-9 w-9 items-center justify-center active:opacity-60"
         >
           <MoreHorizontal size={ICON_SIZE} color={colors.textMuted} />
         </Pressable>
       </View>
 
       {/* Body */}
-      <Pressable
+      <Pressable className="min-h-11 min-w-11"
         onPress={() => onPressQuote?.(quote)}
         disabled={!onPressQuote}
         accessibilityRole={onPressQuote ? 'button' : undefined}
         accessibilityLabel={`Quote by ${quote.author}: ${quote.text}`}
       >
         <Text
+          maxFontSizeMultiplier={1.6}
           style={{ fontFamily: fonts.serif }}
-          className="mt-3 text-lg leading-relaxed text-neutral-900 dark:text-neutral-100"
+          className="mt-3 text-lg leading-7 md:text-xl md:leading-8 text-neutral-900 dark:text-neutral-100"
         >
           {`\u201C${quote.text}\u201D`}
         </Text>
@@ -122,12 +104,12 @@ function QuoteCardBase({
       {(quote.category || visibleTags.length > 0) && (
         <View className="mt-3 flex-row flex-wrap items-center gap-2">
           {quote.category ? (
-            <View className="rounded-full bg-neutral-100 px-2.5 py-0.5 dark:bg-neutral-900">
+            <View className="rounded-full bg-neutral-100 px-3 py-1 dark:bg-neutral-900">
               <Text className="text-xs text-neutral-600 dark:text-neutral-400">{quote.category}</Text>
             </View>
           ) : null}
           {visibleTags.map((tag) => (
-            <View key={tag} className="rounded-full border border-neutral-200 px-2.5 py-0.5 dark:border-neutral-800">
+            <View key={tag} className="rounded-full border border-neutral-200 px-3 py-1 dark:border-neutral-800">
               <Text className="text-xs text-neutral-500 dark:text-neutral-400">{tag}</Text>
             </View>
           ))}

@@ -2,7 +2,8 @@ import { useRouter, type Href } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Bell, Search } from 'lucide-react-native';
 import { useCallback, useMemo, useState } from 'react';
-import { Alert, Image, Platform, Pressable, Text, View } from 'react-native';
+import { Alert, Platform, Pressable, View } from 'react-native';
+import { Text } from '../../../shared/components/Typography';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAuth, useLogout } from '../../auth';
@@ -86,7 +87,7 @@ export function GlobalFeedScreen({ onCompose, onPressSearch, onPressNotification
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-white dark:bg-black">
       <StatusBar style={isDark ? 'light' : 'dark'} />
-      <View className="w-full max-w-md flex-1 self-center">
+      <View className="w-full max-w-[640px] flex-1 self-center">
         <View className="border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-black">
           <View className="h-14 flex-row items-center justify-between px-4">
             <Pressable
@@ -94,7 +95,7 @@ export function GlobalFeedScreen({ onCompose, onPressSearch, onPressNotification
               hitSlop={8}
               accessibilityRole="button"
               accessibilityLabel="Open navigation menu"
-              className="h-11 w-11 items-center justify-center active:opacity-70"
+              className="min-h-11 min-w-11 h-11 w-11 items-center justify-center active:opacity-70"
             >
               <MonogramAvatar
                 username={profile?.username ?? 'qotes'}
@@ -107,19 +108,7 @@ export function GlobalFeedScreen({ onCompose, onPressSearch, onPressNotification
               pointerEvents="none"
               className="absolute inset-x-0 flex-row items-center justify-center gap-1"
             >
-              <Image
-                source={require('../../../assets/images/qotes-logo-main.png')}
-                resizeMode="contain"
-                accessible={false}
-                className="h-8 w-8"
-              />
-              {/* <Text
-                accessibilityRole="header"
-                style={{ fontFamily: fonts.serifBold, fontWeight: '700' }}
-                className="text-[20px] tracking-tight text-neutral-900 dark:text-neutral-100"
-              >
-                Qotes
-              </Text> */}
+              <Text accessibilityRole="header" style={{ fontFamily: fonts.serifBold }} className="text-xl font-semibold text-neutral-900 dark:text-neutral-100">Qotes</Text>
             </View>
             <View className="flex-row items-center gap-1">
               <Pressable
@@ -127,7 +116,7 @@ export function GlobalFeedScreen({ onCompose, onPressSearch, onPressNotification
                 hitSlop={8}
                 accessibilityRole="button"
                 accessibilityLabel="Search"
-                className="h-10 w-10 items-center justify-center active:opacity-60"
+                className="min-h-11 min-w-11 h-10 w-10 items-center justify-center active:opacity-60"
               >
                 <Search size={22} color={colors.text} />
               </Pressable>
@@ -136,7 +125,7 @@ export function GlobalFeedScreen({ onCompose, onPressSearch, onPressNotification
                 hitSlop={8}
                 accessibilityRole="button"
                 accessibilityLabel="Notifications"
-                className="h-10 w-10 items-center justify-center active:opacity-60"
+                className="min-h-11 min-w-11 h-10 w-10 items-center justify-center active:opacity-60"
               >
                 <Bell size={22} color={colors.text} />
               </Pressable>
@@ -148,6 +137,9 @@ export function GlobalFeedScreen({ onCompose, onPressSearch, onPressNotification
         <QuoteFeedList
           data={feed.quotes}
           isLoading={feed.isLoading}
+          isError={feed.isError}
+          error={feed.error}
+          isFetchNextPageError={feed.isFetchNextPageError}
           hasNextPage={Boolean(feed.hasNextPage)}
           isFetchingNextPage={feed.isFetchingNextPage}
           fetchNextPage={feed.fetchNextPage}

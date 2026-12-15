@@ -1,4 +1,4 @@
-import type { SuggestedWriter } from '../../profile/types/profile.types';
+import type { SuggestedWriter } from '../../profile/public';
 
 /** Dev-only suggested writers, shown when the API has none. Ids starting "mock-" never hit the network. */
 export const MOCK_WRITERS: SuggestedWriter[] = [

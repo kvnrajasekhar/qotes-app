@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { Feather } from 'lucide-react-native';
-import { Pressable } from 'react-native';
+import { Pressable, useWindowDimensions } from 'react-native';
 
 import { useThemeColors } from '../../../shared/hooks/useTheme';
 
@@ -16,8 +16,10 @@ type FloatingComposeButtonProps = {
 /** Pinned bottom-right, above the tab bar. Mount it inside the screen's relatively-positioned container. */
 export function FloatingComposeButton({ onPress }: FloatingComposeButtonProps) {
   const router = useRouter();
+  const { width } = useWindowDimensions();
   const { colors } = useThemeColors('app');
 
+  if (width >= 768) return null;
   return (
     <Pressable
       onPress={onPress ?? (() => router.push('/compose'))}
@@ -26,13 +28,8 @@ export function FloatingComposeButton({ onPress }: FloatingComposeButtonProps) {
       style={{
         width: FAB_SIZE,
         height: FAB_SIZE,
-        shadowColor: '#000000',
-        shadowOpacity: 0.25,
-        shadowRadius: 8,
-        shadowOffset: { width: 0, height: 4 },
-        elevation: 6,
       }}
-      className="absolute bottom-6 right-6 z-50 items-center justify-center rounded-full bg-black active:opacity-85 dark:bg-white"
+      className="min-h-11 min-w-11 absolute bottom-6 right-6 z-50 items-center justify-center rounded-full bg-black active:opacity-85 dark:bg-white"
     >
       <Feather size={24} color={colors.buttonText} strokeWidth={2} />
     </Pressable>

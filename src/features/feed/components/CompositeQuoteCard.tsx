@@ -1,6 +1,7 @@
 import { MoreHorizontal } from 'lucide-react-native';
 import { memo } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '../../../shared/components/Typography';
 
 import { MonogramAvatar } from '../../../shared/components/MonogramAvatar';
 import { useThemeColors } from '../../../shared/hooks/useTheme';
@@ -25,14 +26,14 @@ function CompositeQuoteCardBase({ quote, handlers = {}, showEmbedded = true }: C
   return (
     <View
       testID={`composite-card-${quote._id}`}
-      className="w-full max-w-md self-center border-b border-neutral-200 bg-white px-4 pb-3 pt-4 dark:border-neutral-800 dark:bg-black"
+      className="w-full max-w-[640px] self-center border-b border-neutral-200 bg-white px-4 pb-3 pt-4 dark:border-neutral-800 dark:bg-black"
     >
       <View className="flex-row items-center justify-between">
         <Pressable
           onPress={() => handlers.onPressUser?.(quote.creator)}
           accessibilityRole="button"
           accessibilityLabel={`View @${quote.creator.username}`}
-          className="flex-1 flex-row items-center gap-2.5 active:opacity-70"
+          className="min-h-11 min-w-11 flex-1 flex-row items-center gap-3 active:opacity-70"
         >
           <MonogramAvatar username={quote.creator.username} avatarUrl={quote.creator.avatarUrl} size={36} />
           <Text numberOfLines={1} className="shrink text-[14px] font-semibold text-neutral-900 dark:text-neutral-100">
@@ -45,13 +46,13 @@ function CompositeQuoteCardBase({ quote, handlers = {}, showEmbedded = true }: C
           hitSlop={12}
           accessibilityRole="button"
           accessibilityLabel="More options"
-          className="h-9 w-9 items-center justify-center active:opacity-60"
+          className="min-h-11 min-w-11 h-9 w-9 items-center justify-center active:opacity-60"
         >
           <MoreHorizontal size={20} color={colors.textMuted} />
         </Pressable>
       </View>
 
-      <Pressable
+      <Pressable className="min-h-11 min-w-11"
         onPress={() => handlers.onPressQuote?.(quote)}
         disabled={!handlers.onPressQuote}
         accessibilityRole={handlers.onPressQuote ? 'button' : undefined}
@@ -63,7 +64,7 @@ function CompositeQuoteCardBase({ quote, handlers = {}, showEmbedded = true }: C
         <View className="mt-3">
           <EmbeddedQuote quote={quote.parent} onPress={handlers.onPressQuote} />
         </View>
-      ) : null}
+      ) : quote.isRequote ? <Text className="mt-3 text-neutral-600 dark:text-neutral-400">The original quote isn't available.</Text> : null}
 
       <View className="mt-3">
         <QuoteActionBar

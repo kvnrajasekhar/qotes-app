@@ -30,7 +30,7 @@ export function DiscoverFeedScreen() {
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-white dark:bg-black">
       <StatusBar style={isDark ? 'light' : 'dark'} />
-      <View className="w-full max-w-md flex-1 self-center">
+      <View className="w-full max-w-[640px] flex-1 self-center">
         <View className="border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-black">
           <ScreenTitleBar title="Discover" />
           <CategoryPills value={category} onChange={setCategory} categories={DISCOVER_CATEGORIES} />
@@ -39,6 +39,9 @@ export function DiscoverFeedScreen() {
         <QuoteFeedList
           data={feed.quotes}
           isLoading={feed.isLoading}
+          isError={feed.isError}
+          error={feed.error}
+          isFetchNextPageError={feed.isFetchNextPageError}
           hasNextPage={Boolean(feed.hasNextPage)}
           isFetchingNextPage={feed.isFetchingNextPage}
           fetchNextPage={feed.fetchNextPage}

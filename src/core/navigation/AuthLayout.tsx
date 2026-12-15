@@ -1,3 +1,4 @@
+import { nativeOrientation } from './orientation';
 import { Stack } from 'expo-router';
 import { Platform } from 'react-native';
 import { useThemeColors } from '../../shared/hooks/useTheme';
@@ -12,6 +13,7 @@ export default function AuthLayout() {
       screenLayout={Platform.OS === 'web' ? renderWebScreen : undefined}
       screenOptions={{
         headerShown: false,
+        orientation: nativeOrientation,
         animation: reducedMotion ? 'none' : 'fade',
         animationDuration: reducedMotion ? 0 : 320,
         contentStyle: { backgroundColor: colors.background },

@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
+import { Text, TextInput } from '../../../shared/components/Typography';
 import { useRouter, type Href } from 'expo-router';
 import { buildLoginRoute, useAuth } from '../../auth';
 import { commentIntent, type CommentIntent, type CommentItem } from '../../../core/api/v1/comments.contract';
@@ -51,7 +52,7 @@ export function CommentComposer({ quoteId, parentId, editing, onDone, onCancel }
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Sign in to comment"
-        className="min-h-11 justify-center px-4 py-3"
+        className="min-h-11 min-w-11 min-h-11 justify-center px-4 py-3"
         onPress={() => router.push(buildLoginRoute('/quote/' + quoteId) as Href)}
       >
         <Text style={{ color: colors.text }} className="font-semibold underline">
@@ -91,7 +92,7 @@ export function CommentComposer({ quoteId, parentId, editing, onDone, onCancel }
             accessibilityRole="button"
             disabled={mutation.isPending}
             onPress={onCancel}
-            className="min-h-11 justify-center px-2"
+            className="min-h-11 min-w-11 min-h-11 justify-center px-2"
           >
             <Text style={{ color: colors.text }}>Cancel</Text>
           </Pressable>
@@ -105,7 +106,7 @@ export function CommentComposer({ quoteId, parentId, editing, onDone, onCancel }
             backgroundColor: colors.buttonBg,
             opacity: disabled ? 0.5 : 1,
           }}
-          className="min-h-11 min-w-24 flex-row items-center justify-center gap-2 rounded-full px-4"
+          className="min-h-11 min-w-11 min-h-11 min-w-24 flex-row items-center justify-center gap-2 rounded-full px-4"
         >
           {mutation.isPending ? <ActivityIndicator color={colors.buttonText} /> : null}
           <Text style={{ color: colors.buttonText }} className="font-semibold">

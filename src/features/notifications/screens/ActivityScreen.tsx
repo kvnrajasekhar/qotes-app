@@ -1,7 +1,8 @@
 import { ActivitySkeleton } from '../components/ActivitySkeleton';
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { type Href, useRouter } from 'expo-router';
-import { FlatList, Pressable, Text, View } from 'react-native';
+import { FlatList, Pressable, View } from 'react-native';
+import { Text } from '../../../shared/components/Typography';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { activityApi } from '../../../core/api/v1/activity.api';
 import { activityDestination, type ActivityItem } from '../../../core/api/v1/activity.contract';
@@ -50,7 +51,7 @@ export function ActivityScreen() {
             accessibilityRole="button"
             disabled={mutation.isPending || !items.length}
             onPress={() => mutation.mutate({ kind: 'all' })}
-            className="min-h-11 justify-center px-4"
+            className="min-h-11 min-w-11 min-h-11 justify-center px-4"
           >
             <Text style={{ color: colors.text }}>Mark all read</Text>
           </Pressable>
@@ -68,7 +69,7 @@ export function ActivityScreen() {
             <Pressable
               accessibilityRole="button"
               onPress={() => void query.refetch()}
-              className="min-h-11 justify-center"
+              className="min-h-11 min-w-11 min-h-11 justify-center"
             >
               <Text style={{ color: colors.text }}>Retry Activity</Text>
             </Pressable>
@@ -95,7 +96,7 @@ export function ActivityScreen() {
                 accessibilityLabel={(item.isRead ? '' : 'Unread. ') + item.message}
                 disabled={mutation.isPending}
                 onPress={() => mutation.mutate({ kind: 'read', item })}
-                className="min-h-11 flex-1 flex-row items-center gap-4"
+                className="min-h-11 min-w-11 min-h-11 flex-1 flex-row items-center gap-4"
                 style={{ borderLeftWidth: item.isRead ? 0 : 3, borderLeftColor: colors.text, paddingLeft: 8 }}
               >
                 <MonogramAvatar
@@ -132,7 +133,7 @@ export function ActivityScreen() {
                 accessibilityRole="button"
                 disabled={query.isFetchingNextPage}
                 onPress={() => void query.fetchNextPage()}
-                className="min-h-11 items-center justify-center py-4"
+                className="min-h-11 min-w-11 min-h-11 items-center justify-center py-4"
               >
                 <Text style={{ color: colors.text }}>Load more activity</Text>
               </Pressable>
