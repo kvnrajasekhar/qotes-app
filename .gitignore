@@ -46,3 +46,4 @@ yarn-error.*
 vercel.json
 
 /TASK_LOG.md
+/docs/PRODUCTION_READINESS.md

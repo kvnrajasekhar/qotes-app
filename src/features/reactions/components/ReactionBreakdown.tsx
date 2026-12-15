@@ -1,8 +1,9 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '../../../shared/components/Typography';
 
 import { useThemeColors } from '../../../shared/hooks/useTheme';
-import { REACTION_TYPES, type ReactionCounts, type ReactionType } from '../../feed/types/feed.types';
-import { formatCount } from '../../feed/utils/format';
+import { REACTION_TYPES, type ReactionCounts, type ReactionType } from '../../feed/public';
+import { formatCount } from '../../feed/public';
 import { EMOTION_MATRIX } from '../constants/emotionMatrix';
 
 type ReactionBreakdownProps = {
@@ -43,7 +44,7 @@ export function ReactionBreakdown({ reactions, userReaction }: ReactionBreakdown
                 {percent}%
               </Text>
             </View>
-            <View className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800">
+            <View className="mt-2 h-1.5 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800">
               <View style={{ width: `${width}%`, backgroundColor: tint }} className="h-full rounded-full" />
             </View>
           </View>

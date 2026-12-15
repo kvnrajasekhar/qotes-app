@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '../../../shared/components/Typography';
 
 import { EMOTION_MATRIX } from '../constants/emotionMatrix';
 import { useReactionToggle } from '../hooks/useReactionToggle';
@@ -54,9 +55,9 @@ export function ReactionPillBar({ quoteId, counts, initialReaction = null }: Pro
             accessibilityRole="button"
             accessibilityLabel={`${label} reaction`}
             accessibilityState={{ selected: active }}
-            className={`flex-row items-center gap-x-1.5 rounded-full border px-3 py-1.5 active:opacity-70 ${
+            className={`min-h-11 min-w-11 ${`flex-row items-center gap-x-2 rounded-full border px-3 py-2 active:opacity-70 ${
               active ? 'border-white bg-white/10' : 'border-zinc-700 bg-transparent'
-            }`}
+            }`}`}
           >
             <ReactionIcon type={type} size={18} active={active} />
             <Text className={`text-xs ${active ? 'text-white' : 'text-zinc-400'}`}>

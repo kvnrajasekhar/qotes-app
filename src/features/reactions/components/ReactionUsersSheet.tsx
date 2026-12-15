@@ -1,15 +1,16 @@
 import { useRouter } from 'expo-router';
 import { X } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View, type ListRenderItem } from 'react-native';
+import { Pressable, ScrollView, View, type ListRenderItem } from 'react-native';
+import { Text } from '../../../shared/components/Typography';
 
 import { BottomSheet } from '../../../shared/components/BottomSheet';
 import { LazyFlatList } from '../../../shared/components/LazyFlatList';
 import { MonogramAvatar } from '../../../shared/components/MonogramAvatar';
 import { useThemeColors } from '../../../shared/hooks/useTheme';
 import { formatRelativeTime } from '../../../shared/utils/date-formatter';
-import { REACTION_TYPES, type ReactionCounts } from '../../feed/types/feed.types';
-import { formatCount } from '../../feed/utils/format';
+import { REACTION_TYPES, type ReactionCounts } from '../../feed/public';
+import { formatCount } from '../../feed/public';
 import { EMOTION_BY_TYPE, EMOTION_MATRIX } from '../constants/emotionMatrix';
 import { useReactionUsers } from '../hooks/useReactionUsers';
 import type { ReactionFilter, ReactionUser } from '../types/reaction.types';
@@ -62,14 +63,14 @@ export function ReactionUsersSheet({ quoteId, reactions, onClose }: ReactionUser
         onPress={() => openProfile(item.username)}
         accessibilityRole="button"
         accessibilityLabel={`@${item.username} reacted ${meta.label}`}
-        className="flex-row items-center gap-3 border-b border-neutral-200 px-5 py-3 active:bg-neutral-100 dark:border-neutral-800 dark:active:bg-neutral-900"
+        className="min-h-11 min-w-11 flex-row items-center gap-3 border-b border-neutral-200 px-6 py-3 active:bg-neutral-100 dark:border-neutral-800 dark:active:bg-neutral-900"
       >
         <MonogramAvatar username={item.username} avatarUrl={item.avatarUrl} size={44} />
         <View className="flex-1">
           <Text numberOfLines={1} className="text-[15px] font-bold text-neutral-900 dark:text-neutral-100">
             @{item.username}
           </Text>
-          {time ? <Text className="mt-0.5 text-[13px] text-neutral-500 dark:text-neutral-400">{time}</Text> : null}
+          {time ? <Text className="mt-1 text-[13px] text-neutral-500 dark:text-neutral-400">{time}</Text> : null}
         </View>
         <meta.Icon size={18} color={tint} strokeWidth={2} />
         <Text style={{ color: tint }} className="min-w-[84px] text-right text-[13px] font-bold">
@@ -81,7 +82,7 @@ export function ReactionUsersSheet({ quoteId, reactions, onClose }: ReactionUser
 
   return (
     <BottomSheet visible={open} onClose={onClose} heightRatio={0.72} accessibilityLabel="Reactions">
-      <View className="flex-row items-center justify-between px-5 pb-2 pt-2">
+      <View className="flex-row items-center justify-between px-6 pb-2 pt-2">
         <Text accessibilityRole="header" className="text-[18px] font-bold text-neutral-900 dark:text-neutral-100">
           Reactions
         </Text>
@@ -90,7 +91,7 @@ export function ReactionUsersSheet({ quoteId, reactions, onClose }: ReactionUser
           hitSlop={10}
           accessibilityRole="button"
           accessibilityLabel="Close"
-          className="h-9 w-9 items-center justify-center active:opacity-60"
+          className="min-h-11 min-w-11 h-9 w-9 items-center justify-center active:opacity-60"
         >
           <X size={22} color={colors.text} />
         </Pressable>
@@ -101,7 +102,7 @@ export function ReactionUsersSheet({ quoteId, reactions, onClose }: ReactionUser
         showsHorizontalScrollIndicator={false}
         nestedScrollEnabled
         className="grow-0"
-        contentContainerClassName="gap-2 px-5 pb-3"
+        contentContainerClassName="gap-2 px-6 pb-3"
         accessibilityRole="tablist"
       >
         {pills.map((pill) => {
@@ -112,9 +113,9 @@ export function ReactionUsersSheet({ quoteId, reactions, onClose }: ReactionUser
               onPress={() => setFilter(pill.key)}
               accessibilityRole="tab"
               accessibilityState={{ selected }}
-              className={`rounded-full px-4 py-2 active:opacity-80 ${
+              className={`min-h-11 min-w-11 ${`rounded-full px-4 py-2 active:opacity-80 ${
                 selected ? 'bg-black dark:bg-white' : 'bg-neutral-100 dark:bg-neutral-900'
-              }`}
+              }`}`}
             >
               <Text
                 className={`text-[13px] font-semibold ${
