@@ -1,4 +1,5 @@
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '../../../shared/components/Typography';
 
 import type { ProfileTabKey } from '../types/profile.types';
 
@@ -25,10 +26,10 @@ export function ProfileTabs({ tabs, value, onChange }: ProfileTabsProps) {
             onPress={() => onChange(tab)}
             accessibilityRole="tab"
             accessibilityState={{ selected }}
-            className="flex-1 items-center active:opacity-70"
+            className="min-h-11 min-w-11 flex-1 items-center active:opacity-70"
           >
             <Text
-              className={`py-3.5 text-[15px] ${
+              className={`py-4 text-[15px] ${
                 selected
                   ? 'font-bold text-neutral-900 dark:text-neutral-100'
                   : 'font-medium text-neutral-500 dark:text-neutral-400'

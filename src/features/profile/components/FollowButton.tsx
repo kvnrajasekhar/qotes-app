@@ -1,4 +1,5 @@
-import { ActivityIndicator, Pressable, Text } from 'react-native';
+import { ActivityIndicator, Pressable } from 'react-native';
+import { Text } from '../../../shared/components/Typography';
 
 import { useThemeColors } from '../../../shared/hooks/useTheme';
 
@@ -31,9 +32,9 @@ export function FollowButton({ state, onPress, loading = false, size = 'md', acc
       accessibilityRole="button"
       accessibilityLabel={accessibilityName ? `${label} ${accessibilityName}` : label}
       accessibilityState={{ selected: state === 'following', busy: loading }}
-      className={`items-center justify-center rounded-full active:opacity-80 ${
-        size === 'sm' ? 'h-9 min-w-[96px] px-4' : 'h-10 min-w-[104px] px-5'
-      } ${filled ? 'bg-black dark:bg-white' : 'border border-neutral-900 bg-transparent dark:border-neutral-100'}`}
+      className={`min-h-11 min-w-11 ${`items-center justify-center rounded-full active:opacity-80 ${
+        size === 'sm' ? 'h-9 min-w-[96px] px-4' : 'h-10 min-w-[104px] px-6'
+      } ${filled ? 'bg-black dark:bg-white' : 'border border-neutral-900 bg-transparent dark:border-neutral-100'}`}`}
     >
       {loading ? (
         <ActivityIndicator size="small" color={filled ? colors.buttonText : colors.text} />

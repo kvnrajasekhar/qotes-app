@@ -1,6 +1,7 @@
 import { X } from 'lucide-react-native';
 import { useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text, TextInput } from '../../../shared/components/Typography';
 
 import { useThemeColors } from '../../../shared/hooks/useTheme';
 import { MAX_TAGS, TAG_MAX_LENGTH } from '../types/compose.types';
@@ -48,7 +49,7 @@ export function TagInput({ tags, onChange }: TagInputProps) {
               onPress={() => onChange(tags.filter((t) => t !== tag))}
               accessibilityRole="button"
               accessibilityLabel={`Remove tag ${tag}`}
-              className="flex-row items-center gap-1.5 rounded-full bg-neutral-100 py-1.5 pl-3 pr-2.5 active:opacity-70 dark:bg-neutral-900"
+              className="min-h-11 min-w-11 flex-row items-center gap-2 rounded-full bg-neutral-100 py-2 pl-3 pr-3 active:opacity-70 dark:bg-neutral-900"
             >
               <Text className="text-[13px] text-neutral-700 dark:text-neutral-300">#{tag}</Text>
               <X size={13} color={colors.textMuted} strokeWidth={2.4} />
@@ -72,7 +73,7 @@ export function TagInput({ tags, onChange }: TagInputProps) {
         maxLength={TAG_MAX_LENGTH + 1}
         accessibilityLabel="Add a tag"
         style={{ color: colors.text, borderColor: colors.border, backgroundColor: colors.background, opacity: full ? 0.5 : 1 }}
-        className="h-[46px] rounded-2xl border px-3.5 text-[15px]"
+        className="h-[46px] rounded-2xl border px-4 text-[15px]"
       />
     </View>
   );

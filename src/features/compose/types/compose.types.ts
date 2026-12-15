@@ -1,4 +1,4 @@
-import { FEED_CATEGORIES, type FeedCategory } from '../../feed/types/feed.types';
+import { FEED_CATEGORIES, type FeedCategory } from '../../feed/public';
 
 export const QUOTE_MIN_LENGTH = 10;
 export const QUOTE_MAX_LENGTH = 500;

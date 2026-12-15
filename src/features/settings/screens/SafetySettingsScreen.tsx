@@ -1,7 +1,8 @@
 import { ListSkeleton } from '../../../shared/components/ListSkeleton';
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+import { Text } from '../../../shared/components/Typography';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { safetySettingsApi, type SafetyEntry } from '../../../core/api/v1/safetySettings.api';
 import { safetyApiV1 } from '../../../core/api/v1/safety.api';
@@ -52,7 +53,7 @@ function SafetyList({ kind }: { kind: 'blocks' | 'preferences' }) {
           <Pressable
             accessibilityRole="button"
             onPress={() => void query.refetch()}
-            className="min-h-11 justify-center"
+            className="min-h-11 min-w-11 min-h-11 justify-center"
           >
             <Text style={{ color: colors.text }}>Retry</Text>
           </Pressable>
@@ -99,7 +100,7 @@ function SafetyList({ kind }: { kind: 'blocks' | 'preferences' }) {
           accessibilityRole="button"
           disabled={query.isFetchingNextPage}
           onPress={() => void query.fetchNextPage()}
-          className="min-h-11 justify-center"
+          className="min-h-11 min-w-11 min-h-11 justify-center"
         >
           <Text style={{ color: colors.text }}>Load more</Text>
         </Pressable>
@@ -107,7 +108,7 @@ function SafetyList({ kind }: { kind: 'blocks' | 'preferences' }) {
     </View>
   );
 }
-export function SafetySettingsScreen() {
+export function SafetySettingsScreen({ preferencesOnly = false }: { preferencesOnly?: boolean }) {
   const { colors } = useThemeColors('app');
   const router = useRouter();
   return (
@@ -122,10 +123,10 @@ export function SafetySettingsScreen() {
             <Text style={{ color: colors.text }}>Back</Text>
           </Pressable>
           <Text accessibilityRole="header" style={{ color: colors.text }} className="text-xl font-bold">
-            Safety settings
+            {preferencesOnly ? 'Content preferences' : 'Safety settings'}
           </Text>
         </View>
-        <SafetyList kind="blocks" />
+        {!preferencesOnly && <SafetyList kind="blocks" />}
         <SafetyList kind="preferences" />
       </ScrollView>
     </SafeAreaView>

@@ -1,5 +1,7 @@
+import { useReducedMotion } from '../../../core/navigation/ReducedMotion';
 import { type Href, usePathname, useRouter } from 'expo-router';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '../../../shared/components/Typography';
 
 import { useThemeColors } from '../../../shared/hooks/useTheme';
 import { useAuth } from '../auth/AuthProvider';
@@ -10,6 +12,7 @@ import { buildLoginRoute } from '../lib/returnTo';
  * Guides the user back to /auth/login with a returnTo parameter for the current path.
  */
 export function SessionExpiredSheet() {
+  const reducedMotion = useReducedMotion();
   const { sessionExpired, clearSessionExpired } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
@@ -26,7 +29,7 @@ export function SessionExpiredSheet() {
   return (
     <Modal
       transparent
-      animationType="fade"
+      animationType={reducedMotion ? 'none' : 'fade'}
       statusBarTranslucent
       visible={sessionExpired}
       onRequestClose={() => undefined}
@@ -61,7 +64,7 @@ export function SessionExpiredSheet() {
             accessibilityRole="button"
             accessibilityLabel="Log in"
             style={{ backgroundColor: colors.buttonBg }}
-            className="mt-6 h-12 items-center justify-center rounded-full active:opacity-80"
+            className="min-h-11 min-w-11 mt-6 h-12 items-center justify-center rounded-full active:opacity-80"
           >
             <Text style={{ color: colors.buttonText }} className="text-[15px] font-bold">
               Log in

@@ -4,7 +4,7 @@ import { SkeletonBlock as Block, SkeletonRegion } from '../../../shared/componen
 export function ComposeSkeleton({ echo = false }: { echo?: boolean }) {
   return (
     <SkeletonRegion label={echo ? 'Loading echo composer' : 'Loading quote form'}>
-      <View className="w-full max-w-md gap-6 self-center p-6">
+      <View className="w-full max-w-[640px] gap-6 self-center p-6">
         <View className="flex-row items-center gap-3">
           <Block width={40} height={40} circle />
           <Block width={112} />

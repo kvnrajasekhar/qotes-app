@@ -1,10 +1,11 @@
 import { Calendar } from 'lucide-react-native';
 import type { ReactNode } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '../../../shared/components/Typography';
 
 import { useThemeColors } from '../../../shared/hooks/useTheme';
 import { fonts } from '../../../shared/tokens/typography';
-import { formatCount } from '../../feed/utils/format';
+import { formatCount } from '../../feed/public';
 import type { UserProfile } from '../types/profile.types';
 import { UserAvatar } from './UserAvatar';
 
@@ -37,7 +38,7 @@ function Metric({ value, label, onPress }: { value: number; label: string; onPre
       hitSlop={8}
       accessibilityRole="button"
       accessibilityLabel={`${formatCount(value)} ${label}`}
-      className="active:opacity-60"
+      className="min-h-11 min-w-11 active:opacity-60"
     >
       {content}
     </Pressable>
@@ -57,17 +58,14 @@ export function ProfileHeader({ profile, action, badge, onPressFollowers, onPres
 
   return (
     <View>
-      {/* Continues the fixed top bar; the avatar overlaps its lower edge. */}
-      <View className="h-12 bg-neutral-900 dark:bg-neutral-800" />
-
-      <View className="px-4 pb-4">
-        <View className="-mt-10 flex-row items-end justify-between">
+<View className="px-4 py-6">
+        <View className="flex-row flex-wrap items-center justify-between gap-4">
           <View className="rounded-full border-4 border-white bg-white dark:border-black dark:bg-black">
             <UserAvatar
               username={profile.username}
               displayName={profile.displayName}
               avatarUrl={profile.avatarUrl}
-              size={80}
+              size={72}
             />
           </View>
           <View className="pb-1">{action}</View>
@@ -81,11 +79,11 @@ export function ProfileHeader({ profile, action, badge, onPressFollowers, onPres
           {profile.displayName}
         </Text>
 
-        <View className="mt-0.5 flex-row items-center gap-2">
+        <View className="mt-1 flex-row items-center gap-2">
           <Text className="text-[14px] text-neutral-500 dark:text-neutral-400">@{profile.username}</Text>
           {badge ? (
-            <View className="rounded-md bg-neutral-100 px-1.5 py-0.5 dark:bg-neutral-900">
-              <Text className="text-[11px] font-semibold text-neutral-600 dark:text-neutral-400">{badge}</Text>
+            <View className="rounded-md bg-neutral-100 px-2 py-1 dark:bg-neutral-900">
+              <Text className="text-[12px] font-semibold text-neutral-600 dark:text-neutral-400">{badge}</Text>
             </View>
           ) : null}
         </View>
@@ -95,7 +93,7 @@ export function ProfileHeader({ profile, action, badge, onPressFollowers, onPres
         ) : null}
 
         {joined ? (
-          <View className="mt-3 flex-row items-center gap-1.5">
+          <View className="mt-3 flex-row items-center gap-2">
             <Calendar size={14} color={colors.textMuted} />
             <Text className="text-[13px] text-neutral-500 dark:text-neutral-400">{joined}</Text>
           </View>

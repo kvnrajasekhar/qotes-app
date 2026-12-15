@@ -1,4 +1,5 @@
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '../../../shared/components/Typography';
 
 import { fonts } from '../../../shared/tokens/typography';
 
@@ -32,7 +33,7 @@ export function ScreenStatus(props: ScreenStatusProps) {
           <Pressable
             onPress={props.onBack}
             accessibilityRole="button"
-            className="h-11 items-center justify-center rounded-full border border-neutral-900 px-6 active:opacity-80 dark:border-neutral-100"
+            className="min-h-11 min-w-11 h-11 items-center justify-center rounded-full border border-neutral-900 px-6 active:opacity-80 dark:border-neutral-100"
           >
             <Text className="text-[14px] font-bold text-neutral-900 dark:text-neutral-100">Go back</Text>
           </Pressable>
@@ -41,7 +42,7 @@ export function ScreenStatus(props: ScreenStatusProps) {
           <Pressable
             onPress={props.onRetry}
             accessibilityRole="button"
-            className="h-11 items-center justify-center rounded-full bg-black px-6 active:opacity-80 dark:bg-white"
+            className="min-h-11 min-w-11 h-11 items-center justify-center rounded-full bg-black px-6 active:opacity-80 dark:bg-white"
           >
             <Text className="text-[14px] font-bold text-white dark:text-black">
               {props.retryLabel ?? 'Try again'}
@@ -52,7 +53,7 @@ export function ScreenStatus(props: ScreenStatusProps) {
           <Pressable
             onPress={props.secondaryAction.onPress}
             accessibilityRole="button"
-            className="h-11 items-center justify-center rounded-full border border-neutral-900 px-6 active:opacity-80 dark:border-neutral-100"
+            className="min-h-11 min-w-11 h-11 items-center justify-center rounded-full border border-neutral-900 px-6 active:opacity-80 dark:border-neutral-100"
           >
             <Text className="text-[14px] font-bold text-neutral-900 dark:text-neutral-100">
               {props.secondaryAction.label}

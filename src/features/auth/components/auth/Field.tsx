@@ -1,163 +1,38 @@
-import React, { forwardRef, useImperativeHandle, useRef, useState } from 'react';
-import {
-    Text,
-    TextInput,
-    View,
-    useColorScheme,
-} from 'react-native';
+import { forwardRef, useImperativeHandle, useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import { View, type TextInputProps } from 'react-native';
+import { Text, TextInput } from '../../../../shared/components/Typography';
+import { useThemeColors, type ThemeScope } from '../../../../shared/hooks/useTheme';
 
 export type InputHandle = { focus: () => void };
-
-type Props = {
-    label: string;
-    value: string;
-    onChangeText: (text: string) => void;
-    onFocus?: () => void;
-    onBlur?: () => void;
-    error?: string;
-    hint?: string;
-    right?: React.ReactNode;
-    autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
-    autoCorrect?: boolean;
-    autoComplete?: string;
-    textContentType?: string;
-    keyboardType?: 'default' | 'email-address';
-    secureTextEntry?: boolean;
-    returnKeyType?: 'done' | 'go' | 'next';
-    onSubmitEditing?: () => void;
-    multiline?: boolean;
-    maxLength?: number;
-    counter?: string;
+type Props = Pick<TextInputProps, 'autoCapitalize' | 'autoCorrect' | 'autoComplete' | 'textContentType' |
+  'keyboardType' | 'secureTextEntry' | 'returnKeyType' | 'onSubmitEditing' | 'multiline' | 'maxLength'> & {
+  label: string; value: string; onChangeText: (text: string) => void;
+  onFocus?: () => void; onBlur?: () => void; error?: string; hint?: string;
+  right?: ReactNode; counter?: string; scope?: ThemeScope;
 };
 
-export const Field = forwardRef<InputHandle, Props>(function Field(
-    {
-        label,
-        value,
-        onChangeText,
-        onFocus,
-        onBlur,
-        error,
-        hint,
-        right,
-        autoCapitalize,
-        autoCorrect,
-        autoComplete,
-        textContentType,
-        keyboardType,
-        secureTextEntry,
-        returnKeyType,
-        onSubmitEditing,
-        multiline = false,
-        maxLength,
-        counter,
-    },
-    ref,
-) {
-    const inputRef = useRef<any>(null);
-    const [isFocused, setIsFocused] = useState(false);
-    const isDark = useColorScheme() === 'dark';
-
-    useImperativeHandle(ref, () => ({
-        focus: () => inputRef.current?.focus(),
-    }));
-
-    const handleBlur = () => {
-        setIsFocused(false);
-        onBlur?.();
-    };
-
-    const handleFocus = () => {
-        setIsFocused(true);
-        onFocus?.();
-    };
-
-    // Border color: Crisp pure white in dark mode, sky blue when focused in light mode, neutral slate when idle
-    const borderColor = error
-        ? '#F43F5E' // rose-500
-        : isFocused
-            ? isDark
-                ? '#FFFFFF' // White highlight when focused in dark mode
-                : '#0EA5E9' // sky-500 in light mode
-            : isDark
-                ? '#FFFFFF' // Pure white border in dark mode when idle
-                : '#CBD5E1'; // slate-300 in light mode
-
-    // Background and text resolution
-    const backgroundColor = isDark ? '#000000' : '#FFFFFF';
-    const textColor = isDark ? '#FFFFFF' : '#000000';
-
-    return (
-        <View className="w-full gap-1.5">
-            {/* Label and Character Counter */}
-            <View className="flex-row items-center justify-between px-0.5">
-                <Text
-                    className={`text-[13px] font-semibold tracking-normal ${error
-                            ? 'text-rose-500 dark:text-rose-400'
-                            : isFocused
-                                ? 'text-sky-500 dark:text-white'
-                                : 'text-slate-700 dark:text-white'
-                        }`}
-                >
-                    {label}
-                </Text>
-                {counter && (
-                    <Text className="text-[12px] font-medium text-slate-400 dark:text-neutral-400">
-                        {counter}
-                    </Text>
-                )}
-            </View>
-
-            {/* Input Box Container */}
-            <View
-                style={{
-                    backgroundColor,
-                    borderColor,
-                    borderWidth: isFocused || error ? 1.5 : 1,
-                }}
-                className={`flex-row items-center rounded-2xl px-3.5 ${multiline ? 'min-h-[96px] max-h-[140px] items-start py-2.5' : 'h-[50px]'
-                    }`}
-            >
-                <TextInput
-                    ref={inputRef}
-                    value={value}
-                    onChangeText={onChangeText}
-                    onFocus={handleFocus}
-                    onBlur={handleBlur}
-                    autoCapitalize={autoCapitalize}
-                    autoCorrect={autoCorrect}
-                    autoComplete={autoComplete as never}
-                    textContentType={textContentType as never}
-                    keyboardType={keyboardType}
-                    secureTextEntry={secureTextEntry}
-                    returnKeyType={returnKeyType}
-                    onSubmitEditing={onSubmitEditing}
-                    multiline={multiline}
-                    maxLength={maxLength}
-                    textAlignVertical={multiline ? 'top' : 'center'}
-                    style={{ color: textColor }}
-                    className={`h-full flex-1 text-[15px] leading-5 ${multiline ? 'pt-1' : ''}`}
-                    placeholderTextColor={isDark ? '#737373' : '#94A3B8'}
-                />
-
-                {/* Right Accessory (Password toggle / action icon) */}
-                {right && (
-                    <View className="ml-2.5 items-center justify-center">
-                        {right}
-                    </View>
-                )}
-            </View>
-
-            {/* Helper text / Error message */}
-            {error ? (
-                <Text className="px-0.5 text-[12px] font-medium text-rose-500 dark:text-rose-400">
-                    {error}
-                </Text>
-            ) : hint ? (
-                <Text className="px-0.5 text-[12px] text-slate-500 dark:text-neutral-300">
-                    {hint}
-                </Text>
-            ) : null}
-        </View>
-    );
+export const Field = forwardRef<InputHandle, Props>(function Field({ label, error, hint, right, counter,
+  scope = 'auth', onFocus, onBlur, multiline = false, ...input }, ref) {
+  const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
+  const [focused, setFocused] = useState(false);
+  const { colors } = useThemeColors(scope);
+  useImperativeHandle(ref, () => ({ focus: () => inputRef.current?.focus() }));
+  return <View className="w-full gap-2">
+    <View className="flex-row flex-wrap items-center justify-between gap-2">
+      <Text style={{ color: error ? colors.danger : colors.text }} className="text-sm font-semibold">{label}</Text>
+      {counter && <Text style={{ color: colors.textMuted }} className="text-xs">{counter}</Text>}
+    </View>
+    <View style={{ borderColor: error ? colors.danger : focused ? colors.text : colors.border,
+      borderWidth: focused ? 2 : 1, backgroundColor: colors.background, minHeight: multiline ? 96 : 44 }}
+      className="flex-row items-center rounded-lg px-4 py-2">
+      <TextInput {...input} ref={inputRef} multiline={multiline} accessibilityLabel={label}
+        accessibilityHint={error ?? hint} onFocus={() => { setFocused(true); onFocus?.(); }}
+        onBlur={() => { setFocused(false); onBlur?.(); }}
+        textAlignVertical={multiline ? 'top' : 'center'} placeholderTextColor={colors.textMuted}
+        style={{ color: colors.text, minWidth: 0, flex: 1, minHeight: multiline ? 80 : 28, fontSize: 15, lineHeight: 24 }} />
+      {right && <View className="ml-3 items-center justify-center">{right}</View>}
+    </View>
+    {error ? <Text accessibilityRole="alert" style={{ color: colors.danger }} className="text-xs">{error}</Text> :
+      hint ? <Text style={{ color: colors.textMuted }} className="text-xs">{hint}</Text> : null}
+  </View>;
 });

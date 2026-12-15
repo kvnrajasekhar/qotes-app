@@ -1,6 +1,7 @@
-import { EyeOff, Flag, Link, Pencil, Share2, X, type LucideIcon } from 'lucide-react-native';
+import { EyeOff, Flag, Link, Pencil, Share2, Trash2, X, type LucideIcon } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '../../../shared/components/Typography';
 
 import { BottomSheet } from '../../../shared/components/BottomSheet';
 import { useThemeColors } from '../../../shared/hooks/useTheme';
@@ -13,6 +14,7 @@ type QuoteOverflowSheetProps = {
   isOwnQuote: boolean | null;
   onClose: () => void;
   onEdit: (quote: QuoteItem) => void;
+  onDelete: (quote: QuoteItem) => void;
   onShare: (quote: QuoteItem) => Promise<void>;
   onCopyLink: (quote: QuoteItem) => Promise<void>;
   onNotInterested: (quote: QuoteItem) => Promise<void>;
@@ -38,7 +40,7 @@ function MenuAction({
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={label}
-      className="min-h-12 flex-row items-center gap-3 px-5 active:bg-neutral-100 disabled:opacity-50 dark:active:bg-neutral-900"
+      className="min-h-11 min-w-11 min-h-12 flex-row items-center gap-3 px-6 active:bg-neutral-100 disabled:opacity-50 dark:active:bg-neutral-900"
     >
       <Icon size={20} color={colors.textMuted} />
       <Text className="flex-1 text-[15px] font-medium text-neutral-900 dark:text-neutral-100">{label}</Text>
@@ -51,6 +53,7 @@ export function QuoteOverflowSheet({
   isOwnQuote,
   onClose,
   onEdit,
+  onDelete,
   onShare,
   onCopyLink,
   onNotInterested,
@@ -103,7 +106,7 @@ export function QuoteOverflowSheet({
                 }}
                 accessibilityRole="button"
                 accessibilityLabel="Back to quote options"
-                className="h-11 min-w-11 items-start justify-center"
+                className="min-h-11 min-w-11 h-11 min-w-11 items-start justify-center"
               >
                 <Text className="text-[14px] font-semibold text-neutral-700 dark:text-neutral-300">Back</Text>
               </Pressable>
@@ -116,7 +119,7 @@ export function QuoteOverflowSheet({
               onPress={onClose}
               accessibilityRole="button"
               accessibilityLabel="Close quote options"
-              className="h-11 w-11 items-center justify-center"
+              className="min-h-11 min-w-11 h-11 w-11 items-center justify-center"
             >
               <X size={20} color={colors.textMuted} />
             </Pressable>
@@ -139,7 +142,7 @@ export function QuoteOverflowSheet({
                       onPress={() => setSelectedReason(selected ? undefined : reason)}
                       accessibilityRole="radio"
                       accessibilityState={{ selected }}
-                      className="min-h-11 flex-row items-center gap-3"
+                      className="min-h-11 min-w-11 min-h-11 flex-row items-center gap-3"
                     >
                       <View
                         className={`h-5 w-5 items-center justify-center rounded-full border ${
@@ -162,7 +165,7 @@ export function QuoteOverflowSheet({
                 disabled={pending}
                 onPress={() => quote && void run(() => onReport(quote, selectedReason))}
                 accessibilityRole="button"
-                className="mt-4 h-12 items-center justify-center rounded-full bg-neutral-900 active:opacity-80 disabled:opacity-60 dark:bg-white"
+                className="min-h-11 min-w-11 mt-4 h-12 items-center justify-center rounded-full bg-neutral-900 active:opacity-80 disabled:opacity-60 dark:bg-white"
               >
                 <Text className="text-[15px] font-bold text-white dark:text-black">
                   {pending ? 'Submitting…' : 'Submit report'}
@@ -183,14 +186,15 @@ export function QuoteOverflowSheet({
                 disabled={pending}
                 onPress={() => quote && void run(() => onCopyLink(quote))}
               />
-              {isOwnQuote ? (
+              {isOwnQuote ? (<>
                 <MenuAction
                   label="Edit quote"
                   Icon={Pencil}
                   disabled={pending}
                   onPress={() => quote && onEdit(quote)}
                 />
-              ) : null}
+                <MenuAction label="Delete quote" Icon={Trash2} disabled={pending} onPress={() => onDelete(quote)} />
+              </>) : null}
               {isOwnQuote === false && hasUsername ? (
                 <>
                   {quote.creator._id ? (

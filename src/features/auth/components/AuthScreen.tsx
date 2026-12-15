@@ -1,18 +1,9 @@
+import { fonts } from '../../../shared/tokens/typography';
 import type { ImagePickerAsset } from 'expo-image-picker';
 import { type Href, useRouter } from 'expo-router';
 import { useMemo, useRef, useState, type ComponentRef } from 'react';
-import {
-  ActivityIndicator,
-  Image,
-  Keyboard,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  View,
-  useWindowDimensions
-} from 'react-native';
+import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
+import { Text } from '../../../shared/components/Typography';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useThemeColors } from '../../../shared/hooks/useTheme';
@@ -36,7 +27,7 @@ import { Field, type InputHandle } from './auth/Field';
 import { NoticeCard } from './auth/NoticeCard';
 import { ProfilePreview } from './auth/ProfilePreview';
 import { SegmentedControl } from './auth/SegmentedControl';
-const BrandLogo = require('./qotes-logo-main.png');
+
 
 const COPY = {
   signin: {
@@ -217,7 +208,7 @@ export default function AuthScreen({
       hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
       accessibilityRole="button"
       accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
-      className="rounded-lg bg-transparent px-2 py-1 active:opacity-70 dark:bg-black"
+      className="min-h-11 min-w-11 rounded-lg bg-transparent px-2 py-1 active:opacity-70 dark:bg-black"
     >
       <Text className="text-[13px] font-semibold text-slate-700 dark:text-white">
         {showPassword ? 'Hide' : 'Show'}
@@ -227,7 +218,7 @@ export default function AuthScreen({
 
   return (
     <View className="flex-1 flex-row bg-mint dark:bg-night"
-      style={{ backgroundColor: isDark ? '#000000' : '#F8FAFC' }}>
+      style={{ backgroundColor: authColors.background }}>
       {isSplit && (
         <View
           style={{
@@ -365,7 +356,7 @@ export default function AuthScreen({
               )}
 
               <View
-                className="gap-2.5"
+                className="gap-3"
                 onLayout={(e) => {
                   fieldPositions.current.password = e.nativeEvent.layout.y;
                 }}
@@ -412,7 +403,7 @@ export default function AuthScreen({
               style={{
                 backgroundColor: isDark ? '#FFFFFF' : '#000000',
               }}
-              className="h-[52px] flex-row items-center justify-center gap-2.5 rounded-full active:opacity-85 disabled:opacity-50"
+              className="min-h-11 min-w-11 h-[52px] flex-row items-center justify-center gap-3 rounded-full active:opacity-85 disabled:opacity-50"
             >
               {submitting && (
                 <ActivityIndicator color={isDark ? '#000000' : '#FFFFFF'} />
@@ -432,7 +423,7 @@ export default function AuthScreen({
                 onPress={() => router.push('/forgot-password')}
                 accessibilityRole="link"
                 accessibilityLabel="Forgot password?"
-                className="h-11 self-end justify-center px-2 active:opacity-70"
+                className="min-h-11 min-w-11 h-11 self-end justify-center px-2 active:opacity-70"
               >
                 <Text style={{ color: authColors.text }} className="font-body-semibold text-[15px]">
                   Forgot password?
@@ -440,14 +431,14 @@ export default function AuthScreen({
               </Pressable>
             ) : null}
 
-            <View className="flex-row flex-wrap items-center justify-center gap-x-1.5">
+            <View className="flex-row flex-wrap items-center justify-center gap-x-2">
               <Text style={{ color: authColors.textMuted }} className="text-[15px]">
                 {copy.switchPrompt}
               </Text>
               <Pressable
                 onPress={() => switchMode(isSignup ? 'signin' : 'signup')}
                 accessibilityRole="button"
-                className="py-2"
+                className="min-h-11 min-w-11 py-2"
               >
                 <Text style={{ color: authColors.text }} className="font-body-semibold text-[15px]">  
                   {copy.switchAction}
@@ -460,7 +451,7 @@ export default function AuthScreen({
                 onPress={() => router.push('/settings/legal?doc=terms' as Href)}
                 accessibilityRole="link"
                 accessibilityLabel="Terms of Service"
-                className="min-h-11 justify-center px-1 active:opacity-70"
+                className="min-h-11 min-w-11 min-h-11 justify-center px-1 active:opacity-70"
               >
                 <Text style={{ color: authColors.textMuted }} className="text-[12px] underline">
                   Terms
@@ -470,7 +461,7 @@ export default function AuthScreen({
                 onPress={() => router.push('/settings/legal?doc=privacy' as Href)}
                 accessibilityRole="link"
                 accessibilityLabel="Privacy Policy"
-                className="min-h-11 justify-center px-1 active:opacity-70"
+                className="min-h-11 min-w-11 min-h-11 justify-center px-1 active:opacity-70"
               >
                 <Text style={{ color: authColors.textMuted }} className="text-[12px] underline">
                   Privacy Policy
@@ -480,7 +471,7 @@ export default function AuthScreen({
                 onPress={() => router.push('/settings/legal?doc=guidelines' as Href)}
                 accessibilityRole="link"
                 accessibilityLabel="Community Guidelines"
-                className="min-h-11 justify-center px-1 active:opacity-70"
+                className="min-h-11 min-w-11 min-h-11 justify-center px-1 active:opacity-70"
               >
                 <Text style={{ color: authColors.textMuted }} className="text-[12px] underline">
                   Community Guidelines
@@ -497,28 +488,19 @@ export default function AuthScreen({
 /* ---------- small local pieces ---------- */
 
 function Wordmark({ size = 72 }: { size?: number }) {
-  return (
-    <View className="items-center justify-center py-1">
-      <Image
-        source={BrandLogo}
-        resizeMode="contain"
-        accessibilityLabel={APP_NAME}
-        style={{ width: size, height: size }}
-      />
-    </View>
-  );
+  return <Text accessibilityRole="header" style={{ fontFamily: fonts.serifBold, fontSize: Math.min(size, 48), lineHeight: 64 }} className="text-neutral-900 dark:text-neutral-100">{APP_NAME}</Text>;
 }
 
 function StrengthMeter({ score, label, dark }: { score: number; label: string; dark: boolean }) {
-  const active = score <= 1 ? (dark ? '#FF86A3' : '#C21E4B') : dark ? '#9295FF' : '#3538D8';
-  const idle = dark ? '#2B3054' : '#D3D7EA';
+  const active = score <= 1 ? (dark ? '#F87171' : '#B91C1C') : dark ? '#F5F5F5' : '#1A1A1A';
+  const idle = dark ? '#2A2A2A' : '#E5E5E5';
   return (
     <View
       accessible
       accessibilityLabel={`Password strength: ${label}`}
       className="flex-row items-center gap-3"
     >
-      <View className="flex-1 flex-row gap-1.5">
+      <View className="flex-1 flex-row gap-2">
         {[1, 2, 3, 4].map((i) => (
           <View
             key={i}

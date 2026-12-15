@@ -1,12 +1,13 @@
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useState } from 'react';
-import { Pressable, Text, View, type ListRenderItem } from 'react-native';
+import { Pressable, View, type ListRenderItem } from 'react-native';
+import { Text } from '../../../shared/components/Typography';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LazyFlatList } from '../../../shared/components/LazyFlatList';
 import { useThemeColors } from '../../../shared/hooks/useTheme';
-import { formatCount } from '../../feed/utils/format';
+import { formatCount } from '../../feed/public';
 import { useCurrentIdentity } from '../hooks/useCurrentIdentity';
 import { useFollowList } from '../hooks/useFollowList';
 import { useFollowToggle } from '../hooks/useFollowToggle';
@@ -80,13 +81,13 @@ export function FollowListView({ username, kind }: FollowListViewProps) {
         style={{ paddingTop: insets.top }}
         className="border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-black"
       >
-        <View className="h-14 w-full max-w-md flex-row items-center self-center px-2">
+        <View className="h-14 w-full max-w-[640px] flex-row items-center self-center px-2">
           <Pressable
             onPress={goBack}
             hitSlop={8}
             accessibilityRole="button"
             accessibilityLabel="Go back"
-            className="h-10 w-10 items-center justify-center active:opacity-60"
+            className="min-h-11 min-w-11 h-10 w-10 items-center justify-center active:opacity-60"
           >
             <Text style={{ color: colors.text, fontSize: 30, lineHeight: 34 }}>‹</Text>
           </Pressable>
@@ -105,7 +106,7 @@ export function FollowListView({ username, kind }: FollowListViewProps) {
         </View>
       </View>
 
-      <View className="w-full max-w-md flex-1 self-center">
+      <View className="w-full max-w-[640px] flex-1 self-center">
         <LazyFlatList
           data={list.users}
           renderItem={renderItem}
@@ -122,7 +123,7 @@ export function FollowListView({ username, kind }: FollowListViewProps) {
           bottomPadding={insets.bottom + 16}
           initialNumToRender={12}
           empty={
-            <View className="items-center px-8 py-20">
+            <View className="items-center px-8 py-12">
               <Text className="text-center text-[15px] leading-6 text-neutral-600 dark:text-neutral-400">
                 {kind === 'followers'
                   ? `@${username} has no followers yet.`

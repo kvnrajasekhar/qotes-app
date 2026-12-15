@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+import { Text } from '../../../shared/components/Typography';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '../../../shared/hooks/useTheme';
@@ -10,7 +11,7 @@ type AuthLayoutProps = {
   onBack?: () => void;
 };
 
-/** Keyboard-safe, scrollable, centred (max-w-md) shell shared by the password-recovery screens. */
+/** Keyboard-safe, scrollable, centred (max-w-[640px]) shell shared by the password-recovery screens. */
 export function AuthLayout({ children, onBack }: AuthLayoutProps) {
   const { colors } = useTheme('auth');
   const insets = useSafeAreaInsets();
@@ -32,7 +33,7 @@ export function AuthLayout({ children, onBack }: AuthLayoutProps) {
             paddingBottom: insets.bottom + 32,
           }}
         >
-          <View className="w-full max-w-md gap-6 px-6">
+          <View className="w-full max-w-[640px] gap-6 px-6">
             <View className="h-10 justify-center">
               {onBack ? (
                 <Pressable
@@ -40,7 +41,7 @@ export function AuthLayout({ children, onBack }: AuthLayoutProps) {
                   hitSlop={12}
                   accessibilityRole="button"
                   accessibilityLabel="Go back"
-                  className="h-10 w-10 justify-center active:opacity-70"
+                  className="min-h-11 min-w-11 h-10 w-10 justify-center active:opacity-70"
                 >
                   <Text style={{ color: colors.text, fontSize: 32, lineHeight: 36 }}>‹</Text>
                 </Pressable>

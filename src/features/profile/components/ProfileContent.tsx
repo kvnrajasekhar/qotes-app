@@ -1,13 +1,15 @@
-import { useRouter } from 'expo-router';
+import { SavedQuoteCard } from '../../collections/public';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
-import { FlatList, RefreshControl, Text, View, type ListRenderItem } from 'react-native';
+import { FlatList, Pressable, RefreshControl, View, type ListRenderItem } from 'react-native';
+import { Text } from '../../../shared/components/Typography';
 
 import { ListSkeleton } from '../../../shared/components/ListSkeleton';
 import { useThemeColors } from '../../../shared/hooks/useTheme';
-import { QuoteFeedItem } from '../../feed/components/QuoteFeedItem';
-import { useQuoteInteractions } from '../../feed/hooks/useQuoteInteractions';
-import type { QuoteCreator, QuoteItem } from '../../feed/types/feed.types';
+import { QuoteFeedItem } from '../../feed/public';
+import { useQuoteInteractions } from '../../feed/public';
+import type { QuoteCreator, QuoteItem } from '../../feed/public';
 import { useProfileQuotes } from '../hooks/useProfileQuotes';
 import type { ProfileTabKey, ViewerProfile } from '../types/profile.types';
 import { ProfileTabs } from './ProfileTabs';
@@ -38,12 +40,14 @@ function emptyCopy(tab: ProfileTabKey, profile: ViewerProfile): string {
 export function ProfileContent({ profile, top, header, tabs, onRefreshProfile }: ProfileContentProps) {
   const router = useRouter();
   const { colors } = useThemeColors('app');
-  const [tab, setTab] = useState<ProfileTabKey>('quotes');
+  const params = useLocalSearchParams<{ tab?: string }>();
+  const tab: ProfileTabKey = profile.isSelf && params.tab === 'saved' ? 'saved' : 'quotes';
+  const setTab = (next: ProfileTabKey) => router.setParams({ tab: next });
   const [pulling, setPulling] = useState(false);
 
   const stream = useProfileQuotes(profile._id, tab);
 
-  // Index 0 is the tabs row; `stickyHeaderIndices={[0]}` pins it beneath the fixed top bar.
+  // ListHeaderComponent occupies index 0; index 1 pins the tabs below the fixed top bar.
   const rows = useMemo<Row[]>(
     () => [{ kind: 'tabs' }, ...stream.quotes.map((quote): Row => ({ kind: 'quote', quote }))],
     [stream.quotes],
@@ -59,7 +63,7 @@ export function ProfileContent({ profile, top, header, tabs, onRefreshProfile }:
   }, [onRefreshProfile, stream]);
 
   const onEndReached = useCallback(() => {
-    if (stream.hasNextPage && !stream.isFetchingNextPage) void stream.fetchNextPage();
+    if (stream.hasNextPage && !stream.isFetchingNextPage && !stream.isError) void stream.fetchNextPage();
   }, [stream]);
 
   const onOpenUser = useCallback(
@@ -82,7 +86,7 @@ export function ProfileContent({ profile, top, header, tabs, onRefreshProfile }:
       item.kind === 'tabs' ? (
         <ProfileTabs tabs={tabs} value={tab} onChange={setTab} />
       ) : (
-        <QuoteFeedItem quote={item.quote} handlers={handlers} />
+        tab === 'saved' ? <SavedQuoteCard quote={item.quote} handlers={handlers} /> : <QuoteFeedItem quote={item.quote} handlers={handlers} />
       ),
     [tabs, tab, handlers],
   );
@@ -115,6 +119,13 @@ export function ProfileContent({ profile, top, header, tabs, onRefreshProfile }:
         </View>
       );
     }
+    if (stream.isError) return <View className="px-4 py-4">
+      <Text accessibilityRole="alert" style={{ color: colors.danger }}>{stream.error instanceof Error ? stream.error.message : 'Could not refresh quotes.'}</Text>
+      <Pressable accessibilityRole="button" className="min-h-11 min-w-11 min-h-11 justify-center"
+        onPress={() => void (stream.isFetchNextPageError ? stream.fetchNextPage() : stream.refetch())}>
+        <Text style={{ color: colors.text }}>{stream.isFetchNextPageError ? 'Retry next page' : 'Retry refresh'}</Text>
+      </Pressable>
+    </View>;
     return stream.isFetchingNextPage ? <ListSkeleton variant="quote" count={1} /> : null;
   })();
 
@@ -123,12 +134,12 @@ export function ProfileContent({ profile, top, header, tabs, onRefreshProfile }:
       <StatusBar style="light" />
       {interactions.sheets}
       {top}
-      <View className="w-full max-w-md flex-1 self-center">
+      <View className="w-full max-w-[640px] flex-1 self-center">
         <FlatList
           data={rows}
           renderItem={renderItem}
           keyExtractor={keyExtractor}
-          stickyHeaderIndices={[0]}
+          stickyHeaderIndices={[1]}
           ListHeaderComponent={<View>{header}</View>}
           ListFooterComponent={footer ?? undefined}
           onEndReached={onEndReached}

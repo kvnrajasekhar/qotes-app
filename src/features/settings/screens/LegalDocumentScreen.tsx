@@ -1,7 +1,9 @@
+import { showGlobalErrorToast, showGlobalNotice } from '../../../shared/stores/global-error-toast.store';
 import { ChevronLeft, ExternalLink, Mail } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { Alert, Linking, Pressable, ScrollView, Text, View } from 'react-native';
+import { Alert, Linking, Pressable, ScrollView, View } from 'react-native';
+import { Text } from '../../../shared/components/Typography';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Clipboard from 'expo-clipboard';
 
@@ -23,7 +25,7 @@ const DOCUMENTS: Record<LegalDocKind, { title: string; updated: string; sections
       },
       {
         heading: 'How We Use & Store Data',
-        body: 'Authentication tokens are stored securely on your device (SecureStore on iOS/Android; httpOnly cookies on web). Qotes does not sell your personal data or use third-party advertising trackers.',
+        body: 'On mobile, credentials use secure device storage. On web, session data uses browser storage and a protected refresh cookie. Qotes does not sell your personal data or use third-party advertising trackers.',
       },
       {
         heading: 'Account Deletion & Your Rights',
@@ -80,7 +82,7 @@ export function LegalDocumentScreen({ doc }: { doc: LegalDocKind }) {
     try {
       await Linking.openURL(externalUrl);
     } catch {
-      Alert.alert('Unable to open link', externalUrl);
+      showGlobalErrorToast('Unable to open link. Please try again.');
     }
   };
 
@@ -96,19 +98,19 @@ export function LegalDocumentScreen({ doc }: { doc: LegalDocKind }) {
       // Fall back to copying email below
     }
     await Clipboard.setStringAsync(SUPPORT_EMAIL);
-    Alert.alert('Support email copied', `Contact us at ${SUPPORT_EMAIL} (copied to clipboard).`);
+    showGlobalNotice(`Contact us at ${SUPPORT_EMAIL} (copied to clipboard).`);
   };
 
   return (
     <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-white dark:bg-black">
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <View className="border-b border-neutral-200 dark:border-neutral-800">
-        <View className="h-14 w-full max-w-md flex-row items-center gap-3 self-center px-2">
+        <View className="h-14 w-full max-w-[640px] flex-row items-center gap-3 self-center px-2">
           <Pressable
             onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
             accessibilityRole="button"
             accessibilityLabel="Go back"
-            className="h-11 w-11 items-center justify-center active:opacity-60"
+            className="min-h-11 min-w-11 h-11 w-11 items-center justify-center active:opacity-60"
           >
             <ChevronLeft size={24} color={colors.text} />
           </Pressable>
@@ -121,15 +123,15 @@ export function LegalDocumentScreen({ doc }: { doc: LegalDocKind }) {
       <ScrollView
         contentContainerStyle={{ paddingBottom: 32 }}
         showsVerticalScrollIndicator={false}
-        className="w-full max-w-md self-center px-5 pt-5"
+        className="w-full max-w-[640px] self-center px-6 pt-6"
       >
         <Text style={{ color: colors.textMuted }} className="text-[13px]">
           {content.updated}
         </Text>
 
-        <View className="mt-5 gap-6">
+        <View className="mt-6 gap-6">
           {content.sections.map((section) => (
-            <View key={section.heading} className="gap-1.5">
+            <View key={section.heading} className="gap-2">
               <Text accessibilityRole="header" style={{ color: colors.text }} className="text-[16px] font-bold">
                 {section.heading}
               </Text>
@@ -147,7 +149,7 @@ export function LegalDocumentScreen({ doc }: { doc: LegalDocKind }) {
               accessibilityRole="link"
               accessibilityLabel={`Open ${content.title} in browser`}
               style={{ borderColor: colors.border, borderWidth: 1 }}
-              className="h-12 flex-row items-center justify-center gap-2 rounded-full active:opacity-70"
+              className="min-h-11 min-w-11 h-12 flex-row items-center justify-center gap-2 rounded-full active:opacity-70"
             >
               <ExternalLink size={16} color={colors.text} />
               <Text style={{ color: colors.text }} className="text-[14px] font-semibold">
@@ -157,11 +159,11 @@ export function LegalDocumentScreen({ doc }: { doc: LegalDocKind }) {
           ) : null}
 
           <Pressable
-            onPress={() => void handleSupport()}
+            onPress={() => void handleSupport().catch(() => showGlobalErrorToast("Could not open support. Please try again."))}
             accessibilityRole="button"
             accessibilityLabel={`Contact support at ${SUPPORT_EMAIL}`}
             style={{ backgroundColor: colors.surface }}
-            className="h-12 flex-row items-center justify-center gap-2 rounded-full active:opacity-70"
+            className="min-h-11 min-w-11 h-12 flex-row items-center justify-center gap-2 rounded-full active:opacity-70"
           >
             <Mail size={16} color={colors.text} />
             <Text style={{ color: colors.text }} className="text-[14px] font-semibold">

@@ -1,10 +1,11 @@
 import { ProfileSkeleton } from '../components/ProfileSkeleton';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { Alert, Platform, Pressable, Text } from 'react-native';
+import { Alert, Platform, Pressable } from 'react-native';
+import { Text } from '../../../shared/components/Typography';
 
 import { useLogout } from '../../auth';
-import { useAuth } from '../../auth/auth/AuthProvider';
+import { useAuth } from '../../auth';
 import { clearPersistentCache } from '../../../shared/lib/storage';
 import { ProfileContent } from '../components/ProfileContent';
 import { ProfileHeader } from '../components/ProfileHeader';
@@ -19,6 +20,7 @@ const OWN_TABS: readonly ProfileTabKey[] = ['quotes', 'saved'];
 export function CurrentUserProfileScreen() {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const params = useLocalSearchParams<{ tab?: string }>();
   const { signOut } = useAuth();
   const { logout } = useLogout();
   const { profile, isLoading, isError, error, signedOut, refetch } = useCurrentUserProfile();
@@ -47,7 +49,7 @@ export function CurrentUserProfileScreen() {
     } catch (cacheError) {
       console.error('Could not clear the persisted cache before sign-in.', cacheError);
     }
-    router.replace(mode === 'signup' ? '/auth?mode=signup' : '/auth');
+    router.replace({ pathname: '/auth', params: { mode: mode === 'signup' ? 'signup' : 'signin', returnTo: params.tab === 'saved' ? '/profile?tab=saved' : '/profile' } });
   };
 
   if (isLoading && !profile)
@@ -91,7 +93,7 @@ export function CurrentUserProfileScreen() {
               onPress={() => router.push('/settings/edit-profile')}
               accessibilityRole="button"
               accessibilityLabel="Edit profile"
-              className="h-10 items-center justify-center rounded-full border border-neutral-900 px-5 active:opacity-70 dark:border-neutral-100"
+              className="min-h-11 min-w-11 h-10 items-center justify-center rounded-full border border-neutral-900 px-6 active:opacity-70 dark:border-neutral-100"
             >
               <Text className="text-[14px] font-bold text-neutral-900 dark:text-neutral-100">
                 Edit profile

@@ -9,11 +9,11 @@ export function ProfileSkeleton({ top }: { top: ReactNode }) {
     <View className="flex-1 bg-white dark:bg-black">
       <StatusBar style="light" />
       {top}
-      <ScrollView showsVerticalScrollIndicator={false} className="w-full max-w-md flex-1 self-center">
+      <ScrollView showsVerticalScrollIndicator={false} className="w-full max-w-[640px] flex-1 self-center">
         <SkeletonRegion label="Loading profile">
           <View className="h-12 bg-neutral-900 dark:bg-neutral-800" />
           <View className="gap-3 px-4 pb-4">
-            <View className="-mt-10 flex-row items-end justify-between">
+            <View className="-mt-12 flex-row items-end justify-between">
               <Block width={80} height={80} circle />
               <Block width={112} height={40} circle />
             </View>
@@ -43,7 +43,7 @@ export function EditProfileSkeleton() {
   return (
     <ScrollView
       showsVerticalScrollIndicator={false}
-      className="w-full max-w-md self-center"
+      className="w-full max-w-[640px] self-center"
       contentContainerStyle={{ padding: 24, gap: 24 }}
     >
       <SkeletonRegion label="Loading profile form">

@@ -1,11 +1,13 @@
+import { useDiscardChanges } from '../../../shared/hooks/useDiscardChanges';
 import { EditProfileSkeleton } from '../components/ProfileSkeleton';
 import * as ImagePicker from 'expo-image-picker';
 import { useEffect, useMemo, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+import { Text } from '../../../shared/components/Typography';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '../../../shared/hooks/useTheme';
-import { Field } from '../../auth/components/auth/Field';
+import { Field } from '../../auth';
 import { ScreenStatus } from '../components/ScreenStatus';
 import { MonogramAvatar } from '../../../shared/components/MonogramAvatar';
 import { useUpdateProfile } from '../hooks/useUpdateProfile';
@@ -29,6 +31,7 @@ export function EditProfileScreen({ onDone }: EditProfileScreenProps) {
   const [avatar, setAvatar] = useState<ImagePicker.ImagePickerAsset | null>(null);
   const [attempted, setAttempted] = useState(false);
   const [ready, setReady] = useState(false);
+  const [avatarError, setAvatarError] = useState<string>();
 
   // Seed the form once, when the profile first arrives (not on every background refetch).
   useEffect(() => {
@@ -56,20 +59,33 @@ export function EditProfileScreen({ onDone }: EditProfileScreenProps) {
       bio.trim() !== profile.bio ||
       avatar !== null);
 
+  const discard = useDiscardChanges(ready && dirty, update.isPending);
+
   const pickAvatar = async () => {
-    const result = await ImagePicker.launchImageLibraryAsync({
+    setAvatarError(undefined);
+    try {
+      const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
       allowsEditing: true,
       aspect: [1, 1],
       quality: 0.8,
     });
-    if (!result.canceled && result.assets[0]) setAvatar(result.assets[0]);
+      if (result.canceled || !result.assets[0]) return;
+      const asset = result.assets[0];
+      if (asset.fileSize && asset.fileSize > 5 * 1024 * 1024) {
+        setAvatarError('Choose a JPEG or PNG smaller than 5 MiB.'); return;
+      }
+      if (asset.mimeType && !['image/jpeg', 'image/png'].includes(asset.mimeType)) {
+        setAvatarError('Choose a JPEG or PNG image.'); return;
+      }
+      setAvatar(asset);
+    } catch { setAvatarError('Could not open your photo library. Check photo access and try again.'); }
   };
 
   const save = () => {
     setAttempted(true);
     if (!profile || errors.firstName || errors.bio || update.isPending) return;
-    update.mutate({ username: profile.username, firstName, lastName, bio, avatar }, { onSuccess: onDone });
+    update.mutate({ username: profile.username, firstName, lastName, bio, avatar }, { onSuccess: () => discard.finish(onDone) });
   };
 
   const loading = isLoading || Boolean(profile && !ready);
@@ -79,8 +95,8 @@ export function EditProfileScreen({ onDone }: EditProfileScreenProps) {
       style={{ paddingTop: insets.top }}
       className="border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-black"
     >
-      <View className="h-14 w-full max-w-md flex-row items-center justify-between self-center px-4">
-        <Pressable onPress={onDone} hitSlop={8} accessibilityRole="button" className="active:opacity-60">
+      <View className="h-14 w-full max-w-[640px] flex-row items-center justify-between self-center px-4">
+        <Pressable onPress={() => discard.cancel(onDone)} hitSlop={8} accessibilityRole="button" className="min-h-11 min-w-11 active:opacity-60">
           <Text className="text-[16px] text-neutral-900 dark:text-neutral-100">Cancel</Text>
         </Pressable>
         <Text
@@ -95,7 +111,7 @@ export function EditProfileScreen({ onDone }: EditProfileScreenProps) {
           hitSlop={8}
           accessibilityRole="button"
           accessibilityState={{ disabled: !canSave, busy: update.isPending }}
-          className="active:opacity-60"
+          className="min-h-11 min-w-11 active:opacity-60"
         >
           <Text
             style={{ opacity: canSave ? 1 : 0.4 }}
@@ -129,6 +145,7 @@ export function EditProfileScreen({ onDone }: EditProfileScreenProps) {
   return (
     <View className="flex-1 bg-white dark:bg-black">
       {topBar}
+      {discard.dialog}
 
       <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <ScrollView
@@ -136,12 +153,12 @@ export function EditProfileScreen({ onDone }: EditProfileScreenProps) {
           keyboardDismissMode="on-drag"
           contentContainerStyle={{ alignItems: 'center', paddingBottom: insets.bottom + 32 }}
         >
-          <View className="w-full max-w-md gap-5 px-6 pt-6">
+          <View className="w-full max-w-[640px] gap-6 px-6 pt-6">
             <Pressable
               onPress={pickAvatar}
               accessibilityRole="button"
               accessibilityLabel="Change profile photo"
-              className="items-center gap-2 active:opacity-70"
+              className="min-h-11 min-w-11 items-center gap-2 active:opacity-70"
             >
               <MonogramAvatar
                 username={profile.username}
@@ -154,9 +171,10 @@ export function EditProfileScreen({ onDone }: EditProfileScreenProps) {
               </Text>
             </Pressable>
 
-            <View className="flex-row gap-3">
+            {avatarError && <Text accessibilityRole="alert" style={{ color: colors.danger }}>{avatarError}</Text>}
+            <View className="flex-row flex-wrap gap-3">
               <View className="flex-1">
-                <Field
+                <Field scope="app"
                   label="First name"
                   value={firstName}
                   onChangeText={setFirstName}
@@ -169,7 +187,7 @@ export function EditProfileScreen({ onDone }: EditProfileScreenProps) {
                 />
               </View>
               <View className="flex-1">
-                <Field
+                <Field scope="app"
                   label="Last name"
                   value={lastName}
                   onChangeText={setLastName}
@@ -182,7 +200,7 @@ export function EditProfileScreen({ onDone }: EditProfileScreenProps) {
               </View>
             </View>
 
-            <Field
+            <Field scope="app"
               label="Bio"
               value={bio}
               onChangeText={setBio}

@@ -1,7 +1,10 @@
+import { showGlobalNotice } from '../../../shared/stores/global-error-toast.store';
 import * as Clipboard from 'expo-clipboard';
-import { useRouter } from 'expo-router';
+import { useDeleteQuote } from './useDeleteQuote';
+import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
+import { usePathname, useRouter } from 'expo-router';
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
-import { Alert, Platform, Share } from 'react-native';
+import { Platform, Share } from 'react-native';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { useAuth } from '../../auth';
@@ -11,7 +14,7 @@ import { ReportSheet, type ReportReason, type ReportTarget } from '../../../shar
 import { useToggleSave } from '../../collections';
 import { LoginPromptCard } from '../components/LoginPromptCard';
 import { QuoteOverflowSheet } from '../components/QuoteOverflowSheet';
-import { ReactionPickerSheet } from '../../reactions/components/ReactionPickerSheet';
+import { ReactionPickerSheet } from '../../reactions';
 import { RequoteChoiceSheet } from '../components/RequoteChoiceSheet';
 import { useCurrentIdentity } from '../../profile/public';
 import type { QuoteCreator, QuoteHandlers, QuoteItem } from '../types/feed.types';
@@ -43,7 +46,7 @@ async function shareQuote(quote: QuoteItem) {
     }
 
     await Clipboard.setStringAsync(`${text}\n\n${url}`);
-    Alert.alert('Share unavailable', 'The quote and link were copied to your clipboard.');
+    showGlobalNotice('The quote and link were copied to your clipboard.');
     return;
   }
 
@@ -58,6 +61,14 @@ async function shareQuote(quote: QuoteItem) {
 export function useQuoteInteractions(): { handlers: QuoteHandlers; sheets: ReactNode } {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const pathname = usePathname();
+  const [deleteTarget, setDeleteTarget] = useState<QuoteItem | null>(null);
+  const deletion = useDeleteQuote((id) => {
+    setDeleteTarget(null);
+    if (pathname === `/quote/${id}`) {
+      if (router.canGoBack()) router.back(); else router.replace("/(tabs)");
+    }
+  });
   const { token } = useAuth();
   const { identity, isLoading: isIdentityLoading } = useCurrentIdentity();
   const [reactingId, setReactingId] = useState<string | null>(null);
@@ -83,17 +94,19 @@ export function useQuoteInteractions(): { handlers: QuoteHandlers; sheets: React
     onSuccess: (_result, quote) => {
       void queryClient.invalidateQueries({ queryKey: ['feed'] });
       void queryClient.invalidateQueries({ queryKey: ['safety'] });
-      Alert.alert('Preference saved', `We’ll show you fewer quotes from @${quote.creator.username}.`);
+      showGlobalNotice(`We’ll show you fewer quotes from @${quote.creator.username}.`);
     },
   });
   const reportUser = useMutation({
     mutationFn: (request: ReportRequest) => safetyApiV1.reportUser(request),
     onSuccess: (_result, { username }) => {
-      Alert.alert('Report submitted', `Thanks. We’ll review your report about @${username}.`);
+      showGlobalNotice(`Thanks. We’ll review your report about @${username}.`);
     },
   });
 
-  const onPressReact = useCallback((quote: QuoteItem) => setReactingId(quote._id), []);
+  const onPressReact = useCallback((quote: QuoteItem) => {
+    if (!token) setAuthPromptAction('react to quotes'); else setReactingId(quote._id);
+  }, [token]);
   const onPressRepost = useCallback((quote: QuoteItem) => setRequoting(quote), []);
   const onToggleSave = useCallback(
     (quote: QuoteItem, nextSaved: boolean) => {
@@ -157,7 +170,7 @@ export function useQuoteInteractions(): { handlers: QuoteHandlers; sheets: React
   const onShare = useCallback((quote: QuoteItem) => shareQuote(quote), []);
   const onCopyLink = useCallback(async (quote: QuoteItem) => {
     await Clipboard.setStringAsync(quoteShareUrl(quote));
-    Alert.alert('Link copied', 'The quote link was copied to your clipboard.');
+    showGlobalNotice('The quote link was copied to your clipboard.');
   }, []);
 
   const handlers = useMemo<QuoteHandlers>(
@@ -167,6 +180,10 @@ export function useQuoteInteractions(): { handlers: QuoteHandlers; sheets: React
 
   const sheets = (
     <>
+      <ConfirmDialog visible={deleteTarget !== null} title="Delete this quote?" message="This can't be undone."
+        confirmLabel="Delete" destructive loading={deletion.isPending} errorMessage={deletion.error?.message}
+        onCancel={() => { if (!deletion.isPending) setDeleteTarget(null); }}
+        onConfirm={() => { if (deleteTarget) deletion.mutate(deleteTarget); }} />
       <ReactionPickerSheet quoteId={reactingId} onClose={() => setReactingId(null)} />
       <RequoteChoiceSheet quote={requoting} onClose={() => setRequoting(null)} />
       <QuoteOverflowSheet
@@ -174,6 +191,7 @@ export function useQuoteInteractions(): { handlers: QuoteHandlers; sheets: React
         isOwnQuote={isOwnQuote}
         onClose={() => setOverflowQuote(null)}
         onEdit={onEdit}
+        onDelete={(quote) => { setOverflowQuote(null); deletion.reset(); setDeleteTarget(quote); }}
         onShare={onShare}
         onCopyLink={onCopyLink}
         onNotInterested={onNotInterested}

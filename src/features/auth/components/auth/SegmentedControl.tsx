@@ -1,4 +1,5 @@
-import { Pressable, Text, View, useColorScheme } from 'react-native';
+import { Pressable, View, useColorScheme } from 'react-native';
+import { Text } from '../../../../shared/components/Typography';
 
 type Option<T extends string> = { value: T; label: string };
 
@@ -20,7 +21,8 @@ export function SegmentedControl<T extends string>({
                 borderColor: isDark ? '#262626' : 'transparent',
                 borderWidth: isDark ? 1 : 0,
             }}
-            className="flex-row rounded-2xl p-1"
+            accessibilityRole="tablist"
+            className="flex-row rounded-lg p-1"
         >
             {options.map((option) => {
                 const active = option.value === value;
@@ -45,12 +47,14 @@ export function SegmentedControl<T extends string>({
                     <Pressable
                         key={option.value}
                         onPress={() => onChange(option.value)}
+                        accessibilityRole="tab"
+                        accessibilityState={{ selected: active }}
                         style={{
                             backgroundColor: pillBg,
                             borderColor: active && isDark ? '#333333' : 'transparent',
                             borderWidth: active && isDark ? 1 : 0,
                         }}
-                        className="flex-1 rounded-xl px-3 py-2.5 transition-all"
+                        className="min-h-11 min-w-11 flex-1 rounded-xl px-3 py-3 transition-all"
                     >
                         <Text
                             style={{ color: textColor }}

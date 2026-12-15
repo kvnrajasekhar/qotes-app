@@ -1,21 +1,14 @@
+import { useDiscardChanges } from '../../../shared/hooks/useDiscardChanges';
 import { ComposeSkeleton } from '../components/ComposeSkeleton';
 import { useEffect, useRef, useState } from 'react';
-import {
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-  View,
-  type TextInputInstance,
-} from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View, type TextInputInstance } from 'react-native';
+import { Text, TextInput } from '../../../shared/components/Typography';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useThemeColors } from '../../../shared/hooks/useTheme';
-import { EmbeddedQuote } from '../../feed/components/EmbeddedQuote';
-import { useQuote } from '../../feed/hooks/useQuote';
-import { ScreenStatus } from '../../profile/components/ScreenStatus';
+import { EmbeddedQuote } from '../../feed/public';
+import { useQuote } from '../../feed/public';
+import { ScreenStatus } from '../../profile/public';
 import { useRequote } from '../hooks/useRequote';
 import { REQUOTE_COMMENTARY_MAX } from '../types/compose.types';
 
@@ -44,9 +37,10 @@ export function RequoteWithThoughtsModal({ id, onDone }: RequoteWithThoughtsModa
   const already = root?.viewerRequoted === true;
   const canPost = Boolean(root && text.trim().length > 0 && !over && !requote.isPending && !already);
 
+  const discard = useDiscardChanges(text.length > 0, requote.isPending);
   const post = () => {
     if (!canPost || !root) return;
-    requote.mutate({ parent: root, commentary: text }, { onSuccess: onDone });
+    requote.mutate({ parent: root, commentary: text }, { onSuccess: () => discard.finish(onDone) });
   };
 
   const topBar = (
@@ -54,8 +48,8 @@ export function RequoteWithThoughtsModal({ id, onDone }: RequoteWithThoughtsModa
       style={{ paddingTop: Platform.OS === 'ios' ? 12 : insets.top }}
       className="border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-black"
     >
-      <View className="h-14 w-full max-w-md flex-row items-center justify-between self-center px-4">
-        <Pressable onPress={onDone} hitSlop={8} accessibilityRole="button" className="active:opacity-60">
+      <View className="h-14 w-full max-w-[640px] flex-row items-center justify-between self-center px-4">
+        <Pressable onPress={() => discard.cancel(onDone)} hitSlop={8} accessibilityRole="button" className="min-h-11 min-w-11 active:opacity-60">
           <Text className="text-[16px] text-neutral-900 dark:text-neutral-100">Cancel</Text>
         </Pressable>
         <Text
@@ -71,7 +65,7 @@ export function RequoteWithThoughtsModal({ id, onDone }: RequoteWithThoughtsModa
           accessibilityLabel="Post requote"
           accessibilityState={{ disabled: !canPost, busy: requote.isPending }}
           style={{ opacity: canPost ? 1 : 0.35 }}
-          className="h-9 items-center justify-center rounded-full bg-black px-5 active:opacity-80 dark:bg-white"
+          className="min-h-11 min-w-11 h-9 items-center justify-center rounded-full bg-black px-6 active:opacity-80 dark:bg-white"
         >
           <Text className="text-[14px] font-bold text-white dark:text-black">
             {requote.isPending ? 'Posting…' : 'Requote'}
@@ -104,6 +98,7 @@ export function RequoteWithThoughtsModal({ id, onDone }: RequoteWithThoughtsModa
   return (
     <View className="flex-1 bg-white dark:bg-black">
       {topBar}
+      {discard.dialog}
 
       <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <ScrollView
@@ -111,7 +106,7 @@ export function RequoteWithThoughtsModal({ id, onDone }: RequoteWithThoughtsModa
           keyboardDismissMode="interactive"
           contentContainerStyle={{ alignItems: 'center', paddingBottom: insets.bottom + 24 }}
         >
-          <View className="w-full max-w-md px-5 pt-5">
+          <View className="w-full max-w-[640px] px-6 pt-6">
             <TextInput
               ref={inputRef}
               value={text}
@@ -129,12 +124,12 @@ export function RequoteWithThoughtsModal({ id, onDone }: RequoteWithThoughtsModa
             <Text
               accessibilityLabel={`${length} of ${REQUOTE_COMMENTARY_MAX} characters`}
               style={{ color: over ? colors.danger : colors.textMuted, fontVariant: ['tabular-nums'] }}
-              className="mb-5 text-right text-[12px] font-medium"
+              className="mb-6 text-right text-[12px] font-medium"
             >
               {length}/{REQUOTE_COMMENTARY_MAX}
             </Text>
 
-            <Text className="mb-2 text-[12px] font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
+            <Text className="mb-2 text-[12px] font-semibold text-neutral-500 dark:text-neutral-400">
               Requoting
             </Text>
             <EmbeddedQuote quote={root} />

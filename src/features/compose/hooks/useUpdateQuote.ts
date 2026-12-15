@@ -1,3 +1,4 @@
+import { patchQuoteEverywhere } from '../../feed/public';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import type { ApiRequestError } from '../../../core/api/client';
@@ -23,17 +24,9 @@ export function useUpdateQuote() {
         hashtags: input.tags,
       }),
     onSuccess: (updated, { quoteId }) => {
-      queryClient.setQueryData<QuoteItem>(['quote', quoteId], (current) =>
-        current
-          ? {
-              ...current,
-              text: updated.text,
-              author: updated.author,
-              category: updated.category,
-              tags: updated.tags,
-            }
-          : updated,
-      );
+      patchQuoteEverywhere(queryClient, quoteId, (current) => ({ ...current,
+        text: updated.text, author: updated.author, category: updated.category, tags: updated.tags,
+      }));
       void queryClient.invalidateQueries({ queryKey: ['quote', quoteId] });
       void queryClient.invalidateQueries({ queryKey: ['feed'] });
       void queryClient.invalidateQueries({ queryKey: ['profile', 'quotes'] });

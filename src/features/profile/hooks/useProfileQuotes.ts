@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 
 import { userApiV1 } from '../../../core/api/v1/user.api';
 import { SAVED_QUOTES_KEY } from '../../collections';
-import type { QuoteItem } from '../../feed/types/feed.types';
+import type { QuoteItem } from '../../feed/public';
 import type { ProfileTabKey } from '../types/profile.types';
 import { profileKeys } from './profileKeys';
 

@@ -2,8 +2,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import type { ApiRequestError } from '../../../core/api/client';
 import { quoteApiV1 } from '../../../core/api/v1/quote.api';
-import { profileKeys, type UserProfile } from '../../profile';
-import type { QuoteItem } from '../../feed/types/feed.types';
+import { adjustOwnQuoteCount } from '../../profile/public';
+import type { QuoteItem } from '../../feed/public';
 import type { ComposeQuoteInput } from '../types/compose.types';
 
 /** POST /quote, then refresh every list that could now contain the new quote. */
@@ -20,14 +20,7 @@ export function useCreateQuote() {
       }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['feed'] });
-      queryClient.setQueriesData<UserProfile>({ queryKey: profileKeys.currentRoot }, (profile) =>
-        profile
-          ? {
-              ...profile,
-              stats: { ...profile.stats, quoteCount: profile.stats.quoteCount + 1 },
-            }
-          : profile,
-      );
+      adjustOwnQuoteCount(queryClient, 1);
       void queryClient.invalidateQueries({ queryKey: ['profile', 'quotes'] });
     },
   });

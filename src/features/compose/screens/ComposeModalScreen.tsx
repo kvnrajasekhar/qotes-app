@@ -1,20 +1,14 @@
+import { useDiscardChanges } from '../../../shared/hooks/useDiscardChanges';
+import { useCreateDraft } from '../hooks/useCreateDraft';
 import { ComposeSkeleton } from '../components/ComposeSkeleton';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import {
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+import { Text, TextInput } from '../../../shared/components/Typography';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useThemeColors } from '../../../shared/hooks/useTheme';
 import { fonts } from '../../../shared/tokens/typography';
-import { UserAvatar } from '../../profile/components/UserAvatar';
+import { UserAvatar } from '../../profile/public';
 import { useCurrentIdentity } from '../../profile/public';
 import { useQuote } from '../../feed';
 import { CategoryChips } from '../components/CategoryChips';
@@ -83,7 +77,7 @@ export function ComposeModalScreen({ mode = 'create', quoteId, onDone }: Compose
       editQuoteQuery.isLoading ? (
         <ComposeSkeleton />
       ) : editQuoteQuery.isError ? (
-        <View className="items-center gap-3 px-6 py-16">
+        <View className="items-center gap-3 px-6 py-12">
           <Text className="text-center text-[14px] text-neutral-600 dark:text-neutral-400">
             {editQuoteQuery.error.status === 404
               ? 'This quote is no longer available.'
@@ -93,7 +87,7 @@ export function ComposeModalScreen({ mode = 'create', quoteId, onDone }: Compose
             <Pressable
               onPress={() => void editQuoteQuery.refetch()}
               accessibilityRole="button"
-              className="min-h-11 justify-center px-4"
+              className="min-h-11 min-w-11 min-h-11 justify-center px-4"
             >
               <Text className="text-[14px] font-bold text-neutral-900 underline dark:text-neutral-100">
                 Try again
@@ -102,7 +96,7 @@ export function ComposeModalScreen({ mode = 'create', quoteId, onDone }: Compose
           )}
         </View>
       ) : (
-        <View className="items-center px-6 py-16">
+        <View className="items-center px-6 py-12">
           <Text className="text-center text-[14px] text-neutral-600 dark:text-neutral-400">
             This quote could not be loaded.
           </Text>
@@ -110,40 +104,33 @@ export function ComposeModalScreen({ mode = 'create', quoteId, onDone }: Compose
       )
     ) : null;
 
-  const cancel = () => {
-    if (!hasChanges || isSubmitting) {
-      onDone();
-      return;
-    }
-    Alert.alert(
-      isEditing ? 'Discard changes?' : 'Discard this quote?',
-      isEditing ? 'Your edits will be lost.' : 'Your draft will be lost.',
-      [
-        { text: 'Keep writing', style: 'cancel' },
-        { text: 'Discard', style: 'destructive', onPress: onDone },
-      ],
-    );
-  };
+  const draft = useCreateDraft(identity?.userId, !isEditing, { text, author, category, tags }, (draft) => {
+    setText(draft.text); setAuthor(draft.author); setCategory(draft.category); setTags(draft.tags);
+  });
+  const discard = useDiscardChanges(hasChanges, isSubmitting, isEditing ? undefined : draft.clear, isEditing ? undefined : draft.save);
+  const done = () => { if (!isEditing) draft.clear(); discard.finish(onDone); };
+  const cancel = () => discard.cancel(onDone);
 
   const submit = () => {
     if (!canPost) return;
     const input = { text, author, category, tags };
     if (isEditing && editQuote) {
-      update.mutate({ quoteId: editQuote._id, input }, { onSuccess: onDone });
+      update.mutate({ quoteId: editQuote._id, input }, { onSuccess: done });
     } else {
-      create.mutate(input, { onSuccess: onDone });
+      create.mutate(input, { onSuccess: done });
     }
   };
 
   return (
     <View className="flex-1 bg-white dark:bg-black">
+      {discard.dialog}
       {/* Header */}
       <View
         style={{ paddingTop: Platform.OS === 'ios' ? 12 : insets.top }}
         className="border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-black"
       >
-        <View className="h-14 w-full max-w-md flex-row items-center justify-between self-center px-4">
-          <Pressable onPress={cancel} hitSlop={8} accessibilityRole="button" className="active:opacity-60">
+        <View className="h-14 w-full max-w-[640px] flex-row items-center justify-between self-center px-4">
+          <Pressable onPress={cancel} hitSlop={8} accessibilityRole="button" className="min-h-11 min-w-11 active:opacity-60">
             <Text className="text-[16px] text-neutral-900 dark:text-neutral-100">Cancel</Text>
           </Pressable>
           <Text
@@ -159,7 +146,7 @@ export function ComposeModalScreen({ mode = 'create', quoteId, onDone }: Compose
             accessibilityLabel={isEditing ? 'Save quote changes' : 'Post quote'}
             accessibilityState={{ disabled: !canPost, busy: isSubmitting }}
             style={{ opacity: canPost ? 1 : 0.35 }}
-            className="h-9 items-center justify-center rounded-full bg-black px-5 active:opacity-80 dark:bg-white"
+            className="min-h-11 min-w-11 h-9 items-center justify-center rounded-full bg-black px-6 active:opacity-80 dark:bg-white"
           >
             <Text className="text-[14px] font-bold text-white dark:text-black">
               {isSubmitting ? (isEditing ? 'Saving…' : 'Posting…') : isEditing ? 'Save' : 'Post'}
@@ -175,9 +162,9 @@ export function ComposeModalScreen({ mode = 'create', quoteId, onDone }: Compose
           contentContainerStyle={{ alignItems: 'center', paddingBottom: 24 }}
         >
           {editStatus ?? (
-            <View className="w-full max-w-md gap-6 px-5 pt-4">
+            <View className="w-full max-w-[640px] gap-6 px-6 pt-4">
               {/* Identity */}
-              <View className="flex-row items-center gap-2.5">
+              <View className="flex-row items-center gap-3">
                 <UserAvatar username={identity?.username ?? 'you'} size={36} />
                 <Text className="text-[14px] font-semibold text-neutral-900 dark:text-neutral-100">
                   @{identity?.username ?? 'you'}
@@ -190,6 +177,7 @@ export function ComposeModalScreen({ mode = 'create', quoteId, onDone }: Compose
                 value={text}
                 onChangeText={setText}
                 multiline
+                maxFontSizeMultiplier={1.6}
                 scrollEnabled={false}
                 textAlignVertical="top"
                 placeholder={isEditing ? 'Edit quote text...' : 'Write a quote worth keeping...'}
@@ -207,7 +195,7 @@ export function ComposeModalScreen({ mode = 'create', quoteId, onDone }: Compose
               />
 
               {/* Author */}
-              <View className="gap-1.5">
+              <View className="gap-2">
                 <Text className="text-[13px] font-semibold text-neutral-900 dark:text-neutral-100">
                   Author
                 </Text>
@@ -225,7 +213,7 @@ export function ComposeModalScreen({ mode = 'create', quoteId, onDone }: Compose
                     borderColor: colors.border,
                     backgroundColor: colors.background,
                   }}
-                  className="h-[50px] rounded-2xl border px-3.5 text-[15px]"
+                  className="h-[50px] rounded-2xl border px-4 text-[15px]"
                 />
               </View>
 
@@ -244,7 +232,7 @@ export function ComposeModalScreen({ mode = 'create', quoteId, onDone }: Compose
                       onPress={() => setCategory(null)}
                       accessibilityRole="button"
                       accessibilityLabel={`Clear category ${category}`}
-                      className="min-h-11 justify-center px-3"
+                      className="min-h-11 min-w-11 min-h-11 justify-center px-3"
                     >
                       <Text className="text-[13px] font-semibold text-neutral-800 underline dark:text-neutral-200">
                         Clear

@@ -19,10 +19,15 @@ export function useUpdateProfile() {
     },
     onSuccess: (profile) => {
       queryClient.setQueryData(profileKeys.user(profile.username), profile);
+      queryClient.setQueryData(profileKeys.current(profile._id), profile);
       // Rows and cards elsewhere embed this user's name/avatar.
       void queryClient.invalidateQueries({ queryKey: ['feed'] });
       void queryClient.invalidateQueries({ queryKey: ['profile', 'quotes'] });
       void queryClient.invalidateQueries({ queryKey: profileKeys.followLists });
+    },
+    onError: () => {
+      void queryClient.invalidateQueries({ queryKey: profileKeys.currentRoot });
+      void queryClient.invalidateQueries({ queryKey: ['profile', 'user'] });
     },
   });
 }

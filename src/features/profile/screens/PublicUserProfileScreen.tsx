@@ -2,10 +2,12 @@ import { ProfileSkeleton } from '../components/ProfileSkeleton';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type Href, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, Pressable, Text } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '../../../shared/components/Typography';
 
 import { safetyApiV1 } from '../../../core/api/v1/safety.api';
 import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
+import { BottomSheet } from '../../../shared/components/BottomSheet';
 import { ReportSheet, type ReportReason, type ReportTarget } from '../../../shared/components/ReportSheet';
 import { buildLoginRoute, useAuth } from '../../auth';
 import { removeUserQuotesFromCaches } from '../../feed';
@@ -43,6 +45,7 @@ export function PublicUserProfileScreen({ username, onReport, onBlock }: PublicU
   const [blockTarget, setBlockTarget] = useState<ViewerProfile | null>(null);
   const [blockError, setBlockError] = useState<string | undefined>();
   const [reportTarget, setReportTarget] = useState<ReportTarget | null>(null);
+  const [menuTarget, setMenuTarget] = useState<ViewerProfile | null>(null);
 
   const goBack = useCallback(() => (router.canGoBack() ? router.back() : router.replace('/')), [router]);
   useEffect(() => {
@@ -97,14 +100,17 @@ export function PublicUserProfileScreen({ username, onReport, onBlock }: PublicU
 
   const openMenu = useCallback(
     (target: ViewerProfile) => {
-      const requireAuth = () => {
-        router.push(buildLoginRoute(`/u/${target.username}`) as Href);
-      };
+      setMenuTarget(target);
+    },
+    [],
+  );
 
-      Alert.alert(`@${target.username}`, undefined, [
+  const menuActions = menuTarget ? [
         {
           text: 'Report',
           onPress: () => {
+            const target = menuTarget;
+            setMenuTarget(null);
             if (onReport) {
               onReport(target);
               return;
@@ -117,26 +123,24 @@ export function PublicUserProfileScreen({ username, onReport, onBlock }: PublicU
           },
         },
         {
-          text: target.isBlocked ? 'Unblock' : 'Block',
-          style: target.isBlocked ? 'default' : 'destructive',
+          text: menuTarget.isBlocked ? 'Unblock' : 'Block',
           onPress: () => {
+            const target = menuTarget;
+            setMenuTarget(null);
             if (onBlock) {
               onBlock(target);
               return;
             }
             if (!token) {
-              requireAuth();
+              router.push(buildLoginRoute(`/u/${target.username}`) as Href);
               return;
             }
             setBlockError(undefined);
             setBlockTarget(target);
           },
         },
-        { text: 'Cancel', style: 'cancel' },
-      ]);
-    },
-    [onReport, onBlock, token, router],
-  );
+        { text: 'Cancel', onPress: () => setMenuTarget(null) },
+      ] : [];
 
   if (isLoading && !profile)
     return (
@@ -171,7 +175,7 @@ export function PublicUserProfileScreen({ username, onReport, onBlock }: PublicU
       onPress={() => router.push('/settings/edit-profile')}
       accessibilityRole="button"
       accessibilityLabel="Edit profile"
-      className="h-10 items-center justify-center rounded-full border border-neutral-900 px-5 active:opacity-70 dark:border-neutral-100"
+      className="min-h-11 min-w-11 h-10 items-center justify-center rounded-full border border-neutral-900 px-6 active:opacity-70 dark:border-neutral-100"
     >
       <Text className="text-[14px] font-bold text-neutral-900 dark:text-neutral-100">Edit profile</Text>
     </Pressable>
@@ -183,7 +187,7 @@ export function PublicUserProfileScreen({ username, onReport, onBlock }: PublicU
       }}
       accessibilityRole="button"
       accessibilityLabel={`Unblock @${profile.username}`}
-      className="h-10 items-center justify-center rounded-full border border-neutral-400 px-5 active:opacity-70 dark:border-neutral-600"
+      className="min-h-11 min-w-11 h-10 items-center justify-center rounded-full border border-neutral-400 px-6 active:opacity-70 dark:border-neutral-600"
     >
       <Text className="text-[14px] font-bold text-neutral-700 dark:text-neutral-300">Blocked</Text>
     </Pressable>
@@ -243,6 +247,15 @@ export function PublicUserProfileScreen({ username, onReport, onBlock }: PublicU
           }
         }}
       />
+      <BottomSheet visible={menuTarget !== null} onClose={() => setMenuTarget(null)} accessibilityLabel="Profile options">
+        <View className="px-4 pb-4">
+          {menuActions.map((action) => (
+            <Pressable key={action.text} onPress={action.onPress} accessibilityRole="button" className="min-h-11 min-w-11 min-h-11 justify-center py-3">
+              <Text className="text-base text-neutral-900 dark:text-neutral-100">{action.text}</Text>
+            </Pressable>
+          ))}
+        </View>
+      </BottomSheet>
       <ReportSheet
         target={reportTarget}
         onClose={() => setReportTarget(null)}

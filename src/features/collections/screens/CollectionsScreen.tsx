@@ -1,15 +1,16 @@
+import { SavedQuoteCard } from '../components/SavedQuoteCard';
 import { Bookmark, ChevronLeft } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback } from 'react';
-import { Pressable, Text, View, type ListRenderItem } from 'react-native';
+import { Pressable, View, type ListRenderItem } from 'react-native';
+import { Text } from '../../../shared/components/Typography';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { LazyFlatList } from '../../../shared/components/LazyFlatList';
 import { useThemeColors } from '../../../shared/hooks/useTheme';
-import { QuoteFeedItem } from '../../feed/components/QuoteFeedItem';
-import { useQuoteInteractions } from '../../feed/hooks/useQuoteInteractions';
-import type { QuoteItem } from '../../feed/types/feed.types';
+import { useQuoteInteractions } from '../../feed/public';
+import type { QuoteItem } from '../../feed/public';
 import { useSavedQuotes } from '../hooks/useSavedQuotes';
 
 const keyExtractor = (item: QuoteItem) => item._id;
@@ -28,7 +29,7 @@ export function CollectionsScreen() {
   );
 
   const renderItem: ListRenderItem<QuoteItem> = useCallback(
-    ({ item }) => <QuoteFeedItem quote={item} handlers={interactions.handlers} />,
+    ({ item }) => <SavedQuoteCard quote={item} handlers={interactions.handlers} />,
     [interactions.handlers],
   );
 
@@ -38,12 +39,12 @@ export function CollectionsScreen() {
       {interactions.sheets}
 
       <View className="border-b border-neutral-200 dark:border-neutral-800">
-        <View className="h-14 w-full max-w-md flex-row items-center gap-3 self-center px-2">
+        <View className="h-14 w-full max-w-[640px] flex-row items-center gap-3 self-center px-2">
           <Pressable
             onPress={goBack}
             accessibilityRole="button"
             accessibilityLabel="Go back"
-            className="h-11 w-11 items-center justify-center active:opacity-60"
+            className="min-h-11 min-w-11 h-11 w-11 items-center justify-center active:opacity-60"
           >
             <ChevronLeft size={24} color={colors.text} />
           </Pressable>
@@ -53,7 +54,7 @@ export function CollectionsScreen() {
         </View>
       </View>
 
-      <View className="w-full max-w-md flex-1 self-center">
+      <View className="w-full max-w-[640px] flex-1 self-center">
         <LazyFlatList
           data={saved.quotes}
           renderItem={renderItem}
@@ -61,13 +62,14 @@ export function CollectionsScreen() {
           isLoading={saved.isLoading}
           isError={saved.isError}
           error={saved.error}
+          isFetchNextPageError={saved.isFetchNextPageError}
           hasNextPage={Boolean(saved.hasNextPage)}
           isFetchingNextPage={saved.isFetchingNextPage}
           fetchNextPage={saved.fetchNextPage}
           refetch={saved.refetch}
           skeletonVariant="quote"
           empty={
-            <View className="flex-1 items-center justify-center px-8 py-16">
+            <View className="flex-1 items-center justify-center px-8 py-12">
               <Bookmark size={36} color={colors.textMuted} strokeWidth={1.6} />
               <Text
                 accessibilityRole="header"
@@ -84,7 +86,7 @@ export function CollectionsScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="Browse feed"
                 style={{ borderColor: colors.border, borderWidth: 1 }}
-                className="mt-6 h-11 items-center justify-center rounded-full px-6 active:opacity-70"
+                className="min-h-11 min-w-11 mt-6 h-11 items-center justify-center rounded-full px-6 active:opacity-70"
               >
                 <Text style={{ color: colors.text }} className="text-[14px] font-semibold">
                   Browse feed

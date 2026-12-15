@@ -2,37 +2,12 @@ import { useQuery } from '@tanstack/react-query';
 
 import { ApiRequestError } from '../../../core/api/client';
 import { authStorage } from '../../../shared/lib/storage';
-import { SESSION_IDENTITY_KEY, type SessionIdentity } from '../../../shared/lib/session';
+import { SESSION_IDENTITY_KEY, readSessionIdentity, type SessionIdentity } from '../../../shared/lib/session';
 
 function readIdentity(token: string): SessionIdentity {
-  const payloadSegment = token.split('.')[1];
-  if (!payloadSegment) {
-    throw new ApiRequestError(401, 'Your session is invalid. Please sign in again.');
-  }
-
-  let payload: unknown;
-  try {
-    const base64 = payloadSegment.replace(/-/g, '+').replace(/_/g, '/');
-    const paddedBase64 = base64.padEnd(Math.ceil(base64.length / 4) * 4, '=');
-    payload = JSON.parse(atob(paddedBase64)) as unknown;
-  } catch {
-    throw new ApiRequestError(401, 'Your session is invalid. Please sign in again.');
-  }
-
-  if (
-    typeof payload !== 'object' ||
-    payload === null ||
-    !('userId' in payload) ||
-    typeof payload.userId !== 'string' ||
-    !payload.userId ||
-    !('username' in payload) ||
-    typeof payload.username !== 'string' ||
-    !payload.username
-  ) {
-    throw new ApiRequestError(401, 'Your session is invalid. Please sign in again.');
-  }
-
-  return { userId: payload.userId, username: payload.username };
+  const identity = readSessionIdentity(token);
+  if (!identity) throw new ApiRequestError(401, 'Your session is invalid. Please sign in again.');
+  return identity;
 }
 
 export function useCurrentIdentity() {

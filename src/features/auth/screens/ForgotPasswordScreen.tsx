@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Keyboard, Pressable, Text, View } from 'react-native';
+import { Keyboard, Pressable, View } from 'react-native';
+import { Text } from '../../../shared/components/Typography';
 
 import { useTheme } from '../../../shared/hooks/useTheme';
 import { ApiError } from '../api/authApi';
@@ -104,7 +105,7 @@ export function ForgotPasswordScreen({ onBack, onBackToLogin, initialEmail = '' 
       <Pressable
         onPress={onBackToLogin}
         accessibilityRole="link"
-        className="items-center py-2 active:opacity-70"
+        className="min-h-11 min-w-11 items-center py-2 active:opacity-70"
       >
         <Text style={{ color: colors.text }} className="text-[15px] font-bold">
           Back to log in
@@ -118,7 +119,7 @@ export function ForgotPasswordScreen({ onBack, onBackToLogin, initialEmail = '' 
             {cooldown > 0 ? (
               `Resend in ${cooldown}s.`
             ) : (
-              <Text onPress={submit} accessibilityRole="button" className="font-bold underline">
+              <Text onPress={submit} accessibilityRole="button" className="py-3 font-bold underline">
                 Resend now
               </Text>
             )}

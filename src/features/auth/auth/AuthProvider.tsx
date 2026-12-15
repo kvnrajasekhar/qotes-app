@@ -1,3 +1,4 @@
+import { prepareAccountCache } from '../lib/accountCache';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Platform } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
@@ -44,6 +45,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             await authStorage.clear();
         } finally {
             setToken(null);
+            queryClient.clear();
             queryClient.setQueryData(SESSION_IDENTITY_KEY, null);
             setSessionExpired(true);
         }
@@ -74,7 +76,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             isWeb: Platform.OS === 'web',
         })
             .then((restoredToken) => {
-                if (active) setToken(restoredToken);
+                if (active) {
+                    if (restoredToken) prepareAccountCache(restoredToken);
+                    setToken(restoredToken);
+                }
             })
             .catch((error: unknown) => {
                 console.error('Failed to restore authentication state.', error);
@@ -95,7 +100,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             sessionExpired,
             signIn: async (next: AuthTokens | string) => {
                 const tokens: AuthTokens = typeof next === 'string' ? { accessToken: next } : next;
+                prepareAccountCache(tokens.accessToken);
                 await authStorage.setTokens(tokens.accessToken, tokens.refreshToken);
+                queryClient.clear();
                 sessionExpiredRef.current = false;
                 setSessionExpired(false);
                 setToken(tokens.accessToken);

@@ -1,5 +1,6 @@
 import { Check } from 'lucide-react-native';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '../../../shared/components/Typography';
 
 import { useThemeColors } from '../../../shared/hooks/useTheme';
 import { QUOTE_MAX_LENGTH, QUOTE_MIN_LENGTH, quoteValidity } from '../types/compose.types';
@@ -36,8 +37,8 @@ export function TextBudgetCounter({ text }: TextBudgetCounterProps) {
           className="h-full"
         />
       </View>
-      <View className="w-full max-w-md flex-row items-center justify-between self-center px-4 py-2.5">
-        <View className="flex-row items-center gap-1.5" accessibilityLiveRegion="polite">
+      <View className="w-full max-w-[640px] flex-row items-center justify-between self-center px-4 py-3">
+        <View className="flex-row items-center gap-2" accessibilityLiveRegion="polite">
           {validity === 'valid' ? <Check size={14} color={colors.text} strokeWidth={2.6} /> : null}
           <Text style={{ color: invalid ? colors.danger : colors.textMuted }} className="text-[12px] font-medium">
             {messageFor(text)}

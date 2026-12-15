@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Keyboard, Pressable, Text, View } from 'react-native';
+import { Keyboard, Pressable, View } from 'react-native';
+import { Text } from '../../../shared/components/Typography';
 
 import { useTheme } from '../../../shared/hooks/useTheme';
 import { ApiError } from '../api/authApi';
@@ -38,6 +39,7 @@ export function ResetPasswordScreen({ userId, token, onSuccess, onRequestNewLink
   const [showConfirm, setShowConfirm] = useState(false);
   const [status, setStatus] = useState<Status>('idle');
   const [formError, setFormError] = useState<string | null>(null);
+  const [expired, setExpired] = useState(false);
 
   const passwordError = validateNewPassword(password);
   const confirmError = validateConfirmPassword(password, confirm);
@@ -58,6 +60,7 @@ export function ResetPasswordScreen({ userId, token, onSuccess, onRequestNewLink
       setStatus('done');
     } catch (err) {
       setStatus('idle');
+      if (err instanceof ApiError && [401, 403, 404, 410].includes(err.status)) setExpired(true);
       setFormError(err instanceof ApiError ? err.message : 'Something went wrong. Try again.');
     }
   };
@@ -72,7 +75,7 @@ export function ResetPasswordScreen({ userId, token, onSuccess, onRequestNewLink
     </Text>
   );
 
-  if (!userId || !token) {
+  if (!userId || !token || expired) {
     return (
       <AuthLayout>
         {heading('Link not valid')}
@@ -149,7 +152,7 @@ export function ResetPasswordScreen({ userId, token, onSuccess, onRequestNewLink
       <PrimaryButton label="Update password" onPress={submit} loading={status === 'submitting'} />
 
       {formError ? (
-        <Pressable onPress={onRequestNewLink} accessibilityRole="link" className="items-center py-2 active:opacity-70">
+        <Pressable onPress={onRequestNewLink} accessibilityRole="link" className="min-h-11 min-w-11 items-center py-2 active:opacity-70">
           <Text style={{ color: colors.text }} className="text-[15px] font-bold">
             Request a new link
           </Text>

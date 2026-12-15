@@ -1,4 +1,5 @@
-import { Pressable, Text } from 'react-native';
+import { Pressable } from 'react-native';
+import { Text } from '../../../../shared/components/Typography';
 
 import { useTheme } from '../../../../shared/hooks/useTheme';
 
@@ -12,7 +13,7 @@ export function PasswordToggle({ visible, onToggle }: PasswordToggleProps) {
       hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
       accessibilityRole="button"
       accessibilityLabel={visible ? 'Hide password' : 'Show password'}
-      className="px-2 py-1 active:opacity-70"
+      className="min-h-11 min-w-11 px-2 py-1 active:opacity-70"
     >
       <Text style={{ color: colors.text }} className="text-[13px] font-semibold">
         {visible ? 'Hide' : 'Show'}
