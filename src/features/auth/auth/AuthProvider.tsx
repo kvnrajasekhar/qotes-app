@@ -8,11 +8,14 @@ import { authStorage } from '../../../shared/lib/storage';
 import { SESSION_IDENTITY_KEY } from '../../../shared/lib/session';
 import { refreshAccessToken } from '../api/authApi';
 import { restoreSessionOnBoot } from '../lib/sessionBootstrap';
+import { checkpointSessionWork, clearRecoveryMemory, setSessionRecovering } from '../../../shared/lib/sessionRecovery';
 
 type AuthContextValue = {
     token: string | null;
     isReady: boolean;
     sessionExpired: boolean;
+    recoverySaveFailed: boolean;
+    retryRecoverySave: () => void;
     signIn: (tokens: AuthTokens | string) => Promise<void>;
     signOut: () => Promise<void>;
     expireSession: () => Promise<void>;
@@ -23,6 +26,8 @@ const defaultValue: AuthContextValue = {
     token: null,
     isReady: false,
     sessionExpired: false,
+    recoverySaveFailed: false,
+    retryRecoverySave: () => undefined,
     signIn: async () => undefined,
     signOut: async () => undefined,
     expireSession: async () => undefined,
@@ -36,11 +41,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const [token, setToken] = useState<string | null>(null);
     const [isReady, setIsReady] = useState(false);
     const [sessionExpired, setSessionExpired] = useState(false);
+    const [recoverySaveFailed, setRecoverySaveFailed] = useState(false);
     const sessionExpiredRef = useRef(false);
+
+    const checkpointWork = useCallback(() => {
+        setRecoverySaveFailed(!checkpointSessionWork());
+        setSessionRecovering(true);
+    }, []);
 
     const expireSession = useCallback(async () => {
         if (sessionExpiredRef.current) return;
         sessionExpiredRef.current = true;
+        checkpointWork();
         try {
             await authStorage.clear();
         } finally {
@@ -49,7 +61,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             queryClient.setQueryData(SESSION_IDENTITY_KEY, null);
             setSessionExpired(true);
         }
-    }, [queryClient]);
+    }, [queryClient, checkpointWork]);
 
     const clearSessionExpired = useCallback(() => {
         sessionExpiredRef.current = false;
@@ -58,6 +70,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     useEffect(() => {
         return registerAuthSessionCallbacks({
+            onBeforeSessionExpired: checkpointWork,
             onTokensRefreshed: (tokens) => {
                 sessionExpiredRef.current = false;
                 setSessionExpired(false);
@@ -65,7 +78,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             },
             onSessionExpired: expireSession,
         });
-    }, [expireSession]);
+    }, [expireSession, checkpointWork]);
 
     useEffect(() => {
         let active = true;
@@ -98,10 +111,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             token,
             isReady,
             sessionExpired,
+            recoverySaveFailed,
+            retryRecoverySave: () => setRecoverySaveFailed(!checkpointSessionWork()),
             signIn: async (next: AuthTokens | string) => {
                 const tokens: AuthTokens = typeof next === 'string' ? { accessToken: next } : next;
                 prepareAccountCache(tokens.accessToken);
                 await authStorage.setTokens(tokens.accessToken, tokens.refreshToken);
+                setSessionRecovering(false);
+                setRecoverySaveFailed(false);
                 queryClient.clear();
                 sessionExpiredRef.current = false;
                 setSessionExpired(false);
@@ -110,6 +127,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 void queryClient.invalidateQueries({ queryKey: ['feed'] });
             },
             signOut: async () => {
+                clearRecoveryMemory();
+                setRecoverySaveFailed(false);
                 sessionExpiredRef.current = false;
                 setSessionExpired(false);
                 try {
@@ -122,7 +141,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             expireSession,
             clearSessionExpired,
         }),
-        [token, isReady, sessionExpired, queryClient, expireSession, clearSessionExpired],
+        [token, isReady, sessionExpired, recoverySaveFailed, queryClient, expireSession, clearSessionExpired],
     );
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

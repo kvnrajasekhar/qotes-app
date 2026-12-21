@@ -1,5 +1,5 @@
 import { QuoteDetailSkeleton, CommentSkeleton } from '../components/QuoteDetailSkeleton';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { MoreHorizontal } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -160,11 +160,12 @@ export function QuoteDetailScreen({ id }: QuoteDetailScreenProps) {
   const { data: quote, isLoading, error, refetch } = useQuote(id);
   const interactions = useQuoteInteractions();
 
-  const [tab, setTab] = useState<DetailTab>('reactions');
+  const params = useLocalSearchParams<{ tab?: string }>();
+  const tab: DetailTab = params.tab === 'comments' ? 'comments' : 'reactions';
+  const setTab = (tab: DetailTab) => router.setParams({ tab });
   const [usersOpen, setUsersOpen] = useState(false);
   const comments = useComments(quote?._id, tab === 'comments');
   useEffect(() => {
-    setTab('reactions');
     setUsersOpen(false);
   }, [id]);
 

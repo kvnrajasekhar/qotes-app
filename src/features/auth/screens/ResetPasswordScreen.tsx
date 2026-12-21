@@ -28,7 +28,11 @@ export type ResetPasswordScreenProps = {
 
 type Status = 'idle' | 'submitting' | 'done';
 
-export function ResetPasswordScreen({ userId, token, onSuccess, onRequestNewLink }: ResetPasswordScreenProps) {
+export function ResetPasswordScreen(props: ResetPasswordScreenProps) {
+  return <ResetPasswordForm key={`${props.userId ?? ''}:${props.token ?? ''}`} {...props} />;
+}
+
+function ResetPasswordForm({ userId, token, onSuccess, onRequestNewLink }: ResetPasswordScreenProps) {
   const { colors } = useTheme('auth');
 
   const [password, setPassword] = useState('');

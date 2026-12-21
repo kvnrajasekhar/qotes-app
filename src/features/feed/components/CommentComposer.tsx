@@ -6,6 +6,8 @@ import { buildLoginRoute, useAuth } from '../../auth';
 import { commentIntent, type CommentIntent, type CommentItem } from '../../../core/api/v1/comments.contract';
 import { useThemeColors } from '../../../shared/hooks/useTheme';
 import { useCommentMutation } from '../hooks/useComments';
+import { useCurrentIdentity } from '../../profile/public';
+import { useSessionTextDraft } from '../../../shared/hooks/useSessionTextDraft';
 
 type Props = {
   quoteId: string;
@@ -16,6 +18,7 @@ type Props = {
 };
 export function CommentComposer({ quoteId, parentId, editing, onDone, onCancel }: Props) {
   const { token } = useAuth();
+  const { identity } = useCurrentIdentity();
   const router = useRouter();
   const { colors } = useThemeColors('app');
   const [text, setText] = useState(editing?.text ?? '');
@@ -23,6 +26,18 @@ export function CommentComposer({ quoteId, parentId, editing, onDone, onCancel }
   const mutation = useCommentMutation(quoteId);
   const trimmed = text.trim();
   const disabled = !trimmed || text.length > 2000 || mutation.isPending;
+  const draft = useSessionTextDraft(identity?.userId,
+    `comment-${quoteId}-${editing ? 'edit-' + editing._id : parentId ? 'reply-' + parentId : 'new'}`,
+    Boolean(token), text !== (editing?.text ?? ''), {
+      text,
+      // A terminal response can arrive before the pending mutation renders again.
+      get intentKey() { return attempt.current?.key ?? ''; },
+      get intentText() { return attempt.current?.text ?? ''; },
+    }, (fields) => {
+      setText(fields.text);
+      attempt.current = fields.intentKey && fields.intentText === fields.text.trim()
+        ? { text: fields.intentText, key: fields.intentKey } : null;
+    });
   const submit = async () => {
     if (disabled) return;
     attempt.current = commentIntent(attempt.current, trimmed);
@@ -40,6 +55,7 @@ export function CommentComposer({ quoteId, parentId, editing, onDone, onCancel }
           key: attempt.current.key,
           parentId,
         });
+      draft.clear();
       setText('');
       attempt.current = null;
       onDone?.();
@@ -91,7 +107,7 @@ export function CommentComposer({ quoteId, parentId, editing, onDone, onCancel }
           <Pressable
             accessibilityRole="button"
             disabled={mutation.isPending}
-            onPress={onCancel}
+            onPress={() => { if (draft.clear()) onCancel(); }}
             className="min-h-11 min-w-11 min-h-11 justify-center px-2"
           >
             <Text style={{ color: colors.text }}>Cancel</Text>

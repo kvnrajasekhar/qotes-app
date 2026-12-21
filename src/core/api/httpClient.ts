@@ -20,6 +20,7 @@ export type RequestOptions = {
 };
 
 export type AuthSessionCallbacks = {
+  onBeforeSessionExpired?: () => void;
   onTokensRefreshed?: (tokens: AuthTokens) => void;
   onSessionExpired?: () => void | Promise<void>;
 };
@@ -110,9 +111,10 @@ export function createHttpClient(deps: HttpClientDeps) {
 
   async function triggerSessionExpired(): Promise<void> {
     try {
-      await deps.tokenStorage.clear();
+      sessionCallbacks.onBeforeSessionExpired?.();
     } finally {
-      await sessionCallbacks.onSessionExpired?.();
+      try { await deps.tokenStorage.clear(); }
+      finally { await sessionCallbacks.onSessionExpired?.(); }
     }
   }
 

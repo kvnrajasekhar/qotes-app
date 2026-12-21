@@ -20,6 +20,7 @@ const InsightfulActionIcon: IconComponent = ({ size, color, strokeWidth }) => (
 
 export type QuoteActionBarProps = {
   quote: QuoteItem;
+  copyQuote?: Pick<QuoteItem, 'text' | 'author'>;
   /** "inline": icon + count in a row (cards). "stacked": icon above a label (detail screen). */
   variant?: 'inline' | 'stacked' | 'saved';
   onPressReact?: (quote: QuoteItem) => void;
@@ -65,7 +66,7 @@ function Action({ Icon, label, caption, active = false, onPress, color, activeCo
   );
 }
 
-function QuoteActionBarBase({ quote, variant = 'inline', onPressReact, onPressRepost, onToggleSave }: QuoteActionBarProps) {
+function QuoteActionBarBase({ quote, copyQuote = quote, variant = 'inline', onPressReact, onPressRepost, onToggleSave }: QuoteActionBarProps) {
   const { colors, isDark } = useThemeColors('app');
   const stacked = variant === 'stacked';
   const savedItem = variant === 'saved';
@@ -91,7 +92,7 @@ function QuoteActionBarBase({ quote, variant = 'inline', onPressReact, onPressRe
 
   const handleCopy = useCallback(async () => {
     try {
-      await Clipboard.setStringAsync(`${quote.text} \u2014 ${quote.author}`);
+      await Clipboard.setStringAsync(`${copyQuote.text} \u2014 ${copyQuote.author}`);
       setCopied(true);
       showGlobalNotice('Copied to clipboard');
       if (copiedTimer.current) clearTimeout(copiedTimer.current);
@@ -100,7 +101,7 @@ function QuoteActionBarBase({ quote, variant = 'inline', onPressReact, onPressRe
       showGlobalErrorToast('Could not copy. Open the quote to select its text.');
       setCopied(false);
     }
-  }, [quote.text, quote.author]);
+  }, [copyQuote.text, copyQuote.author]);
 
   const shared = { color: colors.textMuted, activeColor: colors.text, stacked };
 

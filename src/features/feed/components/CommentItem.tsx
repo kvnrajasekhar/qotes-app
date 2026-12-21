@@ -12,6 +12,7 @@ import { useAuth } from '../../auth';
 import { useCurrentIdentity } from '../../profile/public';
 import { useComments, useCommentMutation } from '../hooks/useComments';
 import { CommentComposer } from './CommentComposer';
+import { useSessionTextDraft } from '../../../shared/hooks/useSessionTextDraft';
 
 export function CommentItem({
   comment,
@@ -32,6 +33,13 @@ export function CommentItem({
   const [expanded, setExpanded] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const mutation = useCommentMutation(quoteId);
+  const contextDraft = useSessionTextDraft(identity?.userId, `comment-context-${quoteId}-${comment._id}`,
+    Boolean(token) && !comment.isDeleted, editing || replying || expanded,
+    { editing: String(editing), replying: String(replying), expanded: String(expanded) }, (fields) => {
+      setEditing(own && fields.editing === 'true');
+      setReplying(!isReply && fields.replying === 'true');
+      setExpanded(fields.expanded === 'true');
+    });
   return (
     <View className="border-b border-neutral-200 px-4 py-4 dark:border-neutral-800">
       <Pressable
@@ -58,8 +66,8 @@ export function CommentItem({
         <CommentComposer
           quoteId={quoteId}
           editing={comment}
-          onDone={() => setEditing(false)}
-          onCancel={() => setEditing(false)}
+          onDone={() => { contextDraft.clear(); setEditing(false); }}
+          onCancel={() => { contextDraft.clear(); setEditing(false); }}
         />
       ) : (
         <Text
@@ -74,7 +82,7 @@ export function CommentItem({
         {!isReply && !comment.isDeleted ? (
           <Pressable
             accessibilityRole="button"
-            onPress={() => setReplying((value) => !value)}
+            onPress={() => { contextDraft.clear(); setReplying((value) => !value); }}
             className="min-h-11 min-w-11 min-h-11 justify-center"
           >
             <Text style={{ color: colors.text }}>Reply</Text>
@@ -84,7 +92,7 @@ export function CommentItem({
           <Pressable
             accessibilityRole="button"
             accessibilityState={{ expanded }}
-            onPress={() => setExpanded((value) => !value)}
+            onPress={() => { contextDraft.clear(); setExpanded((value) => !value); }}
             className="min-h-11 min-w-11 min-h-11 justify-center"
           >
             <Text style={{ color: colors.text }}>
@@ -96,7 +104,7 @@ export function CommentItem({
           <>
             <Pressable
               accessibilityRole="button"
-              onPress={() => setEditing((value) => !value)}
+              onPress={() => { contextDraft.clear(); setEditing((value) => !value); }}
               className="min-h-11 min-w-11 min-h-11 justify-center"
             >
               <Text style={{ color: colors.text }}>Edit</Text>
@@ -118,8 +126,9 @@ export function CommentItem({
         <CommentComposer
           quoteId={quoteId}
           parentId={comment._id}
-          onCancel={() => setReplying(false)}
+          onCancel={() => { contextDraft.clear(); setReplying(false); }}
           onDone={() => {
+            contextDraft.clear();
             setReplying(false);
             setExpanded(true);
           }}

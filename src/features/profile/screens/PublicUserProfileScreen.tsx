@@ -158,7 +158,7 @@ export function PublicUserProfileScreen({ username, onReport, onBlock }: PublicU
       />
     );
   }
-  if (isError || !profile) {
+  if (!profile) {
     return (
       <ScreenStatus
         kind="message"
@@ -203,6 +203,15 @@ export function PublicUserProfileScreen({ username, onReport, onBlock }: PublicU
   return (
     <>
       <ProfileContent
+        notice={isError && <View className="gap-2 bg-white px-4 py-3 dark:bg-black">
+        <Text accessibilityRole="alert" className="text-sm text-neutral-700 dark:text-neutral-300">
+          {error?.message ?? 'Could not refresh this profile.'} Showing the last loaded profile.
+        </Text>
+        <Pressable accessibilityRole="button" accessibilityLabel="Retry profile refresh"
+          onPress={() => void refetch()} className="min-h-11 min-w-11 justify-center">
+          <Text className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">Retry</Text>
+        </Pressable>
+        </View>}
         profile={profile}
         tabs={PUBLIC_TABS}
         onRefreshProfile={refetch}

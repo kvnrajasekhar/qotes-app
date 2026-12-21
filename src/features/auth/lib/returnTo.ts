@@ -1,5 +1,15 @@
 const DEFAULT_RETURN_TO = '/(tabs)';
 
+/** Preserve editor/search context without copying form contents or auth credentials into URLs. */
+export function recoveryReturnTo(pathname: string, params: Record<string, unknown>): string {
+  const query = new URLSearchParams();
+  for (const name of ['mode', 'quoteId', 'tab', 'q', 'type']) {
+    if (typeof params[name] === 'string') query.set(name, params[name]);
+  }
+  const search = query.toString();
+  return pathname + (search ? '?' + search : '');
+}
+
 /** Validates a returnTo parameter so post-login navigation only targets safe in-app routes. */
 export function resolveReturnTo(raw?: string | string[] | null): string {
   const value = Array.isArray(raw) ? raw[0] : raw;

@@ -1,4 +1,5 @@
 import { useDiscardChanges } from '../../../shared/hooks/useDiscardChanges';
+import { useSessionTextDraft } from '../../../shared/hooks/useSessionTextDraft';
 import { EditProfileSkeleton } from '../components/ProfileSkeleton';
 import * as ImagePicker from 'expo-image-picker';
 import { useEffect, useMemo, useState } from 'react';
@@ -59,7 +60,9 @@ export function EditProfileScreen({ onDone }: EditProfileScreenProps) {
       bio.trim() !== profile.bio ||
       avatar !== null);
 
-  const discard = useDiscardChanges(ready && dirty, update.isPending);
+  const draft = useSessionTextDraft(profile?._id, 'profile-edit', ready, dirty, { firstName, lastName, bio },
+    (fields) => { setFirstName(fields.firstName); setLastName(fields.lastName); setBio(fields.bio); });
+  const discard = useDiscardChanges(ready && dirty, update.isPending, draft.clear);
 
   const pickAvatar = async () => {
     setAvatarError(undefined);
@@ -85,7 +88,8 @@ export function EditProfileScreen({ onDone }: EditProfileScreenProps) {
   const save = () => {
     setAttempted(true);
     if (!profile || errors.firstName || errors.bio || update.isPending) return;
-    update.mutate({ username: profile.username, firstName, lastName, bio, avatar }, { onSuccess: () => discard.finish(onDone) });
+    update.mutate({ username: profile.username, firstName, lastName, bio, avatar },
+      { onSuccess: () => { draft.clear(); discard.finish(onDone); } });
   };
 
   const loading = isLoading || Boolean(profile && !ready);

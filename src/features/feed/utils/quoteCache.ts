@@ -31,6 +31,14 @@ export function seedQuoteDetail(queryClient: QueryClient, id: string): void {
 }
 
 export interface QuoteCacheChange { rollback: () => void; release: () => void }
+
+/** Keep commentary readable without retaining a deleted original's text. */
+export function clearDeletedQuoteDetails(client: QueryClient, id: string): void {
+  for (const [key, quote] of client.getQueriesData<QuoteItem>({ queryKey: ['quote'] })) {
+    if (quote?._id === id) client.removeQueries({ queryKey: key, exact: true });
+    else if (quote?.parent?._id === id) client.setQueryData(key, { ...quote, parent: undefined });
+  }
+}
 const activeChanges = new WeakMap<QueryClient, Set<string>>();
 
 function mapQuoteData(data: unknown, update: (q: QuoteItem, slot: string) => QuoteItem): unknown {

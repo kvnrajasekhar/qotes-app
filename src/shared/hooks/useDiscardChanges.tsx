@@ -1,6 +1,7 @@
 import { usePreventRemove } from 'expo-router';
 import { useRef, useState } from 'react';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { isSessionRecovering } from '../lib/sessionRecovery';
 
 /** The same confirmation handles Cancel, native back, and browser navigation. */
 export function useDiscardChanges(dirty: boolean, busy: boolean, onDiscard?: () => boolean | void, saveDraft?: () => boolean) {
@@ -8,6 +9,7 @@ export function useDiscardChanges(dirty: boolean, busy: boolean, onDiscard?: () 
   const [allowed, setAllowed] = useState(false);
   const allowRef = useRef(false);
   const disable = usePreventRemove((dirty || busy) && !allowed, ({ repeat }) => {
+    if (isSessionRecovering()) { allowRef.current = true; setAllowed(true); repeat(); return; }
     if (!busy) setPending(() => repeat);
   });
   const finish = (action: () => void) => {

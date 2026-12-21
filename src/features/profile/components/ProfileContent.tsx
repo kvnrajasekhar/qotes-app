@@ -22,6 +22,7 @@ type ProfileContentProps = {
   top: ReactNode;
   /** Scrolling header (avatar, name, bio, metrics, action). */
   header: ReactNode;
+  notice?: ReactNode;
   /** Own profile shows "Saved"; public profiles only show "Quotes". */
   tabs: readonly ProfileTabKey[];
   onRefreshProfile: () => Promise<unknown>;
@@ -37,7 +38,7 @@ function emptyCopy(tab: ProfileTabKey, profile: ViewerProfile): string {
 }
 
 /** Shared body of both profile screens: sticky tabs over a paginated quote stream. */
-export function ProfileContent({ profile, top, header, tabs, onRefreshProfile }: ProfileContentProps) {
+export function ProfileContent({ profile, top, header, notice, tabs, onRefreshProfile }: ProfileContentProps) {
   const router = useRouter();
   const { colors } = useThemeColors('app');
   const params = useLocalSearchParams<{ tab?: string }>();
@@ -134,6 +135,7 @@ export function ProfileContent({ profile, top, header, tabs, onRefreshProfile }:
       <StatusBar style="light" />
       {interactions.sheets}
       {top}
+      {notice}
       <View className="w-full max-w-[640px] flex-1 self-center">
         <FlatList
           data={rows}

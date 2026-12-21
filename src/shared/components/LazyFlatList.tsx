@@ -142,7 +142,12 @@ export function LazyFlatList<T>({
             colors={[colors.text]}
             progressBackgroundColor={colors.background}
           />
-        ) : isError && data.length > 0 ? (
+        ) : undefined
+      }
+      ListHeaderComponent={header ?? undefined}
+      ListEmptyComponent={emptyComponent}
+      ListFooterComponent={
+        isError && data.length > 0 ? (
           <View className="px-4 py-4">
             <Text accessibilityRole="alert" style={{ color: colors.danger }}>
               {error instanceof Error ? error.message : 'Could not load content.'}
@@ -152,12 +157,7 @@ export function LazyFlatList<T>({
               <Text style={{ color: colors.text }}>{isFetchNextPageError ? 'Retry next page' : 'Retry refresh'}</Text>
             </Pressable>
           </View>
-        ) : undefined
-      }
-      ListHeaderComponent={header ?? undefined}
-      ListEmptyComponent={emptyComponent}
-      ListFooterComponent={
-        isFetchingNextPage ? (
+        ) : isFetchingNextPage ? (
           <View>{loadingMoreFallback ?? <ListSkeleton variant={skeletonVariant} count={1} />}</View>
         ) : undefined
       }

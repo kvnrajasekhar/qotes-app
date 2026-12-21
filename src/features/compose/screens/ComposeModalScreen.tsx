@@ -1,5 +1,6 @@
 import { useDiscardChanges } from '../../../shared/hooks/useDiscardChanges';
 import { useCreateDraft } from '../hooks/useCreateDraft';
+import { useSessionTextDraft } from '../../../shared/hooks/useSessionTextDraft';
 import { ComposeSkeleton } from '../components/ComposeSkeleton';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
@@ -107,8 +108,17 @@ export function ComposeModalScreen({ mode = 'create', quoteId, onDone }: Compose
   const draft = useCreateDraft(identity?.userId, !isEditing, { text, author, category, tags }, (draft) => {
     setText(draft.text); setAuthor(draft.author); setCategory(draft.category); setTags(draft.tags);
   });
-  const discard = useDiscardChanges(hasChanges, isSubmitting, isEditing ? undefined : draft.clear, isEditing ? undefined : draft.save);
-  const done = () => { if (!isEditing) draft.clear(); discard.finish(onDone); };
+  const editDraft = useSessionTextDraft(identity?.userId, `quote-edit-${quoteId}`,
+    isEditing && Boolean(editQuote && prefilledQuoteId.current === editQuote._id), hasChanges,
+    { text, author, category: category ?? '', tags: JSON.stringify(tags) }, (fields) => {
+      try {
+        const savedTags: unknown = JSON.parse(fields.tags);
+        if (!Array.isArray(savedTags) || !savedTags.every((tag: unknown) => typeof tag === 'string')) return;
+        setText(fields.text); setAuthor(fields.author); setCategory(fields.category || null); setTags(savedTags);
+      } catch { /* Invalid stored tags cannot replace current form values. */ }
+    });
+  const discard = useDiscardChanges(hasChanges, isSubmitting, isEditing ? editDraft.clear : draft.clear, isEditing ? undefined : draft.save);
+  const done = () => { if (isEditing) editDraft.clear(); else draft.clear(); discard.finish(onDone); };
   const cancel = () => discard.cancel(onDone);
 
   const submit = () => {

@@ -1,4 +1,5 @@
 import { useDiscardChanges } from '../../../shared/hooks/useDiscardChanges';
+import { useSessionTextDraft } from '../../../shared/hooks/useSessionTextDraft';
 import { ComposeSkeleton } from '../components/ComposeSkeleton';
 import { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View, type TextInputInstance } from 'react-native';
@@ -8,7 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useThemeColors } from '../../../shared/hooks/useTheme';
 import { EmbeddedQuote } from '../../feed/public';
 import { useQuote } from '../../feed/public';
-import { ScreenStatus } from '../../profile/public';
+import { ScreenStatus, useCurrentIdentity } from '../../profile/public';
 import { useRequote } from '../hooks/useRequote';
 import { REQUOTE_COMMENTARY_MAX } from '../types/compose.types';
 
@@ -23,6 +24,7 @@ export function RequoteWithThoughtsModal({ id, onDone }: RequoteWithThoughtsModa
   const insets = useSafeAreaInsets();
   const { colors } = useThemeColors('app');
   const { data: root, isLoading, error, refetch } = useQuote(id);
+  const { identity } = useCurrentIdentity();
   const requote = useRequote();
   const [text, setText] = useState('');
   const inputRef = useRef<TextInputInstance>(null);
@@ -37,10 +39,12 @@ export function RequoteWithThoughtsModal({ id, onDone }: RequoteWithThoughtsModa
   const already = root?.viewerRequoted === true;
   const canPost = Boolean(root && text.trim().length > 0 && !over && !requote.isPending && !already);
 
-  const discard = useDiscardChanges(text.length > 0, requote.isPending);
+  const draft = useSessionTextDraft(identity?.userId, `requote-${id}`, Boolean(root), text.length > 0,
+    { text }, (fields) => setText(fields.text));
+  const discard = useDiscardChanges(text.length > 0, requote.isPending, draft.clear);
   const post = () => {
     if (!canPost || !root) return;
-    requote.mutate({ parent: root, commentary: text }, { onSuccess: () => discard.finish(onDone) });
+    requote.mutate({ parent: root, commentary: text }, { onSuccess: () => { draft.clear(); discard.finish(onDone); } });
   };
 
   const topBar = (

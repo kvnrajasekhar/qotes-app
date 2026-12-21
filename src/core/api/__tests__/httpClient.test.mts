@@ -208,6 +208,23 @@ test('terminal refresh 401 clears tokens and invokes session-expired handler', a
   assert.equal(storage.clearedCount, 1);
 });
 
+test('expiry checkpoints run before credentials clear; cleanup still runs if recovery throws', async () => {
+  for (const failure of [false, true]) {
+    const storage = createMemoryStorage({ accessToken: 'expired-access', refreshToken: 'invalid-refresh' });
+    let checkpointed = false;
+    const client = createHttpClient({ isWeb: true, requestTimeoutMs: 5000, tokenStorage: storage,
+      axiosInstance: { async request(config: AxiosRequestConfig) { throw makeAxios401(config); } } });
+    client.registerAuthSessionCallbacks({ onBeforeSessionExpired: () => {
+      assert.equal(storage.clearedCount, 0);
+      checkpointed = true;
+      if (failure) throw new Error('Recovery failed');
+    }, onSessionExpired: async () => { assert.equal((await storage.getTokens()).accessToken, null); } });
+    await assert.rejects(client.apiClient.get('/user/profile/me'));
+    assert.equal(checkpointed, true);
+    assert.equal((await storage.getTokens()).accessToken, null);
+  }
+});
+
 test('unauthenticated endpoints (authenticated: false) do not trigger refresh on 401', async () => {
   const storage = createMemoryStorage({ accessToken: null, refreshToken: 'refresh-1' });
   let refreshCalls = 0;
