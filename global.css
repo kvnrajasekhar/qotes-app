@@ -1,4 +1,5 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-:focus-visible { outline: 2px solid currentColor !important; outline-offset: 2px; }
+:focus-visible { outline: 2px solid theme('colors.primary') !important; outline-offset: 2px; }
+.dark :focus-visible { outline-color: theme('colors.primary-dark') !important; }

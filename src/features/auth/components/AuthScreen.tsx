@@ -235,7 +235,7 @@ export default function AuthScreen({
             paddingTop: insets.top + 48,
             paddingBottom: insets.bottom + 48,
           }}
-          className="justify-center bg-signal px-12"
+          className="justify-center bg-surface px-12 dark:bg-surface-dark"
         >
           <Wordmark size={96} />
         </View>
