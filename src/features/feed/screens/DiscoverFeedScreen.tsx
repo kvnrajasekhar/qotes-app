@@ -37,6 +37,8 @@ export function DiscoverFeedScreen() {
         </View>
 
         <QuoteFeedList
+          queryKey={feed.queryKey}
+          isFetching={feed.isFetching}
           data={feed.quotes}
           isLoading={feed.isLoading}
           isError={feed.isError}
@@ -49,7 +51,7 @@ export function DiscoverFeedScreen() {
           handlers={interactions.handlers}
           empty={
             category !== 'All' ? (
-              <CategoryEmptyState category={category} />
+              <CategoryEmptyState category={category} onClear={() => setCategory('All')} />
             ) : (
               <FeedEmptyState
                 onWrite={goCompose}

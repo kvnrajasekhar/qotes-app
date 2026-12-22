@@ -18,6 +18,7 @@ export function useSearch(q: string, type: SearchType, enabled: boolean) {
   });
   return {
     ...query,
+    queryKey: ['search', type, q, viewer] as const,
     error: query.error ?? (token ? identityError : null),
     isPending: query.isPending && !(token && identityError),
   };

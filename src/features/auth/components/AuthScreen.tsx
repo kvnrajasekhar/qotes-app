@@ -1,3 +1,4 @@
+import { OfflineNotice, PendingWriteNotice } from '../../../shared/components/RequestState';
 import { fonts } from '../../../shared/tokens/typography';
 import type { ImagePickerAsset } from 'expo-image-picker';
 import { type Href, useRouter } from 'expo-router';
@@ -255,6 +256,7 @@ export default function AuthScreen({
           <View className="w-full max-w-[460px] gap-6">
             {!isSplit && <Wordmark size={Math.min(80, Math.max(56, Math.round(width * 0.17)))} />}
 
+            <OfflineNotice message="You're offline. You can fill in the form; reconnect before submitting. Nothing is queued." />
             <View className="gap-2">
               <Text
                 accessibilityRole="header"
@@ -418,6 +420,7 @@ export default function AuthScreen({
               </Text>
             </Pressable>
 
+            <PendingWriteNotice pending={submitting} />
             {!isSignup ? (
               <Pressable
                 onPress={() => router.push('/forgot-password')}

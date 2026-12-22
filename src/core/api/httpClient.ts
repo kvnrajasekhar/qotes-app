@@ -31,21 +31,30 @@ export type HttpClientDeps = {
   isWeb: boolean;
   requestTimeoutMs: number;
   onErrorToast?: (message: string) => void;
+  isOnline?: () => boolean;
 };
 
 export class ApiRequestError extends Error {
   readonly status: number;
+  readonly retryAt?: number;
 
   constructor(
     status: number,
     message: string,
     onErrorToast?: (message: string) => void,
+    retryAfterSeconds?: number,
   ) {
     super(message);
     this.name = 'ApiRequestError';
     this.status = status;
+    if (retryAfterSeconds !== undefined) this.retryAt = Date.now() + Math.max(0, retryAfterSeconds) * 1000;
     if (status !== 401 && onErrorToast) onErrorToast(message);
   }
+}
+
+export function retryRead(failures: number, error: unknown): boolean {
+  const status = error instanceof ApiRequestError ? error.status : undefined;
+  return failures < 1 && (status === undefined || status === 0 || status >= 500);
 }
 
 function responseMessage(value: unknown): string | undefined {
@@ -70,6 +79,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 const REFRESH_PATH = '/auth/refresh';
 
 export function createHttpClient(deps: HttpClientDeps) {
+  const readCooldowns = new Map<string, { credential: string | null; error: ApiRequestError }>();
   let inFlightRefresh: Promise<AuthTokens> | null = null;
   let sessionCallbacks: AuthSessionCallbacks = {};
 
@@ -82,8 +92,8 @@ export function createHttpClient(deps: HttpClientDeps) {
     };
   }
 
-  function makeError(status: number, message: string): ApiRequestError {
-    return new ApiRequestError(status, message, deps.onErrorToast);
+  function makeError(status: number, message: string, retryAfterSeconds?: number): ApiRequestError {
+    return new ApiRequestError(status, message, deps.onErrorToast, retryAfterSeconds);
   }
 
   function toApiError(error: unknown, signal?: AbortSignal): Error {
@@ -96,9 +106,17 @@ export function createHttpClient(deps: HttpClientDeps) {
     if (axios.isAxiosError(error)) {
       const status = error.response?.status ?? 0;
       if (status) {
+        const data: unknown = error.response?.data;
+        const meta = isRecord(data) && isRecord(data.meta) ? data.meta : undefined;
+        const header: unknown = error.response?.headers?.['retry-after'];
+        const raw = meta?.retryAfter ?? header;
+        const seconds = typeof raw === 'number' || (typeof raw === 'string' && raw.trim()) ? Number(raw) : NaN;
+        const date = typeof raw === 'string' ? Date.parse(raw) : NaN;
+        const retryAfter = Number.isFinite(seconds) ? Math.max(0, seconds) : Number.isFinite(date) ? Math.max(0, (date - Date.now()) / 1000) : undefined;
         return makeError(
           status,
           responseMessage(error.response?.data) ?? 'The request could not be completed.',
+          retryAfter,
         );
       }
       if (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT') {
@@ -188,6 +206,9 @@ export function createHttpClient(deps: HttpClientDeps) {
     options: RequestOptions,
     accessToken: string | null,
   ): Promise<T> {
+    for (const [key, entry] of readCooldowns) if (!entry.error.retryAt || entry.error.retryAt <= Date.now()) readCooldowns.delete(key);
+    const limited = !options.method || options.method === 'GET' ? readCooldowns.get(path) : undefined;
+    if (limited && limited.credential === accessToken) throw limited.error;
     const headers: AxiosRequestConfig['headers'] = {
       'X-Client-Platform': deps.isWeb ? 'web' : 'native',
     };
@@ -210,11 +231,18 @@ export function createHttpClient(deps: HttpClientDeps) {
       if (response.status === 204) return undefined as T;
       return unwrapPayload<T>(response.data);
     } catch (error) {
-      throw toApiError(error, options.signal);
+      const failure = toApiError(error, options.signal);
+      if ((!options.method || options.method === 'GET') && failure instanceof ApiRequestError && failure.status === 429 && failure.retryAt) {
+        readCooldowns.set(path, { credential: accessToken, error: failure });
+      }
+      throw failure;
     }
   }
 
   async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+    if (deps.isOnline?.() === false) {
+      throw makeError(0, "You're offline. Nothing was sent. Reconnect and try again.");
+    }
     const authMode = options.authenticated ?? true;
 
     if (authMode === false) {

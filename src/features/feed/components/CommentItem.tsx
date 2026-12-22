@@ -1,3 +1,4 @@
+import { RequestState } from '../../../shared/components/RequestState';
 import { CommentSkeleton } from './QuoteDetailSkeleton';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -160,29 +161,12 @@ function CommentReplies({ quoteId, parentId }: { quoteId: string; parentId: stri
       {query.comments.map((comment) => (
         <CommentItem key={comment._id} quoteId={quoteId} comment={comment} isReply />
       ))}
-      {query.isPending || query.isFetchingNextPage ? (
-        <CommentSkeleton count={query.comments.length ? 1 : 2} />
-      ) : null}
-      {query.error ? (
-        <View className="p-4">
-          <Text accessibilityRole="alert" style={{ color: colors.danger }}>
-            {query.error.message}
-          </Text>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => void (query.isFetchNextPageError ? query.fetchNextPage() : query.refetch())}
-            className="min-h-11 min-w-11 min-h-11 justify-center"
-          >
-            <Text style={{ color: colors.text }}>Retry replies</Text>
-          </Pressable>
-        </View>
-      ) : null}
-      {!query.isPending && !query.error && !query.comments.length ? (
-        <Text className="p-4" style={{ color: colors.textMuted }}>
-          No replies yet.
-        </Text>
-      ) : null}
-      {query.hasNextPage && !query.isFetching ? (
+      <RequestState pending={query.isPending} fetching={query.isFetching} error={query.error} hasContent={query.comments.length > 0} queryKey={query.queryKey}
+        onRetry={() => query.isFetchNextPageError ? query.fetchNextPage() : query.refetch()}>
+        {query.isPending ? <CommentSkeleton count={2} /> : <Text className="p-4" style={{ color: colors.textMuted }}>No replies yet. Tap Reply to join the conversation.</Text>}
+      </RequestState>
+      {query.isFetchingNextPage && <CommentSkeleton count={1} />}
+      {query.hasNextPage && !query.isFetching && !query.error ? (
         <Pressable
           accessibilityRole="button"
           className="min-h-11 min-w-11 min-h-11 justify-center px-4"

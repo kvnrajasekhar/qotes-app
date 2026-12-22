@@ -1,3 +1,4 @@
+import { retryRead } from '../../../core/api/client';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import type { ApiRequestError } from '../../../core/api/client';
@@ -14,13 +15,14 @@ import { quoteKeys } from './quoteKeys';
 export function useQuote(id: string | null | undefined) {
   const queryClient = useQueryClient();
 
-  return useQuery<QuoteItem, ApiRequestError>({
+  const query = useQuery<QuoteItem, ApiRequestError>({
     queryKey: quoteKeys.detail(id ?? ''),
     enabled: Boolean(id) && !isMockQuoteId(id ?? ''),
     queryFn: ({ signal }) => quoteApiV1.getById(id as string, signal),
     initialData: () => (id ? findCachedQuote(queryClient, id) : undefined),
     initialDataUpdatedAt: 0,
     staleTime: 60_000,
-    retry: (failures, err) => err.status !== 404 && failures < 2,
+    retry: retryRead,
   });
+  return { ...query, queryKey: quoteKeys.detail(id ?? '') };
 }

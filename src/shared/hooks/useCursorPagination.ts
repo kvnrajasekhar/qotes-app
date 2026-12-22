@@ -1,3 +1,4 @@
+import { retryRead } from '../../core/api/client';
 import { type QueryKey, useInfiniteQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
@@ -24,7 +25,7 @@ export function useCursorPagination<T>(options: {
     initialPageParam: undefined as string | undefined,
     queryFn: ({ pageParam, signal }) => options.fetchPage({ cursor: pageParam, signal }),
     getNextPageParam: (last) => (last.pagination.hasMore ? (last.pagination.cursor ?? undefined) : undefined),
-    retry: 1,
+    retry: retryRead,
   });
 
   const items = useMemo<T[]>(

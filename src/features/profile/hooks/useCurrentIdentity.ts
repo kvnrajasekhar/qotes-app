@@ -1,3 +1,4 @@
+import { retryRead } from '../../../core/api/client';
 import { useQuery } from '@tanstack/react-query';
 
 import { ApiRequestError } from '../../../core/api/client';
@@ -13,6 +14,8 @@ function readIdentity(token: string): SessionIdentity {
 export function useCurrentIdentity() {
   const query = useQuery<SessionIdentity | null, ApiRequestError>({
     queryKey: SESSION_IDENTITY_KEY,
+    // Identity is read from local credentials, including while offline.
+    networkMode: 'always',
     queryFn: async () => {
       const { accessToken } = await authStorage.getTokens();
       if (!accessToken) return null;
@@ -21,7 +24,7 @@ export function useCurrentIdentity() {
     },
     staleTime: 60_000,
     retryOnMount: false,
-    retry: (failures, error) => error.status !== 401 && failures < 1,
+    retry: retryRead,
   });
 
   return {

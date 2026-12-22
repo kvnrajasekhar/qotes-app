@@ -130,11 +130,14 @@ export function ReactionUsersSheet({ quoteId, reactions, onClose }: ReactionUser
       </ScrollView>
 
       <LazyFlatList
+          queryKey={list.queryKey}
+          isFetching={list.isFetching}
         data={list.users}
         renderItem={renderItem}
         keyExtractor={keyExtractor}
         isLoading={list.isLoading}
         isError={list.isError}
+          isFetchNextPageError={list.isFetchNextPageError}
         error={list.error}
         hasNextPage={Boolean(list.hasNextPage)}
         isFetchingNextPage={list.isFetchingNextPage}
@@ -149,6 +152,9 @@ export function ReactionUsersSheet({ quoteId, reactions, onClose }: ReactionUser
             <Text className="text-center text-[14px] text-muted dark:text-muted-dark">
               No reactions here yet.
             </Text>
+            <Pressable accessibilityRole="button" onPress={onClose} className="mt-4 min-h-11 min-w-11 justify-center px-4">
+              <Text className="text-label font-semibold text-primary dark:text-primary-dark">Back to quote</Text>
+            </Pressable>
           </View>
         }
       />

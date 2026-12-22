@@ -1,3 +1,6 @@
+import { RequestState } from '../../../shared/components/RequestState';
+import { useOnline } from '../../../shared/hooks/useOnline';
+import { showGlobalErrorToast } from '../../../shared/stores/global-error-toast.store';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -17,7 +20,9 @@ import { formatCount } from '../utils/format';
 export function SuggestedWritersList() {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { writers, isLoading } = useSuggestedWriters();
+  const query = useSuggestedWriters();
+  const { writers } = query;
+  const online = useOnline();
   const toggle = useFollowToggle();
   const [followState, setFollowState] = useState<Record<string, boolean>>({});
   const [pendingId, setPendingId] = useState<string | null>(null);
@@ -25,6 +30,7 @@ export function SuggestedWritersList() {
   const isFollowing = (w: SuggestedWriter) => followState[w._id] ?? w.isFollowing;
 
   const onToggle = (writer: SuggestedWriter) => {
+    if (!online) { showGlobalErrorToast("You're offline. Reconnect to follow writers."); return; }
     const next = !isFollowing(writer);
     setFollowState((s) => ({ ...s, [writer._id]: next }));
 
@@ -46,16 +52,18 @@ export function SuggestedWritersList() {
     );
   };
 
-  if (isLoading) {
-    return <ListSkeleton variant="user" count={3} />;
-  }
-  if (writers.length === 0) return null;
 
   return (
     <View>
       <Text accessibilityRole="header" className="mb-1 text-[18px] font-bold text-primary dark:text-primary-dark">
         Suggested writers
       </Text>
+      <RequestState pending={query.isPending} fetching={query.isFetching} error={query.error} hasContent={writers.length > 0} queryKey={query.queryKey} onRetry={query.refetch}>
+        {query.isPending ? <ListSkeleton variant="user" count={3} /> : <View>
+          <Text className="text-body-ui text-secondary dark:text-secondary-dark">No writer suggestions right now.</Text>
+          <Pressable accessibilityRole="button" onPress={() => router.push('/discover')} className="min-h-11 min-w-11 justify-center py-2"><Text className="text-label font-semibold text-primary dark:text-primary-dark">Explore Discover</Text></Pressable>
+        </View>}
+      </RequestState>
       {writers.map((writer) => (
         <View
           key={writer._id}

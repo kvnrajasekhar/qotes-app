@@ -1,3 +1,4 @@
+import { OfflineNotice, PendingWriteNotice, RequestState } from '../../../shared/components/RequestState';
 import { useDiscardChanges } from '../../../shared/hooks/useDiscardChanges';
 import { useSessionTextDraft } from '../../../shared/hooks/useSessionTextDraft';
 import { EditProfileSkeleton } from '../components/ProfileSkeleton';
@@ -9,7 +10,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '../../../shared/hooks/useTheme';
 import { Field } from '../../auth';
-import { ScreenStatus } from '../components/ScreenStatus';
 import { MonogramAvatar } from '../../../shared/components/MonogramAvatar';
 import { useUpdateProfile } from '../hooks/useUpdateProfile';
 import { useCurrentUserProfile } from '../hooks/useUserProfile';
@@ -23,7 +23,8 @@ type EditProfileScreenProps = {
 export function EditProfileScreen({ onDone }: EditProfileScreenProps) {
   const insets = useSafeAreaInsets();
   const { colors } = useTheme('app');
-  const { profile, isLoading, isError, error, refetch } = useCurrentUserProfile();
+  const query = useCurrentUserProfile();
+  const { profile, isLoading, error, refetch } = query;
   const update = useUpdateProfile();
 
   const [firstName, setFirstName] = useState('');
@@ -127,29 +128,18 @@ export function EditProfileScreen({ onDone }: EditProfileScreenProps) {
       </View>
     </View>
   );
-  if (loading)
-    return (
-      <View className="flex-1 bg-page dark:bg-page-dark">
-        {topBar}
-        <EditProfileSkeleton />
-      </View>
-    );
-  if (isError || !profile) {
-    return (
-      <ScreenStatus
-        kind="message"
-        title="Couldn't load your profile."
-        message={error?.message}
-        onRetry={() => void refetch()}
-        onBack={onDone}
-      />
-    );
-  }
+  if (loading || !profile) return <View className="flex-1 bg-page dark:bg-page-dark">
+    {topBar}
+    <RequestState pending={loading} fetching={query.isFetching} error={error} queryKey={query.queryKey} onRetry={refetch}>
+      <EditProfileSkeleton />
+    </RequestState>
+  </View>;
 
   return (
     <View className="flex-1 bg-page dark:bg-page-dark">
       {topBar}
       {discard.dialog}
+      <OfflineNotice message="You're offline. Keep editing here; reconnect to save or post changes. Nothing is queued." />
 
       <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <ScrollView
@@ -215,6 +205,7 @@ export function EditProfileScreen({ onDone }: EditProfileScreenProps) {
               counter={`${bio.length}/${BIO_MAX_LENGTH}`}
             />
 
+            <PendingWriteNotice pending={update.isPending} />
             {update.isError ? (
               <Text accessibilityRole="alert" style={{ color: '#B91C1C' }} className="text-[14px]">
                 {update.error.message}

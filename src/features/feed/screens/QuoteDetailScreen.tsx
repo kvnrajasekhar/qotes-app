@@ -1,3 +1,4 @@
+import { RequestState } from '../../../shared/components/RequestState';
 import { QuoteDetailSkeleton, CommentSkeleton } from '../components/QuoteDetailSkeleton';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -11,7 +12,6 @@ import { MonogramAvatar } from '../../../shared/components/MonogramAvatar';
 import { useTheme } from '../../../shared/hooks/useTheme';
 import { fonts } from '../../../shared/tokens/typography';
 import { formatAbsoluteDateTime, formatRelativeTime } from '../../../shared/utils/date-formatter';
-import { ScreenStatus } from '../../profile/public';
 import { ReactionBreakdown } from '../../reactions';
 import { ReactionUsersSheet } from '../../reactions';
 import { CommentItem } from '../components/CommentItem';
@@ -157,7 +157,8 @@ export function QuoteDetailScreen({ id }: QuoteDetailScreenProps) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useTheme('app');
-  const { data: quote, isLoading, error, refetch } = useQuote(id);
+  const query = useQuote(id);
+  const { data: quote, refetch } = query;
   const interactions = useQuoteInteractions();
 
   const params = useLocalSearchParams<{ tab?: string }>();
@@ -248,49 +249,18 @@ export function QuoteDetailScreen({ id }: QuoteDetailScreenProps) {
       </View>
     </View>
   );
-  if (!quote) {
-    if (isLoading)
-      return (
-        <>
-          <StatusBar style={isDark ? 'light' : 'dark'} />
-          <QuoteDetailSkeleton top={topBar} />
-        </>
-      );
-    return (
-      <ScreenStatus
-        kind="message"
-        title={error?.status === 404 ? 'Quote not found.' : "Couldn't load this quote."}
-        message={error?.status === 404 ? 'It may have been removed.' : error?.message}
-        onRetry={error?.status === 404 ? undefined : () => void refetch()}
-        onBack={goBack}
-      />
-    );
-  }
+  if (!quote) return <View className="flex-1 bg-page dark:bg-page-dark">
+    <StatusBar style={isDark ? 'light' : 'dark'} />{topBar}
+    <RequestState pending={query.isPending} fetching={query.isFetching} error={id ? query.error : { status: 404 }} queryKey={query.queryKey} onRetry={refetch}>
+      <QuoteDetailSkeleton top={null} />
+    </RequestState>
+  </View>;
 
-  const footer =
-    tab !== 'comments' ? null : (
-      <View className="px-4 py-6">
-        {(comments.isPending && !comments.comments.length) || comments.isFetchingNextPage ? (
-          <CommentSkeleton count={comments.comments.length ? 1 : 3} />
-        ) : null}
-        {comments.error ? (
-          <>
-            <Text accessibilityRole="alert" style={{ color: colors.danger }}>
-              {comments.error.message}
-            </Text>
-            <Pressable
-              accessibilityRole="button"
-              className="min-h-11 min-w-11 min-h-11 justify-center"
-              onPress={() => void (comments.isFetchNextPageError ? comments.fetchNextPage() : comments.refetch())}
-            >
-              <Text style={{ color: colors.text }}>Retry comments</Text>
-            </Pressable>
-          </>
-        ) : !comments.isPending && !comments.comments.length ? (
-          <Text style={{ color: colors.textMuted }}>No comments yet. Start the conversation.</Text>
-        ) : null}
-      </View>
-    );
+  const footer = tab !== 'comments' ? null : <RequestState pending={comments.isPending} fetching={comments.isFetching}
+    hasContent={comments.comments.length > 0} error={comments.error} queryKey={comments.queryKey}
+    onRetry={() => comments.isFetchNextPageError ? comments.fetchNextPage() : comments.refetch()}>
+    {comments.isPending ? <CommentSkeleton /> : <Text className="px-4 py-6 text-secondary dark:text-secondary-dark">No comments yet. Start the conversation below.</Text>}
+  </RequestState>;
 
   return (
     <KeyboardAvoidingView
@@ -300,6 +270,7 @@ export function QuoteDetailScreen({ id }: QuoteDetailScreenProps) {
       <StatusBar style={isDark ? 'light' : 'dark'} />
 
       {topBar}
+      <RequestState hasContent fetching={query.isFetching} error={query.error} queryKey={query.queryKey} onRetry={refetch} />
 
       <View className="w-full max-w-[640px] flex-1 self-center">
         <FlatList
@@ -316,7 +287,7 @@ export function QuoteDetailScreen({ id }: QuoteDetailScreenProps) {
               onPressParent={(parent) => router.push(`/quote/${parent._id}`)}
             />
           }
-          ListFooterComponent={footer ?? undefined}
+          ListFooterComponent={<View>{footer}{tab === 'comments' && comments.isFetchingNextPage && <CommentSkeleton count={1} />}</View>}
           onEndReached={() => {
             if (tab === 'comments' && comments.hasNextPage && !comments.isFetching && !comments.error) {
               void comments.fetchNextPage();

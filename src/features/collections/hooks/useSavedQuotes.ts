@@ -1,3 +1,4 @@
+import { retryRead } from '../../../core/api/client';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
@@ -15,7 +16,7 @@ export function useSavedQuotes(enabled = true) {
     queryFn: ({ pageParam, signal }) =>
       userApiV1.getSavedQuotes({ cursor: pageParam, limit: PAGE_SIZE, signal }),
     getNextPageParam: (last) => (last.pagination.hasMore ? (last.pagination.cursor ?? undefined) : undefined),
-    retry: 1,
+    retry: retryRead,
   });
 
   const quotes = useMemo<QuoteItem[]>(
@@ -23,5 +24,5 @@ export function useSavedQuotes(enabled = true) {
     [query.data?.pages],
   );
 
-  return { ...query, quotes };
+  return { ...query, queryKey: SAVED_QUOTES_KEY, quotes };
 }

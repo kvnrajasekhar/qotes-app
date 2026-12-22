@@ -2,11 +2,14 @@ import { useCallback, type ReactElement, type ReactNode } from 'react';
 import { type ListRenderItem } from 'react-native';
 
 import { LazyFlatList } from '../../../shared/components/LazyFlatList';
+import type { QueryKey } from '@tanstack/react-query';
 import type { QuoteHandlers, QuoteItem } from '../types/feed.types';
 import { FAB_CLEARANCE } from './FloatingComposeButton';
 import { QuoteFeedItem } from './QuoteFeedItem';
 
 type QuoteFeedListProps = {
+  queryKey?: QueryKey;
+  isFetching?: boolean;
   data: QuoteItem[];
   isLoading: boolean;
   isError?: boolean;
@@ -28,6 +31,8 @@ const keyExtractor = (item: QuoteItem) => item._id;
 
 /** Pull-to-refresh, cursor pagination, skeleton loading, empty states: shared by every quote feed. */
 export function QuoteFeedList({
+  queryKey,
+  isFetching,
   data,
   isLoading,
   isError,
@@ -50,6 +55,8 @@ export function QuoteFeedList({
   return (
     <LazyFlatList
       feed
+      queryKey={queryKey}
+      isFetching={isFetching}
       data={data}
       renderItem={renderItem}
       keyExtractor={keyExtractor}

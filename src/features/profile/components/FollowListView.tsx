@@ -1,3 +1,5 @@
+import { ProfileTopBar } from './ProfileTopBar';
+import { RequestState } from '../../../shared/components/RequestState';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useState } from 'react';
@@ -59,17 +61,10 @@ export function FollowListView({ username, kind }: FollowListViewProps) {
   if (list.notFound) {
     return <ScreenStatus kind="message" title="This profile doesn't exist." onBack={goBack} />;
   }
-  if (list.isError && !list.profile) {
-    return (
-      <ScreenStatus
-        kind="message"
-        title="Couldn't load this list."
-        message={list.error instanceof Error ? list.error.message : undefined}
-        onRetry={() => void list.refetch()}
-        onBack={goBack}
-      />
-    );
-  }
+  if (list.isError && !list.profile) return <View className="flex-1 bg-page dark:bg-page-dark">
+    <StatusBar style="light" /><ProfileTopBar title={TITLE[kind]} onBack={goBack} />
+    <RequestState error={list.error} queryKey={list.queryKey} onRetry={list.refetch} />
+  </View>;
 
   const total = kind === 'followers' ? list.profile?.stats.followerCount : list.profile?.stats.followingCount;
 
@@ -108,11 +103,14 @@ export function FollowListView({ username, kind }: FollowListViewProps) {
 
       <View className="w-full max-w-[640px] flex-1 self-center">
         <LazyFlatList
+          queryKey={list.queryKey}
+          isFetching={list.isFetching}
           data={list.users}
           renderItem={renderItem}
           keyExtractor={keyExtractor}
           isLoading={list.isLoading}
           isError={list.isError}
+          isFetchNextPageError={list.isFetchNextPageError}
           error={list.error}
           hasNextPage={Boolean(list.hasNextPage)}
           isFetchingNextPage={list.isFetchingNextPage}
@@ -129,6 +127,9 @@ export function FollowListView({ username, kind }: FollowListViewProps) {
                   ? `@${username} has no followers yet.`
                   : `@${username} isn't following anyone yet.`}
               </Text>
+              <Pressable accessibilityRole="button" onPress={goBack} className="mt-4 min-h-11 min-w-11 justify-center px-4">
+                <Text className="text-label font-semibold text-primary dark:text-primary-dark">Back to profile</Text>
+              </Pressable>
             </View>
           }
         />

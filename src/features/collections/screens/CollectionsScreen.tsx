@@ -56,11 +56,13 @@ export function CollectionsScreen() {
 
       <View className="w-full max-w-[640px] flex-1 self-center">
         <LazyFlatList
+          queryKey={saved.queryKey}
+          isFetching={saved.isFetching}
           feed
           data={saved.quotes}
           renderItem={renderItem}
           keyExtractor={keyExtractor}
-          isLoading={saved.isLoading}
+          isLoading={saved.isPending}
           isError={saved.isError}
           error={saved.error}
           isFetchNextPageError={saved.isFetchNextPageError}

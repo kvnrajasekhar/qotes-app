@@ -25,7 +25,7 @@ test('reaction icons use the specified glyphs at full opacity',()=>{
 test('current UI passes spacing and avatar-only import guardrails',()=>{assert.match(execFileSync(process.execPath,['scripts/check-ui.cjs'],{encoding:'utf8'}),/passed/);});
 
 test('people lists keep list semantics while quote feeds opt into feed semantics',()=>{
- const {LazyFlatList}=loadSource('src/shared/components/LazyFlatList.tsx',{'react':{useState:()=>[false,()=>{}],useCallback:(fn:unknown)=>fn},'react-native':{FlatList:'FlatList',View:'View',Pressable:'Pressable'},'./Typography':{Text:'Text'},'./ListSkeleton':{ListSkeleton:'Skeleton'},'../hooks/useTheme':{useThemeColors:()=>({colors:{}})}});
+ const {LazyFlatList}=loadSource('src/shared/components/LazyFlatList.tsx',{'react':{useState:()=>[false,()=>{}],useCallback:(fn:unknown)=>fn},'react-native':{FlatList:'FlatList',View:'View',Pressable:'Pressable'},'./Typography':{Text:'Text'},'./ListSkeleton':{ListSkeleton:'Skeleton'},'./RequestState':{RequestState:'RequestState'},'../hooks/useTheme':{useThemeColors:()=>({colors:{}})}});
  const props={data:[],isLoading:false,hasNextPage:false,isFetchingNextPage:false,empty:null};
  assert.equal(LazyFlatList(props).props.role,'list');assert.equal(LazyFlatList({...props,feed:true}).props.role,'feed');
 });

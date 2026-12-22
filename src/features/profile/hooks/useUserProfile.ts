@@ -1,3 +1,4 @@
+import { retryRead } from '../../../core/api/client';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
@@ -15,7 +16,7 @@ export function useUserProfile(username?: string) {
     queryFn: ({ signal }) => userApiV1.getProfile(username as string, signal),
     enabled: Boolean(username),
     staleTime: 60_000,
-    retry: (failures, err) => err.status !== 404 && failures < 2,
+    retry: retryRead,
   });
 
   const profile = useMemo<ViewerProfile | undefined>(() => {
@@ -28,10 +29,12 @@ export function useUserProfile(username?: string) {
 
   return {
     profile,
-    isLoading: query.isLoading,
+    queryKey: profileKeys.user(username ?? ''),
+    isFetching: query.isFetching,
+    isLoading: Boolean(username) && query.isPending,
     isError: query.isError,
     error: query.error,
-    notFound: query.error?.status === 404,
+    notFound: !username || query.error?.status === 404,
     refetch: query.refetch,
     isRefetching: query.isRefetching,
   };
@@ -52,7 +55,7 @@ export function useCurrentUserProfile() {
     },
     enabled: Boolean(identity),
     staleTime: 60_000,
-    retry: (failures, err) => err.status !== 404 && failures < 2,
+    retry: retryRead,
   });
 
   const profile = useMemo<ViewerProfile | undefined>(
@@ -62,7 +65,9 @@ export function useCurrentUserProfile() {
 
   return {
     profile,
-    isLoading: identityState.isLoading || query.isLoading,
+    queryKey: profileKeys.current(identity?.userId ?? ''),
+    isFetching: query.isFetching,
+    isLoading: identityState.isLoading || (Boolean(identity) && query.isPending),
     isError: !profile && (identityState.error !== undefined || query.isError),
     error: identity ? query.error : identityState.error,
     refetch: identity ? query.refetch : identityState.refetch,

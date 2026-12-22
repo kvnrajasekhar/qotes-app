@@ -1,7 +1,9 @@
+import { StatusBar } from 'expo-status-bar';
+import { RequestState } from '../../../shared/components/RequestState';
 import { ProfileSkeleton } from '../components/ProfileSkeleton';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { Alert, Platform, Pressable } from 'react-native';
+import { Alert, Platform, Pressable, View } from 'react-native';
 import { Text } from '../../../shared/components/Typography';
 
 import { useLogout } from '../../auth';
@@ -23,7 +25,8 @@ export function CurrentUserProfileScreen() {
   const params = useLocalSearchParams<{ tab?: string }>();
   const { signOut } = useAuth();
   const { logout } = useLogout();
-  const { profile, isLoading, isError, error, signedOut, refetch } = useCurrentUserProfile();
+  const query = useCurrentUserProfile();
+  const { profile, error, signedOut, refetch } = query;
 
   const confirmLogout = () => {
     const performLogout = () => void logout();
@@ -52,8 +55,6 @@ export function CurrentUserProfileScreen() {
     router.replace({ pathname: '/auth', params: { mode: mode === 'signup' ? 'signup' : 'signin', returnTo: params.tab === 'saved' ? '/profile?tab=saved' : '/profile' } });
   };
 
-  if (isLoading && !profile)
-    return <ProfileSkeleton top={<ProfileTopBar title="Me" onMore={confirmLogout} />} />;
   if (signedOut) {
     return (
       <ScreenStatus
@@ -66,19 +67,17 @@ export function CurrentUserProfileScreen() {
       />
     );
   }
-  if (isError || !profile) {
-    return (
-      <ScreenStatus
-        kind="message"
-        title="Couldn't load your profile."
-        message={error?.message}
-        onRetry={() => void refetch()}
-      />
-    );
-  }
+  if (!profile) return <View className="flex-1 bg-page dark:bg-page-dark">
+    <StatusBar style="light" />
+    <ProfileTopBar title="Me" onMore={confirmLogout} />
+    <RequestState pending={query.isLoading} fetching={query.isFetching} error={error} queryKey={query.queryKey} onRetry={refetch}>
+      <ProfileSkeleton top={null} />
+    </RequestState>
+  </View>;
 
   return (
     <ProfileContent
+      notice={<RequestState hasContent fetching={query.isFetching} error={error} queryKey={query.queryKey} onRetry={refetch} />}
       profile={profile}
       tabs={OWN_TABS}
       onRefreshProfile={refetch}

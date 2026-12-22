@@ -1,3 +1,4 @@
+import { RequestState } from '../../../shared/components/RequestState';
 import { ListSkeleton } from '../../../shared/components/ListSkeleton';
 import { useEffect, useMemo, useState } from 'react';
 import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
@@ -192,25 +193,12 @@ export function SearchScreen() {
               </Pressable>
             );
           }}
-          ListEmptyComponent={
-            !error ? (
-              loading ? (
-                <ListSkeleton
-                  variant={type === 'quotes' ? 'quote' : type === 'users' ? 'compact' : 'row'}
-                  count={type === 'quotes' ? undefined : 6}
-                  action={type === 'quotes'}
-                />
-              ) : (
-                <Text
-                  accessibilityLiveRegion="polite"
-                  style={{ color: colors.textMuted }}
-                  className="px-4 py-12"
-                >
-                  {!q ? 'Search for quotes, people, or hashtags.' : 'No results found. Try another search.'}
-                </Text>
-              )
-            ) : undefined
-          }
+          ListHeaderComponent={rows.length > 0 ? <RequestState hasContent fetching={query.isFetching} error={error} queryKey={query.queryKey} onRetry={retry} /> : undefined}
+          ListEmptyComponent={<RequestState enabled={Boolean(trimmed)} pending={loading} fetching={query.isFetching} error={error} queryKey={query.queryKey} onRetry={retry}>
+            {loading ? <ListSkeleton variant={type === 'quotes' ? 'quote' : type === 'users' ? 'compact' : 'row'} count={type === 'quotes' ? undefined : 6} action={type === 'quotes'} /> : <Text accessibilityLiveRegion="polite" style={{ color: colors.textMuted }} className="px-4 py-12">
+              {!q ? 'Search for quotes, people, or hashtags.' : 'No results found. Try another search.'}
+            </Text>}
+          </RequestState>}
           ListFooterComponent={
             <View className="px-4 py-4">
               {query.isFetchingNextPage ? (
@@ -219,16 +207,6 @@ export function SearchScreen() {
                   count={1}
                   action={type === 'quotes'}
                 />
-              ) : null}
-              {error ? (
-                <>
-                  <Text accessibilityRole="alert" style={{ color: colors.danger }}>
-                    {error.message}
-                  </Text>
-                  <Pressable accessibilityRole="button" className="min-h-11 min-w-11 min-h-11 justify-center" onPress={retry}>
-                    <Text style={{ color: colors.text }}>Try again</Text>
-                  </Pressable>
-                </>
               ) : null}
               {query.hasNextPage && !query.isFetching && !error ? (
                 <Pressable accessibilityRole="button" className="min-h-11 min-w-11 min-h-11 justify-center" onPress={loadMore}>

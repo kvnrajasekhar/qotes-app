@@ -40,6 +40,9 @@ export function useFollowList(username: string | undefined, kind: FollowListKind
   }, [query.data?.pages]);
 
   return {
+    queryKey: userId ? profileKeys.followList(userId, kind) : profileState.queryKey,
+    isFetching: profileState.isFetching || query.isFetching,
+    isFetchNextPageError: query.isFetchNextPageError,
     profile: profileState.profile,
     users,
     total: query.data?.pages[0]?.pagination.total,
@@ -47,12 +50,13 @@ export function useFollowList(username: string | undefined, kind: FollowListKind
     hasNextPage: query.hasNextPage,
     isFetchingNextPage: query.isFetchingNextPage,
     isRefetching: query.isRefetching && !query.isFetchingNextPage,
-    isLoading: profileState.isLoading || query.isLoading,
+    isLoading: profileState.isLoading || query.isPending,
     isError: profileState.isError || query.isError,
     error: profileState.error ?? query.error,
     notFound: profileState.notFound,
     refetch: async () => {
-      await Promise.all([profileState.refetch(), query.refetch()]);
+      await profileState.refetch();
+      if (userId) await query.refetch();
     },
   };
 }

@@ -5,7 +5,9 @@ import { useEffect } from 'react';
 import { Platform, View } from 'react-native';
 import { type Href, Stack, useGlobalSearchParams, usePathname, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { createQueryClient } from './queryClient';
+import { observeConnectivity } from './network/connectivity';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AuthProvider, useAuth } from '../features/auth/auth/AuthProvider';
@@ -18,16 +20,10 @@ import { GlobalErrorToast } from '../shared/components/GlobalErrorToast';
 
 SplashScreen.preventAutoHideAsync();
 
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 1000 * 60 * 2,
-      gcTime: 1000 * 60 * 60 * 24,
-    },
-  },
-});
+const queryClient = createQueryClient();
 
 export default function RootLayout() {
+  useEffect(observeConnectivity, []);
   const fontsReady = useAppFonts();
   if (!fontsReady) return null;
   return (

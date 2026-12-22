@@ -1,3 +1,4 @@
+import { retryRead } from '../../../core/api/client';
 import { useMemo } from 'react';
 import { useInfiniteQuery, type InfiniteData } from '@tanstack/react-query';
 
@@ -89,8 +90,9 @@ export function useInfiniteFeed(input: UseInfiniteFeedOptions | FeedCategory = {
   const useSnapshot = type === 'global' && category === 'All';
   const snapshot = useMemo(() => (useSnapshot ? readSnapshot(viewer) : null), [useSnapshot, viewer]);
 
+  const queryKey = feedKeys.list(type, category, limit, viewer);
   const query = useInfiniteQuery({
-    queryKey: feedKeys.list(type, category, limit, viewer),
+    queryKey,
     enabled: type === 'global' || Boolean(token),
     queryFn: async ({ pageParam, signal }) => {
       const page = await fetchFeed({ type, cursor: pageParam, limit, category, signal });
@@ -104,20 +106,22 @@ export function useInfiniteFeed(input: UseInfiniteFeedOptions | FeedCategory = {
       : undefined,
     // Hydrated data paints instantly AND revalidates on mount.
     initialDataUpdatedAt: 0,
-    // Fail fast so an unreachable server falls through to the empty state, not a long spinner.
-    retry: 1,
+    // Retry transient reads once; permanent failures show actionable recovery immediately.
+    retry: retryRead,
   });
 
   const quotes = useMemo(() => flattenUnique(query.data?.pages, category), [query.data?.pages, category]);
 
   return {
     quotes,
+    queryKey,
+    isFetching: query.isFetching,
     fetchNextPage: query.fetchNextPage,
     hasNextPage: query.hasNextPage,
     isFetchingNextPage: query.isFetchingNextPage,
     refetch: query.refetch,
     isRefetching: query.isRefetching && !query.isFetchingNextPage,
-    isLoading: query.isLoading,
+    isLoading: query.isPending,
     isError: query.isError,
     isFetchNextPageError: query.isFetchNextPageError,
     error: query.error,

@@ -1,3 +1,4 @@
+import { OfflineNotice, PendingWriteNotice, RequestState } from '../../../shared/components/RequestState';
 import { useDiscardChanges } from '../../../shared/hooks/useDiscardChanges';
 import { useSessionTextDraft } from '../../../shared/hooks/useSessionTextDraft';
 import { ComposeSkeleton } from '../components/ComposeSkeleton';
@@ -9,7 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useThemeColors } from '../../../shared/hooks/useTheme';
 import { EmbeddedQuote } from '../../feed/public';
 import { useQuote } from '../../feed/public';
-import { ScreenStatus, useCurrentIdentity } from '../../profile/public';
+import { useCurrentIdentity } from '../../profile/public';
 import { useRequote } from '../hooks/useRequote';
 import { REQUOTE_COMMENTARY_MAX } from '../types/compose.types';
 
@@ -23,7 +24,8 @@ type RequoteWithThoughtsModalProps = {
 export function RequoteWithThoughtsModal({ id, onDone }: RequoteWithThoughtsModalProps) {
   const insets = useSafeAreaInsets();
   const { colors } = useThemeColors('app');
-  const { data: root, isLoading, error, refetch } = useQuote(id);
+  const query = useQuote(id);
+  const { data: root, refetch } = query;
   const { identity } = useCurrentIdentity();
   const requote = useRequote();
   const [text, setText] = useState('');
@@ -78,31 +80,18 @@ export function RequoteWithThoughtsModal({ id, onDone }: RequoteWithThoughtsModa
       </View>
     </View>
   );
-  if (!root) {
-    if (isLoading)
-      return (
-        <View className="flex-1 bg-page dark:bg-page-dark">
-          {topBar}
-          <ScrollView>
-            <ComposeSkeleton echo />
-          </ScrollView>
-        </View>
-      );
-    return (
-      <ScreenStatus
-        kind="message"
-        title="Couldn't load this quote."
-        message={error?.message}
-        onRetry={() => void refetch()}
-        onBack={onDone}
-      />
-    );
-  }
+  if (!root) return <View className="flex-1 bg-page dark:bg-page-dark">
+    {topBar}
+    <RequestState pending={query.isPending} fetching={query.isFetching} error={id ? query.error : { status: 404 }} queryKey={query.queryKey} onRetry={refetch}>
+      <ScrollView><ComposeSkeleton echo /></ScrollView>
+    </RequestState>
+  </View>;
 
   return (
     <View className="flex-1 bg-page dark:bg-page-dark">
       {topBar}
       {discard.dialog}
+      <OfflineNotice message="You're offline. Keep editing here; reconnect to save or post changes. Nothing is queued." />
 
       <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <ScrollView
@@ -143,6 +132,7 @@ export function RequoteWithThoughtsModal({ id, onDone }: RequoteWithThoughtsModa
                 You&apos;ve already requoted this quote.
               </Text>
             ) : null}
+            <PendingWriteNotice pending={requote.isPending} />
             {requote.isError ? (
               <Text accessibilityRole="alert" style={{ color: colors.danger }} className="mt-4 text-[14px]">
                 {requote.error.message}

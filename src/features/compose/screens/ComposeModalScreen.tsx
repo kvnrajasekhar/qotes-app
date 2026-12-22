@@ -1,3 +1,4 @@
+import { OfflineNotice, PendingWriteNotice, RequestState } from '../../../shared/components/RequestState';
 import { useDiscardChanges } from '../../../shared/hooks/useDiscardChanges';
 import { useCreateDraft } from '../hooks/useCreateDraft';
 import { useSessionTextDraft } from '../../../shared/hooks/useSessionTextDraft';
@@ -73,37 +74,10 @@ export function ComposeModalScreen({ mode = 'create', quoteId, onDone }: Compose
   const canPost =
     quoteValidity(text) === 'valid' && !isSubmitting && (!isEditing || Boolean(editQuote && hasChanges));
   const mutationError = isEditing ? update.error : create.error;
-  const editStatus =
-    isEditing && !editQuote ? (
-      editQuoteQuery.isLoading ? (
-        <ComposeSkeleton />
-      ) : editQuoteQuery.isError ? (
-        <View className="items-center gap-3 px-6 py-12">
-          <Text className="text-center text-[14px] text-secondary dark:text-secondary-dark">
-            {editQuoteQuery.error.status === 404
-              ? 'This quote is no longer available.'
-              : editQuoteQuery.error.message}
-          </Text>
-          {editQuoteQuery.error.status === 404 ? null : (
-            <Pressable
-              onPress={() => void editQuoteQuery.refetch()}
-              accessibilityRole="button"
-              className="min-h-11 min-w-11 min-h-11 justify-center px-4"
-            >
-              <Text className="text-[14px] font-bold text-primary underline dark:text-primary-dark">
-                Try again
-              </Text>
-            </Pressable>
-          )}
-        </View>
-      ) : (
-        <View className="items-center px-6 py-12">
-          <Text className="text-center text-[14px] text-secondary dark:text-secondary-dark">
-            This quote could not be loaded.
-          </Text>
-        </View>
-      )
-    ) : null;
+  const editStatus = isEditing && !editQuote ? <RequestState pending={editQuoteQuery.isPending} fetching={editQuoteQuery.isFetching}
+    error={quoteId ? editQuoteQuery.error : { status: 404 }} queryKey={editQuoteQuery.queryKey} onRetry={editQuoteQuery.refetch}>
+    <ComposeSkeleton />
+  </RequestState> : null;
 
   const draft = useCreateDraft(identity?.userId, !isEditing, { text, author, category, tags }, (draft) => {
     setText(draft.text); setAuthor(draft.author); setCategory(draft.category); setTags(draft.tags);
@@ -173,6 +147,7 @@ export function ComposeModalScreen({ mode = 'create', quoteId, onDone }: Compose
         >
           {editStatus ?? (
             <View className="w-full max-w-[640px] gap-6 px-6 pt-4">
+              <OfflineNotice message="You're offline. Keep editing here; reconnect to post or save changes. Nothing is queued." />
               {/* Identity */}
               <View className="flex-row items-center gap-3">
                 <UserAvatar username={identity?.username ?? 'you'} size={36} />
@@ -255,6 +230,7 @@ export function ComposeModalScreen({ mode = 'create', quoteId, onDone }: Compose
               {/* Tags */}
               <TagInput tags={tags} onChange={setTags} />
 
+            <PendingWriteNotice pending={isSubmitting} />
               {mutationError ? (
                 <Text accessibilityRole="alert" style={{ color: colors.danger }} className="text-[14px]">
                   {mutationError.message}

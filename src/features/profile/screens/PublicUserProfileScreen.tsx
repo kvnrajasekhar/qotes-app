@@ -1,3 +1,5 @@
+import { StatusBar } from 'expo-status-bar';
+import { RequestState } from '../../../shared/components/RequestState';
 import { ProfileSkeleton } from '../components/ProfileSkeleton';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type Href, useRouter } from 'expo-router';
@@ -39,7 +41,8 @@ export function PublicUserProfileScreen({ username, onReport, onBlock }: PublicU
   const router = useRouter();
   const queryClient = useQueryClient();
   const { token } = useAuth();
-  const { profile, isLoading, isError, error, notFound, refetch } = useUserProfile(username);
+  const query = useUserProfile(username);
+  const { profile, error, notFound, refetch } = query;
   const toggle = useFollowToggle();
 
   const [blockTarget, setBlockTarget] = useState<ViewerProfile | null>(null);
@@ -142,12 +145,6 @@ export function PublicUserProfileScreen({ username, onReport, onBlock }: PublicU
         { text: 'Cancel', onPress: () => setMenuTarget(null) },
       ] : [];
 
-  if (isLoading && !profile)
-    return (
-      <ProfileSkeleton
-        top={<ProfileTopBar title={username ? `@${username}` : 'Profile'} onBack={goBack} />}
-      />
-    );
   if (notFound) {
     return (
       <ScreenStatus
@@ -158,17 +155,13 @@ export function PublicUserProfileScreen({ username, onReport, onBlock }: PublicU
       />
     );
   }
-  if (!profile) {
-    return (
-      <ScreenStatus
-        kind="message"
-        title="Couldn't load this profile."
-        message={error?.message}
-        onRetry={() => void refetch()}
-        onBack={goBack}
-      />
-    );
-  }
+  if (!profile) return <View className="flex-1 bg-page dark:bg-page-dark">
+    <StatusBar style="light" />
+    <ProfileTopBar title={username ? '@' + username : 'Profile'} onBack={goBack} />
+    <RequestState pending={query.isLoading} fetching={query.isFetching} error={error} queryKey={query.queryKey} onRetry={refetch}>
+      <ProfileSkeleton top={null} />
+    </RequestState>
+  </View>;
 
   const action = profile.isSelf ? (
     <Pressable
@@ -203,15 +196,7 @@ export function PublicUserProfileScreen({ username, onReport, onBlock }: PublicU
   return (
     <>
       <ProfileContent
-        notice={isError && <View className="gap-2 bg-page px-4 py-3 dark:bg-page-dark">
-        <Text accessibilityRole="alert" className="text-sm text-secondary dark:text-secondary-dark">
-          {error?.message ?? 'Could not refresh this profile.'} Showing the last loaded profile.
-        </Text>
-        <Pressable accessibilityRole="button" accessibilityLabel="Retry profile refresh"
-          onPress={() => void refetch()} className="min-h-11 min-w-11 justify-center">
-          <Text className="text-sm font-semibold text-primary dark:text-primary-dark">Retry</Text>
-        </Pressable>
-        </View>}
+        notice={<RequestState hasContent fetching={query.isFetching} error={error} queryKey={query.queryKey} onRetry={refetch} />}
         profile={profile}
         tabs={PUBLIC_TABS}
         onRefreshProfile={refetch}

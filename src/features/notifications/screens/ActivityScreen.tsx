@@ -1,3 +1,4 @@
+import { RequestState } from '../../../shared/components/RequestState';
 import { ActivitySkeleton } from '../components/ActivitySkeleton';
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { type Href, useRouter } from 'expo-router';
@@ -61,34 +62,20 @@ export function ActivityScreen() {
             {mutation.error.message}
           </Text>
         )}
-        {query.isError && (
-          <View className="px-4 py-4">
-            <Text accessibilityRole="alert" style={{ color: colors.danger }}>
-              {query.error.message}
-            </Text>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => void query.refetch()}
-              className="min-h-11 min-w-11 min-h-11 justify-center"
-            >
-              <Text style={{ color: colors.text }}>Retry Activity</Text>
-            </Pressable>
-          </View>
-        )}
         <FlatList
+          accessibilityState={{ busy: query.isFetching }}
           data={items}
           keyExtractor={(item) => item._id}
           refreshing={query.isRefetching && !query.isFetchingNextPage}
           onRefresh={() => void query.refetch()}
-          ListEmptyComponent={
-            query.isPending ? (
-              <ActivitySkeleton />
-            ) : query.isError ? undefined : (
-              <Text style={{ color: colors.textMuted }} className="px-4 py-6">
-                You're all caught up. Reactions, comments, follows and echoes will appear here.
-              </Text>
-            )
-          }
+          ListHeaderComponent={items.length > 0 ? <RequestState hasContent fetching={query.isFetching} error={query.error} queryKey={['notifications', identity?.userId, 'list']}
+            onRetry={() => query.isFetchNextPageError ? query.fetchNextPage() : query.refetch()} /> : undefined}
+          ListEmptyComponent={<RequestState pending={query.isPending} fetching={query.isFetching} error={query.error} queryKey={['notifications', identity?.userId, 'list']} onRetry={query.refetch}>
+            {query.isPending ? <ActivitySkeleton /> : <View className="px-4 py-6">
+              <Text className="text-body-ui text-secondary dark:text-secondary-dark">You're all caught up. Reactions, comments, follows and echoes will appear here.</Text>
+              <Pressable accessibilityRole="button" onPress={() => router.push('/(tabs)')} className="mt-4 min-h-11 min-w-11 justify-center"><Text className="text-label font-semibold text-primary dark:text-primary-dark">Browse feed</Text></Pressable>
+            </View>}
+          </RequestState>}
           renderItem={({ item }) => (
             <View className="flex-row items-center border-b border-hairline px-4 py-4 dark:border-hairline-dark">
               <Pressable
@@ -128,7 +115,7 @@ export function ActivityScreen() {
           ListFooterComponent={
             query.isFetchingNextPage ? (
               <ActivitySkeleton count={1} />
-            ) : query.hasNextPage ? (
+            ) : query.hasNextPage && !query.isError ? (
               <Pressable
                 accessibilityRole="button"
                 disabled={query.isFetchingNextPage}

@@ -95,6 +95,7 @@ function harness({ width = 390, reduced = true, surface = '#F5F5F5' } = {}) {
             useCallback: (fn: unknown) => fn,
           };
         if (name === 'react-native') return native;
+        if (name.endsWith('/RequestState')) return { RequestState: ({ children, hasContent }: any) => hasContent ? null : children };
         if (name === 'expo-status-bar') return { StatusBar: () => null };
         if (name.endsWith('/useTheme')) return { useThemeColors: () => ({ colors: { surface } }) };
         if (name.endsWith('/ReducedMotion')) return { useReducedMotion: () => reduced };

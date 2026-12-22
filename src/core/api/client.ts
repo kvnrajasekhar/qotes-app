@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { onlineManager } from '@tanstack/react-query';
 import { Platform } from 'react-native';
 
 import { API_BASE_URL, REQUEST_TIMEOUT_MS } from '../../shared/lib/env';
@@ -6,6 +7,7 @@ import { authStorage } from '../../shared/lib/storage';
 import { showGlobalErrorToast } from '../../shared/stores/global-error-toast.store';
 import {
   ApiRequestError,
+  retryRead,
   createHttpClient,
   type AuthSessionCallbacks,
   type AuthTokens,
@@ -24,10 +26,11 @@ const httpClient = createHttpClient({
   tokenStorage: authStorage,
   isWeb: Platform.OS === 'web',
   requestTimeoutMs: REQUEST_TIMEOUT_MS,
+  isOnline: () => onlineManager.isOnline(),
   onErrorToast: showGlobalErrorToast,
 });
 
-export { ApiRequestError };
+export { ApiRequestError, retryRead };
 export type { AuthSessionCallbacks, AuthTokens, RequestOptions };
 export const apiRequest = httpClient.apiRequest;
 export const apiClient = httpClient.apiClient;

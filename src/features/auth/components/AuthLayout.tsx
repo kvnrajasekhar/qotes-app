@@ -1,3 +1,4 @@
+import { OfflineNotice } from '../../../shared/components/RequestState';
 import { ChevronLeft } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
@@ -48,6 +49,7 @@ export function AuthLayout({ children, onBack }: AuthLayoutProps) {
                 </Pressable>
               ) : null}
             </View>
+            <OfflineNotice message="You're offline. You can fill in the form; reconnect before submitting. Nothing is queued." />
             {children}
           </View>
         </ScrollView>

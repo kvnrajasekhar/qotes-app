@@ -9,7 +9,7 @@ test('cached pagination failures expose the right retry independently of pull-to
   const { LazyFlatList } = loadSource('src/shared/components/LazyFlatList.tsx', {
     react: h.react, 'react-native': { FlatList: 'FlatList', Pressable: 'Pressable', RefreshControl: 'RefreshControl', View: 'View' },
     './Typography': { Text: 'Text' }, '../hooks/useTheme': { useThemeColors: () => ({ colors: {} }) },
-    './ListSkeleton': { ListSkeleton: 'Skeleton' },
+    './ListSkeleton': { ListSkeleton: 'Skeleton' }, './RequestState': { RequestState: 'RequestState' },
   });
   const props = { data: [{ id: 'cached' }], renderItem() {}, keyExtractor: (item: { id: string }) => item.id,
     isLoading: false, isError: true, error: new Error('Offline'), hasNextPage: true, isFetchingNextPage: false,
@@ -18,8 +18,9 @@ test('cached pagination failures expose the right retry independently of pull-to
     const list = h.render(() => LazyFlatList({ ...props, isFetchNextPageError }));
     assert.equal(list.props.refreshControl.type, 'RefreshControl');
     assert.equal(list.props.data[0].id, 'cached');
-    const retry = React.Children.toArray(list.props.ListFooterComponent.props.children)[1] as React.ReactElement<any>;
-    retry.props.onPress(); list.props.onEndReached();
+    const retry = list.props.ListFooterComponent;
+    assert.equal(retry.type, 'RequestState');
+    retry.props.onRetry(); list.props.onEndReached();
   }
   assert.equal(next, 1); assert.equal(refresh, 1);
 });
@@ -74,6 +75,7 @@ test('a public profile keeps cached content on refresh error and retains a label
   const mocks: Record<string, unknown> = {
     react: h.react, 'react-native': { Pressable: 'Pressable', View: 'View' },
     '@tanstack/react-query': { useQueryClient: () => ({}), useMutation: () => ({ isPending: false }) },
+    'expo-status-bar': { StatusBar: 'StatusBar' },
     'expo-router': { useRouter: () => ({}) }, '../../../shared/components/Typography': { Text: 'Text' },
     '../../auth': { useAuth: () => ({ token: 'session' }), buildLoginRoute: String }, '../../feed': {},
     '../hooks/useUserProfile': { useUserProfile: () => ({ profile, isLoading: false, isError: true,
@@ -82,16 +84,19 @@ test('a public profile keeps cached content on refresh error and retains a label
   };
   for (const name of ['ProfileSkeleton', 'FollowButton', 'ProfileContent', 'ProfileHeader', 'ProfileTopBar', 'ScreenStatus'])
     mocks['../components/' + name] = { [name]: name };
-  for (const name of ['ConfirmDialog', 'BottomSheet', 'ReportSheet']) mocks['../../../shared/components/' + name] = { [name]: name };
+  for (const name of ['ConfirmDialog', 'BottomSheet', 'ReportSheet', 'RequestState']) mocks['../../../shared/components/' + name] = { [name]: name };
   mocks['../../../core/api/v1/safety.api'] = {}; mocks['../hooks/profileKeys'] = {};
   const { PublicUserProfileScreen } = loadSource('src/features/profile/screens/PublicUserProfileScreen.tsx', mocks);
   const screen = h.render(() => PublicUserProfileScreen({ username: 'writer' }));
   const content = (React.Children.toArray(screen.props.children) as React.ReactElement<any>[])[0];
   assert.equal(content.type, 'ProfileContent'); assert.equal(content.props.profile, profile);
-  const retry = (React.Children.toArray(content.props.notice.props.children) as React.ReactElement<any>[])[1];
-  assert.equal(retry.props.accessibilityLabel, 'Retry profile refresh'); retry.props.onPress(); assert.equal(retried, 1);
+  const recovery = content.props.notice;
+  assert.equal(recovery.type, 'RequestState'); assert.equal(recovery.props.hasContent, true);
+  recovery.props.onRetry(); assert.equal(retried, 1);
   profile = undefined;
-  assert.equal(h.render(() => PublicUserProfileScreen({ username: 'writer' })).type, 'ScreenStatus');
+  const initial = h.render(() => PublicUserProfileScreen({ username: 'writer' }));
+  const initialRecovery = (React.Children.toArray(initial.props.children) as React.ReactElement<any>[]).find((node) => node.type === 'RequestState')!;
+  assert.equal(initialRecovery.type, 'RequestState'); assert.equal(initialRecovery.props.hasContent, undefined);
 });
 
 test('failed recovery remains scrollable, offers retry, and returns to the original edit context', () => {

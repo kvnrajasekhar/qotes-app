@@ -1,9 +1,10 @@
 import { useCallback, useState, type ReactElement, type ReactNode } from 'react';
-import { FlatList, Pressable, RefreshControl, View, type ListRenderItem } from 'react-native';
-import { Text } from './Typography';
+import { FlatList, RefreshControl, View, type ListRenderItem } from 'react-native';
 
 import { useThemeColors } from '../hooks/useTheme';
 import { ListSkeleton, type SkeletonVariant } from './ListSkeleton';
+import { RequestState } from './RequestState';
+import type { QueryKey } from '@tanstack/react-query';
 
 export function shouldFetchNextPage(state: {
   hasNextPage: boolean;
@@ -15,6 +16,8 @@ export function shouldFetchNextPage(state: {
 
 export type LazyFlatListProps<T> = {
   feed?: boolean;
+  queryKey?: QueryKey;
+  isFetching?: boolean;
   data: T[];
   renderItem: ListRenderItem<T>;
   keyExtractor: (item: T, index: number) => string;
@@ -46,6 +49,8 @@ export type LazyFlatListProps<T> = {
  */
 export function LazyFlatList<T>({
   feed = false,
+  queryKey,
+  isFetching,
   data,
   renderItem,
   keyExtractor,
@@ -97,33 +102,7 @@ export function LazyFlatList<T>({
     }
     if (isError && data.length === 0) {
       if (errorFallback) return <View>{errorFallback}</View>;
-      return (
-        <View className="flex-1 items-center justify-center px-8 py-12">
-          <Text
-            accessibilityRole="header"
-            style={{ color: colors.text }}
-            className="text-center text-[17px] font-bold"
-          >
-            Couldn’t load content
-          </Text>
-          <Text style={{ color: colors.textMuted }} className="mt-2 text-center text-[14px] leading-5">
-            {error instanceof Error ? error.message : 'Something went wrong. Please try again.'}
-          </Text>
-          {refetch ? (
-            <Pressable
-              onPress={() => void refetch()}
-              accessibilityRole="button"
-              accessibilityLabel="Try again"
-              style={{ backgroundColor: colors.buttonBg }}
-              className="min-h-11 min-w-11 mt-6 h-11 items-center justify-center rounded-full px-6 active:opacity-80"
-            >
-              <Text style={{ color: colors.buttonText }} className="text-[14px] font-bold">
-                Try again
-              </Text>
-            </Pressable>
-          ) : null}
-        </View>
-      );
+      return null;
     }
     return <View>{empty}</View>;
   })();
@@ -132,7 +111,7 @@ export function LazyFlatList<T>({
     <FlatList
       role={feed ? 'feed' : 'list'}
       accessibilityLabel={feed ? 'Quote feed' : undefined}
-      accessibilityState={{ busy: isLoading || isFetchingNextPage || pulling }}
+      accessibilityState={{ busy: isFetching ?? (isLoading || isFetchingNextPage || pulling) }}
       data={data}
       renderItem={renderItem}
       keyExtractor={keyExtractor}
@@ -149,19 +128,12 @@ export function LazyFlatList<T>({
           />
         ) : undefined
       }
-      ListHeaderComponent={header ?? undefined}
-      ListEmptyComponent={emptyComponent}
+      ListHeaderComponent={<View>{header}{data.length > 0 && <RequestState hasContent fetching={isFetching ?? (isFetchingNextPage || pulling)} queryKey={queryKey} onRetry={refetch} />}</View>}
+      ListEmptyComponent={<RequestState pending={isLoading} fetching={isFetching ?? isLoading} error={isError && !errorFallback ? error : undefined} queryKey={queryKey} onRetry={refetch}>{emptyComponent}</RequestState>}
       ListFooterComponent={
         isError && data.length > 0 ? (
-          <View className="px-4 py-4">
-            <Text accessibilityRole="alert" style={{ color: colors.danger }}>
-              {error instanceof Error ? error.message : 'Could not load content.'}
-            </Text>
-            <Pressable accessibilityRole="button" className="min-h-11 min-w-11 min-h-11 justify-center"
-              onPress={() => void (isFetchNextPageError ? fetchNextPage() : refetch?.())}>
-              <Text style={{ color: colors.text }}>{isFetchNextPageError ? 'Retry next page' : 'Retry refresh'}</Text>
-            </Pressable>
-          </View>
+          <RequestState hasContent error={error ?? new Error('Could not load content.')} queryKey={queryKey}
+            onRetry={isFetchNextPageError ? fetchNextPage : refetch} />
         ) : isFetchingNextPage ? (
           <View>{loadingMoreFallback ?? <ListSkeleton variant={skeletonVariant} count={1} />}</View>
         ) : undefined

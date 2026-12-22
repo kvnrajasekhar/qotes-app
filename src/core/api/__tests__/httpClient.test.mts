@@ -47,6 +47,41 @@ function makeAxios401(config: AxiosRequestConfig, message = 'Unauthorized'): Axi
   );
 }
 
+test('rate-limit errors retain envelope and header retry deadlines for the UI', async () => {
+  for (const useHeader of [false, true]) {
+    const error = makeAxios401({});
+    error.response!.status = 429;
+    error.response!.data = { message: 'Slow down', ...(useHeader ? {} : { meta: { retryAfter: 12 } }) };
+    if (useHeader) error.response!.headers['retry-after'] = '12';
+    const http = createHttpClient({ axiosInstance: { request: async () => { throw error; } }, tokenStorage: createMemoryStorage(), isWeb: true, requestTimeoutMs: 10000 });
+    const start = Date.now();
+    await assert.rejects(http.apiRequest('/feed', { authenticated: false }), (failure: unknown) => {
+      assert.ok(failure instanceof ApiRequestError);
+      assert.equal(failure.status, 429);
+      assert.ok(failure.retryAt! >= start + 12000 && failure.retryAt! <= Date.now() + 12000);
+      return true;
+    });
+  }
+});
+
+test('automatic and manual reads honor cooldowns without carrying them across credentials', async () => {
+  const storage = createMemoryStorage({ accessToken: 'first-session' });
+  const failure = makeAxios401({});
+  failure.response!.status = 429;
+  failure.response!.data = { meta: { retryAfter: 30 }, message: 'Wait' };
+  let sent = 0;
+  const http = createHttpClient({
+    axiosInstance: { request: async () => { sent++; if (sent === 1) throw failure; return { status: 200, data: { data: 'fresh' } } as any; } },
+    tokenStorage: storage, isWeb: false, requestTimeoutMs: 10000,
+  });
+  await assert.rejects(http.apiClient.get('/feed'), { status: 429 });
+  await assert.rejects(http.apiClient.get('/feed'), { status: 429 });
+  assert.equal(sent, 1);
+  await storage.setTokens('second-session');
+  assert.equal(await http.apiClient.get('/feed'), 'fresh');
+  assert.equal(sent, 2);
+});
+
 test('concurrent 401s trigger a single POST /auth/refresh and retry each request once', async () => {
   const storage = createMemoryStorage({ accessToken: 'expired-access', refreshToken: 'native-refresh-1' });
   let refreshCalls = 0;

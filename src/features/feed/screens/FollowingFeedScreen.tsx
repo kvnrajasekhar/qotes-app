@@ -21,6 +21,8 @@ export function FollowingFeedScreen() {
       <View className="w-full max-w-[640px] flex-1 self-center">
         <ScreenTitleBar title="Following" />
         <QuoteFeedList
+          queryKey={feed.queryKey}
+          isFetching={feed.isFetching}
           data={feed.quotes}
           isLoading={feed.isLoading}
           isError={feed.isError}

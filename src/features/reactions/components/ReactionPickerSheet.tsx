@@ -1,3 +1,5 @@
+import { RequestState } from '../../../shared/components/RequestState';
+import { ReactionPickerSkeleton } from './ReactionPickerSkeleton';
 import { Check, X } from 'lucide-react-native';
 import { BottomSheet } from '../../../shared/components/BottomSheet';
 import { Pressable, View } from 'react-native';
@@ -31,13 +33,6 @@ export function ReactionPickerSheet({ quoteId, onClose }: ReactionPickerSheetPro
 
   return (
     <BottomSheet visible={quoteId !== null} onClose={onClose} accessibilityLabel="Choose a reaction">
-          {query.isLoading && <Text accessibilityLiveRegion="polite" className="px-6 py-4 text-secondary dark:text-secondary-dark">Loading reactions…</Text>}
-          {query.error && <View className="px-6 py-4">
-            <Text accessibilityRole="alert" className="text-red-700 dark:text-red-400">{query.error.message}</Text>
-            <Pressable accessibilityRole="button" className="min-h-11 min-w-11 justify-center" onPress={() => void query.refetch()}>
-              <Text className="text-primary dark:text-primary-dark">Retry</Text>
-            </Pressable>
-          </View>}
           <View className="flex-row items-center justify-between px-6 pb-2 pt-2">
             <View className="flex-1">
               <Text accessibilityRole="header" className="text-[18px] font-bold text-primary dark:text-primary-dark">
@@ -58,7 +53,10 @@ export function ReactionPickerSheet({ quoteId, onClose }: ReactionPickerSheetPro
             </Pressable>
           </View>
 
-          {EMOTION_MATRIX.map(({ type, label, hint, Icon, accent }) => {
+          <RequestState pending={query.isPending} fetching={query.isFetching} error={query.error} hasContent={Boolean(quote)} queryKey={query.queryKey} onRetry={query.refetch}>
+            <ReactionPickerSkeleton />
+          </RequestState>
+          {quote && EMOTION_MATRIX.map(({ type, label, hint, Icon, accent }) => {
             const selected = quote?.userReaction === type;
             const tint = isDark ? accent.dark : accent.light;
             const count = quote?.reactions[type] ?? 0;

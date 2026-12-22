@@ -31,7 +31,7 @@ export function FeedEmptyState({ onWrite, errorMessage, onRetry, onSignIn }: Fee
         The feed is quiet.
       </Text>
       <Text className="mt-3 max-w-[300px] text-center text-[15px] leading-6 text-secondary dark:text-secondary-dark">
-        Be the first to curate an enduring quote or explore suggested writers.
+        Share a quote to start the conversation.
       </Text>
 
       <Pressable

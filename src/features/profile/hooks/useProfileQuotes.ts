@@ -1,3 +1,4 @@
+import { retryRead } from '../../../core/api/client';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
@@ -19,7 +20,7 @@ export function useProfileQuotes(userId: string, tab: ProfileTabKey) {
       return tab === 'saved' ? userApiV1.getSavedQuotes(options) : userApiV1.getUserQuotes(userId, options);
     },
     getNextPageParam: (last) => (last.pagination.hasMore ? (last.pagination.cursor ?? undefined) : undefined),
-    retry: 1,
+    retry: retryRead,
   });
 
   const quotes = useMemo<QuoteItem[]>(
@@ -27,5 +28,5 @@ export function useProfileQuotes(userId: string, tab: ProfileTabKey) {
     [query.data?.pages],
   );
 
-  return { ...query, quotes };
+  return { ...query, queryKey: tab === 'saved' ? SAVED_QUOTES_KEY : [...profileKeys.quotes(userId), tab], quotes };
 }

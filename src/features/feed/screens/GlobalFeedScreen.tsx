@@ -135,6 +135,8 @@ export function GlobalFeedScreen({ onCompose, onPressSearch, onPressNotification
         </View>
 
         <QuoteFeedList
+          queryKey={feed.queryKey}
+          isFetching={feed.isFetching}
           data={feed.quotes}
           isLoading={feed.isLoading}
           isError={feed.isError}
@@ -147,7 +149,7 @@ export function GlobalFeedScreen({ onCompose, onPressSearch, onPressNotification
           handlers={handlers}
           empty={
             category !== 'All' ? (
-              <CategoryEmptyState category={category} />
+              <CategoryEmptyState category={category} onClear={() => setCategory('All')} />
             ) : (
               <FeedEmptyState
                 onWrite={handleCompose}

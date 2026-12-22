@@ -1,3 +1,4 @@
+import { RequestState } from '../../../shared/components/RequestState';
 import { ListSkeleton } from '../../../shared/components/ListSkeleton';
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
@@ -44,29 +45,15 @@ function SafetyList({ kind }: { kind: 'blocks' | 'preferences' }) {
           ? 'Unblocking lets you see and interact with each other again. It does not restore follows.'
           : 'Undo an exclusion to allow this content in Discover again.'}
       </Text>
-      {query.isPending && !items.length && <ListSkeleton variant="row" count={3} />}
-      {query.error && (
-        <View>
-          <Text accessibilityRole="alert" style={{ color: colors.danger }}>
-            {query.error.message}
-          </Text>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => void query.refetch()}
-            className="min-h-11 min-w-11 min-h-11 justify-center"
-          >
-            <Text style={{ color: colors.text }}>Retry</Text>
-          </Pressable>
-        </View>
-      )}
+      <RequestState pending={query.isPending} fetching={query.isFetching} error={query.error} hasContent={items.length > 0}
+        queryKey={['safety', identity?.userId, kind]} onRetry={() => query.isFetchNextPageError ? query.fetchNextPage() : query.refetch()}>
+        {query.isPending ? <ListSkeleton variant="row" count={3} /> : <Text className="py-4 text-body-ui text-secondary dark:text-secondary-dark">
+          {kind === 'blocks' ? 'No blocked accounts. Use the profile menu to block an account if you need to.' : 'No exclusions saved. Use Not interested in a quote menu to adjust Discover.'}
+        </Text>}
+      </RequestState>
       {mutation.error && (
         <Text accessibilityRole="alert" style={{ color: colors.danger }}>
           {mutation.error.message}
-        </Text>
-      )}
-      {!query.isPending && !query.isError && !items.length && (
-        <Text style={{ color: colors.textMuted }} className="py-4">
-          {kind === 'blocks' ? 'No blocked accounts.' : 'No exclusions saved.'}
         </Text>
       )}
       {items.map((entry) => (
@@ -95,7 +82,7 @@ function SafetyList({ kind }: { kind: 'blocks' | 'preferences' }) {
         </View>
       ))}
       {query.isFetchingNextPage && <ListSkeleton variant="row" count={1} />}
-      {query.hasNextPage && !query.isFetchingNextPage && (
+      {query.hasNextPage && !query.isFetchingNextPage && !query.isError && (
         <Pressable
           accessibilityRole="button"
           disabled={query.isFetchingNextPage}

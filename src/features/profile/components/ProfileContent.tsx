@@ -1,3 +1,4 @@
+import { RequestState } from '../../../shared/components/RequestState';
 import { SavedQuoteCard } from '../../collections/public';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -92,43 +93,15 @@ export function ProfileContent({ profile, top, header, notice, tabs, onRefreshPr
     [tabs, tab, handlers],
   );
 
-  const footer = (() => {
-    if (stream.isLoading && stream.quotes.length === 0) {
-      return <ListSkeleton variant="quote" />;
-    }
-    if (stream.isError && stream.quotes.length === 0) {
-      return (
-        <View className="items-center px-8 py-12">
-          <Text className="text-center text-[14px] text-secondary dark:text-secondary-dark">
-            {stream.error instanceof Error ? stream.error.message : 'Could not load quotes.'}
-          </Text>
-          <Pressable accessibilityRole="button" accessibilityLabel="Retry profile quotes"
-            onPress={() => void stream.refetch()}
-            className="mt-3 min-h-11 min-w-11 justify-center"
-          >
-            <Text className="text-label font-semibold text-primary dark:text-primary-dark">Try again</Text>
-          </Pressable>
-        </View>
-      );
-    }
-    if (stream.quotes.length === 0) {
-      return (
-        <View className="items-center px-8 py-12">
-          <Text className="text-center text-[15px] leading-6 text-secondary dark:text-secondary-dark">
-            {emptyCopy(tab, profile)}
-          </Text>
-        </View>
-      );
-    }
-    if (stream.isError) return <View className="px-4 py-4">
-      <Text accessibilityRole="alert" style={{ color: colors.danger }}>{stream.error instanceof Error ? stream.error.message : 'Could not refresh quotes.'}</Text>
-      <Pressable accessibilityRole="button" className="min-h-11 min-w-11 min-h-11 justify-center"
-        onPress={() => void (stream.isFetchNextPageError ? stream.fetchNextPage() : stream.refetch())}>
-        <Text style={{ color: colors.text }}>{stream.isFetchNextPageError ? 'Retry next page' : 'Retry refresh'}</Text>
+  const retry = () => stream.isFetchNextPageError ? stream.fetchNextPage() : stream.refetch();
+  const footer = stream.quotes.length === 0 ? <RequestState pending={stream.isPending} fetching={stream.isFetching} error={stream.error} queryKey={stream.queryKey} onRetry={retry}>
+    {stream.isPending ? <ListSkeleton variant="quote" /> : <View className="items-center px-8 py-12">
+      <Text className="text-center text-body-ui text-secondary dark:text-secondary-dark">{emptyCopy(tab, profile)}</Text>
+      <Pressable accessibilityRole="button" onPress={() => router.push(profile.isSelf && tab === 'quotes' ? '/compose' : '/(tabs)')} className="mt-4 min-h-11 min-w-11 justify-center px-4">
+        <Text className="text-label font-semibold text-primary dark:text-primary-dark">{profile.isSelf && tab === 'quotes' ? 'Write a quote' : 'Browse feed'}</Text>
       </Pressable>
-    </View>;
-    return stream.isFetchingNextPage ? <ListSkeleton variant="quote" count={1} /> : null;
-  })();
+    </View>}
+  </RequestState> : stream.isFetchingNextPage ? <ListSkeleton variant="quote" count={1} /> : null;
 
   return (
     <View className="flex-1 bg-page dark:bg-page-dark">
@@ -145,7 +118,7 @@ export function ProfileContent({ profile, top, header, notice, tabs, onRefreshPr
           renderItem={renderItem}
           keyExtractor={keyExtractor}
           stickyHeaderIndices={[1]}
-          ListHeaderComponent={<View>{header}</View>}
+          ListHeaderComponent={<View>{header}{stream.quotes.length > 0 && <RequestState hasContent fetching={stream.isFetching} error={stream.error} queryKey={stream.queryKey} onRetry={retry} />}</View>}
           ListFooterComponent={footer ?? undefined}
           onEndReached={onEndReached}
           onEndReachedThreshold={0.5}

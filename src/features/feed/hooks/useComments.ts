@@ -25,6 +25,7 @@ export function useComments(quoteId: string | undefined, enabled: boolean, paren
     });
   return {
     ...query,
+    queryKey: ['comments', quoteId, viewer, parentId ?? 'root'] as const,
     comments,
     error: query.error ?? (token ? identityError : null),
     isPending: query.isPending && !(token && identityError),

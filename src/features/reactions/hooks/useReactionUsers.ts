@@ -1,3 +1,4 @@
+import { retryRead } from '../../../core/api/client';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
@@ -27,7 +28,7 @@ export function useReactionUsers(quoteId: string | null, filter: ReactionFilter,
       });
     },
     getNextPageParam: (last) => (last.pagination.hasMore ? (last.pagination.cursor ?? undefined) : undefined),
-    retry: 1,
+    retry: retryRead,
   });
 
   const users = useMemo(() => {
@@ -48,7 +49,10 @@ export function useReactionUsers(quoteId: string | null, filter: ReactionFilter,
     fetchNextPage: query.fetchNextPage,
     hasNextPage: query.hasNextPage,
     isFetchingNextPage: query.isFetchingNextPage,
-    isLoading: query.isLoading,
+    queryKey: ['reaction-users', quoteId, filter] as const,
+    isFetching: query.isFetching,
+    isFetchNextPageError: query.isFetchNextPageError,
+    isLoading: query.isPending,
     isError: query.isError,
     error: query.error,
     refetch: query.refetch,
