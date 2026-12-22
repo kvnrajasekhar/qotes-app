@@ -71,7 +71,7 @@ export function ForgotPasswordScreen({ onBack, onBackToLogin, initialEmail = '' 
         <Text
           accessibilityRole="header"
           style={{ color: colors.text }}
-          className="font-display text-[30px] font-bold leading-[34px] tracking-tight"
+          className="font-display text-[30px] font-bold leading-[34px] tracking-normal"
         >
           Reset your password
         </Text>

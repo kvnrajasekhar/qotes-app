@@ -34,12 +34,12 @@ export function FollowButton({ state, onPress, loading = false, size = 'md', acc
       accessibilityState={{ selected: state === 'following', busy: loading }}
       className={`min-h-11 min-w-11 ${`items-center justify-center rounded-full active:opacity-80 ${
         size === 'sm' ? 'h-9 min-w-[96px] px-4' : 'h-10 min-w-[104px] px-6'
-      } ${filled ? 'bg-black dark:bg-white' : 'border border-neutral-900 bg-transparent dark:border-neutral-100'}`}`}
+      } ${filled ? 'bg-action dark:bg-white' : 'border border-neutral-900 bg-transparent dark:border-neutral-100'}`}`}
     >
       {loading ? (
         <ActivityIndicator size="small" color={filled ? colors.buttonText : colors.text} />
       ) : (
-        <Text className={`text-[14px] font-bold ${filled ? 'text-white dark:text-black' : 'text-neutral-900 dark:text-neutral-100'}`}>
+        <Text className={`text-[14px] font-bold ${filled ? 'text-white dark:text-black' : 'text-primary dark:text-primary-dark'}`}>
           {label}
         </Text>
       )}

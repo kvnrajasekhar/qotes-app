@@ -41,7 +41,7 @@ export function CommentItem({
       setExpanded(fields.expanded === 'true');
     });
   return (
-    <View className="border-b border-neutral-200 px-4 py-4 dark:border-neutral-800">
+    <View className="border-b border-hairline px-4 py-4 dark:border-hairline-dark">
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={'View @' + comment.author.username}
@@ -156,7 +156,7 @@ function CommentReplies({ quoteId, parentId }: { quoteId: string; parentId: stri
   const query = useComments(quoteId, true, parentId);
   const { colors } = useThemeColors('app');
   return (
-    <View className="ml-4 border-l border-neutral-200 dark:border-neutral-800">
+    <View className="ml-4 border-l border-hairline dark:border-hairline-dark">
       {query.comments.map((comment) => (
         <CommentItem key={comment._id} quoteId={quoteId} comment={comment} isReply />
       ))}

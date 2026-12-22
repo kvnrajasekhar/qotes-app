@@ -14,6 +14,7 @@ export function shouldFetchNextPage(state: {
 }
 
 export type LazyFlatListProps<T> = {
+  feed?: boolean;
   data: T[];
   renderItem: ListRenderItem<T>;
   keyExtractor: (item: T, index: number) => string;
@@ -44,6 +45,7 @@ export type LazyFlatListProps<T> = {
  * and error/retry handling for all current and upcoming feed/list screens.
  */
 export function LazyFlatList<T>({
+  feed = false,
   data,
   renderItem,
   keyExtractor,
@@ -128,6 +130,9 @@ export function LazyFlatList<T>({
 
   return (
     <FlatList
+      role={feed ? 'feed' : 'list'}
+      accessibilityLabel={feed ? 'Quote feed' : undefined}
+      accessibilityState={{ busy: isLoading || isFetchingNextPage || pulling }}
       data={data}
       renderItem={renderItem}
       keyExtractor={keyExtractor}

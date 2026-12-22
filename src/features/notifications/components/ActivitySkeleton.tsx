@@ -7,7 +7,7 @@ export function ActivitySkeleton({ count = 6 }: { count?: number }) {
       {Array.from({ length: count }, (_, i) => (
         <View
           key={i}
-          className="flex-row items-center gap-4 border-b border-neutral-200 px-4 py-4 dark:border-neutral-800"
+          className="flex-row items-center gap-4 border-b border-hairline px-4 py-4 dark:border-hairline-dark"
         >
           <Block width={40} height={40} circle />
           <View className="flex-1 gap-2">

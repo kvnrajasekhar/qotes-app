@@ -74,12 +74,12 @@ export function FollowListView({ username, kind }: FollowListViewProps) {
   const total = kind === 'followers' ? list.profile?.stats.followerCount : list.profile?.stats.followingCount;
 
   return (
-    <View className="flex-1 bg-white dark:bg-black">
+    <View className="flex-1 bg-page dark:bg-page-dark">
       <StatusBar style={isDark ? 'light' : 'dark'} />
 
       <View
         style={{ paddingTop: insets.top }}
-        className="border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-black"
+        className="border-b border-hairline bg-page dark:border-hairline-dark dark:bg-page-dark"
       >
         <View className="h-14 w-full max-w-[640px] flex-row items-center self-center px-2">
           <Pressable
@@ -93,13 +93,13 @@ export function FollowListView({ username, kind }: FollowListViewProps) {
           </Pressable>
           <Text
             accessibilityRole="header"
-            className="flex-1 text-center text-[17px] font-bold text-neutral-900 dark:text-neutral-100"
+            className="flex-1 text-center text-[17px] font-bold text-primary dark:text-primary-dark"
           >
             {TITLE[kind]}
           </Text>
           <Text
             style={{ fontVariant: ['tabular-nums'] }}
-            className="w-12 pr-2 text-right text-[13px] text-neutral-500 dark:text-neutral-400"
+            className="w-12 pr-2 text-right text-[13px] text-muted dark:text-muted-dark"
           >
             {total !== undefined ? formatCount(total) : ''}
           </Text>
@@ -124,7 +124,7 @@ export function FollowListView({ username, kind }: FollowListViewProps) {
           initialNumToRender={12}
           empty={
             <View className="items-center px-8 py-12">
-              <Text className="text-center text-[15px] leading-6 text-neutral-600 dark:text-neutral-400">
+              <Text className="text-center text-[15px] leading-6 text-secondary dark:text-secondary-dark">
                 {kind === 'followers'
                   ? `@${username} has no followers yet.`
                   : `@${username} isn't following anyone yet.`}

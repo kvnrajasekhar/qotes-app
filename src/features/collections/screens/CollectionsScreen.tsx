@@ -34,11 +34,11 @@ export function CollectionsScreen() {
   );
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-white dark:bg-black">
+    <SafeAreaView edges={['top']} className="flex-1 bg-page dark:bg-page-dark">
       <StatusBar style={isDark ? 'light' : 'dark'} />
       {interactions.sheets}
 
-      <View className="border-b border-neutral-200 dark:border-neutral-800">
+      <View className="border-b border-hairline dark:border-hairline-dark">
         <View className="h-14 w-full max-w-[640px] flex-row items-center gap-3 self-center px-2">
           <Pressable
             onPress={goBack}
@@ -56,6 +56,7 @@ export function CollectionsScreen() {
 
       <View className="w-full max-w-[640px] flex-1 self-center">
         <LazyFlatList
+          feed
           data={saved.quotes}
           renderItem={renderItem}
           keyExtractor={keyExtractor}

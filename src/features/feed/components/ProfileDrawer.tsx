@@ -121,7 +121,7 @@ export function ProfileDrawer({
         />
         <Animated.View
           style={{ width: drawerWidth, height: '100%', paddingTop: insets.top + 16, paddingBottom: insets.bottom + 16, transform: [{ translateX }] }}
-          className="bg-white px-4 dark:bg-black"
+          className="bg-page px-4 dark:bg-page-dark"
           accessibilityViewIsModal
         >
           {!isSignedOut ? (
@@ -134,10 +134,10 @@ export function ProfileDrawer({
                     avatarUrl={profile.avatarUrl}
                     size={48}
                   />
-                  <Text className="mt-3 text-base font-bold text-neutral-900 dark:text-neutral-100">
+                  <Text className="mt-3 text-base font-bold text-primary dark:text-primary-dark">
                     {profile.displayName}
                   </Text>
-                  <Text className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">@{profile.username}</Text>
+                  <Text className="mt-1 text-sm text-muted dark:text-muted-dark">@{profile.username}</Text>
                   <View className="mt-3 flex-row gap-4">
                     <Metric
                       count={profile.stats.followingCount}
@@ -152,19 +152,19 @@ export function ProfileDrawer({
                   </View>
                 </>
               ) : (
-                <Text className="text-base font-bold text-neutral-900 dark:text-neutral-100">Your profile</Text>
+                <Text className="text-base font-bold text-primary dark:text-primary-dark">Your profile</Text>
               )}
             </View>
           ) : (
             <View className="pb-4">
-              <Text className="text-lg font-bold text-neutral-900 dark:text-neutral-100">Welcome to Qotes</Text>
-              <Text className="mt-2 text-sm leading-5 text-neutral-600 dark:text-neutral-400">
+              <Text className="text-lg font-bold text-primary dark:text-primary-dark">Welcome to Qotes</Text>
+              <Text className="mt-2 text-sm leading-5 text-secondary dark:text-secondary-dark">
                 Sign in or create an account to save quotes and follow writers.
               </Text>
             </View>
           )}
 
-          <View className="border-t border-neutral-200 pt-2 dark:border-neutral-800">
+          <View className="border-t border-hairline pt-2 dark:border-hairline-dark">
             {!isSignedOut ? (
               <>
                 <NavigationRow
@@ -200,7 +200,7 @@ export function ProfileDrawer({
           </View>
 
           {!isSignedOut ? (
-            <View className="mt-auto border-t border-neutral-200 pt-2 dark:border-neutral-800">
+            <View className="mt-auto border-t border-hairline pt-2 dark:border-hairline-dark">
               <NavigationRow
                 label={isLoggingOut ? 'Logging out…' : 'Log Out'}
                 icon={<LogOut size={20} color={colors.danger} />}
@@ -224,8 +224,8 @@ function Metric({ count, label, onPress }: { count: number; label: string; onPre
       accessibilityLabel={`${count} ${label}`}
       className="min-h-11 min-w-11 min-h-11 flex-row items-center gap-1"
     >
-      <Text className="text-sm font-bold text-neutral-900 dark:text-neutral-100">{count}</Text>
-      <Text className="text-sm text-neutral-500 dark:text-neutral-400">{label}</Text>
+      <Text className="text-sm font-bold text-primary dark:text-primary-dark">{count}</Text>
+      <Text className="text-sm text-muted dark:text-muted-dark">{label}</Text>
     </Pressable>
   );
 }
@@ -234,7 +234,7 @@ function NavigationRow({
   label,
   icon,
   onPress,
-  labelClassName = 'text-neutral-900 dark:text-neutral-100',
+  labelClassName = 'text-primary dark:text-primary-dark',
   disabled = false,
 }: {
   label: string;

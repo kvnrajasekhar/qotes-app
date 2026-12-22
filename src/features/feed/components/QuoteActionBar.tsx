@@ -106,7 +106,7 @@ function QuoteActionBarBase({ quote, copyQuote = quote, variant = 'inline', onPr
   const shared = { color: colors.textMuted, activeColor: colors.text, stacked };
 
   return (
-    <View className={`flex-row items-center justify-between ${stacked ? 'px-2' : ''}`}>
+    <View role="toolbar" accessibilityLabel="Quote actions" className={`flex-row items-center justify-between ${stacked ? 'px-2' : ''}`}>
       {!savedItem && <Action
         {...shared}
         Icon={emotion?.Icon ?? InsightfulActionIcon}

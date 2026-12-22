@@ -72,7 +72,7 @@ function SafetyList({ kind }: { kind: 'blocks' | 'preferences' }) {
       {items.map((entry) => (
         <View
           key={entry.id}
-          className="flex-row items-center gap-4 border-b border-neutral-200 py-4 dark:border-neutral-800"
+          className="flex-row items-center gap-4 border-b border-hairline py-4 dark:border-hairline-dark"
         >
           <View className="flex-1">
             <Text style={{ color: colors.text }}>{entry.label}</Text>

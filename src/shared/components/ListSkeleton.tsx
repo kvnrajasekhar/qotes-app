@@ -14,7 +14,7 @@ export function ListSkeleton({ variant = 'quote', count, action = true }: ListSk
           variant === 'quote' ? (
             <View
               key={index}
-              className="gap-4 border-b border-neutral-200 p-4 md:p-6 dark:border-neutral-800"
+              className="gap-4 border-b border-hairline p-4 md:p-6 dark:border-hairline-dark"
             >
               <View className="flex-row items-center gap-3">
                 <Block width={40} height={40} circle />
@@ -38,7 +38,7 @@ export function ListSkeleton({ variant = 'quote', count, action = true }: ListSk
           ) : (
             <View
               key={index}
-              className="flex-row items-center gap-4 border-b border-neutral-200 px-4 py-4 dark:border-neutral-800"
+              className="flex-row items-center gap-4 border-b border-hairline px-4 py-4 dark:border-hairline-dark"
             >
               {variant !== 'row' && <Block width={40} height={40} circle />}
               <View className="flex-1 gap-2">

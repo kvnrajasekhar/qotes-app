@@ -43,7 +43,7 @@ function MenuAction({
       className="min-h-11 min-w-11 min-h-12 flex-row items-center gap-3 px-6 active:bg-neutral-100 disabled:opacity-50 dark:active:bg-neutral-900"
     >
       <Icon size={20} color={colors.textMuted} />
-      <Text className="flex-1 text-[15px] font-medium text-neutral-900 dark:text-neutral-100">{label}</Text>
+      <Text className="flex-1 text-[15px] font-medium text-primary dark:text-primary-dark">{label}</Text>
     </Pressable>
   );
 }
@@ -97,7 +97,7 @@ export function QuoteOverflowSheet({
     >
       {quote ? (
         <View className="pb-3">
-          <View className="min-h-12 flex-row items-center justify-between border-b border-neutral-200 px-4 dark:border-neutral-800">
+          <View className="min-h-12 flex-row items-center justify-between border-b border-hairline px-4 dark:border-hairline-dark">
             {reportMode ? (
               <Pressable
                 onPress={() => {
@@ -108,10 +108,10 @@ export function QuoteOverflowSheet({
                 accessibilityLabel="Back to quote options"
                 className="min-h-11 min-w-11 h-11 min-w-11 items-start justify-center"
               >
-                <Text className="text-[14px] font-semibold text-neutral-700 dark:text-neutral-300">Back</Text>
+                <Text className="text-[14px] font-semibold text-secondary dark:text-secondary-dark">Back</Text>
               </Pressable>
             ) : (
-              <Text className="text-[16px] font-bold text-neutral-900 dark:text-neutral-100">
+              <Text className="text-[16px] font-bold text-primary dark:text-primary-dark">
                 @{username}
               </Text>
             )}
@@ -127,10 +127,10 @@ export function QuoteOverflowSheet({
 
           {reportMode ? (
             <View className="px-4 pt-4">
-              <Text accessibilityRole="header" className="text-[18px] font-bold text-neutral-900 dark:text-neutral-100">
+              <Text accessibilityRole="header" className="text-[18px] font-bold text-primary dark:text-primary-dark">
                 Report @{username}
               </Text>
-              <Text className="mt-2 text-[14px] leading-5 text-neutral-600 dark:text-neutral-400">
+              <Text className="mt-2 text-[14px] leading-5 text-secondary dark:text-secondary-dark">
                 Choose a reason if you want. You can also submit without one.
               </Text>
               <View className="mt-3" accessibilityRole="radiogroup" accessibilityLabel="Report reason">

@@ -50,15 +50,15 @@ export function RequoteWithThoughtsModal({ id, onDone }: RequoteWithThoughtsModa
   const topBar = (
     <View
       style={{ paddingTop: Platform.OS === 'ios' ? 12 : insets.top }}
-      className="border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-black"
+      className="border-b border-hairline bg-page dark:border-hairline-dark dark:bg-page-dark"
     >
       <View className="h-14 w-full max-w-[640px] flex-row items-center justify-between self-center px-4">
         <Pressable onPress={() => discard.cancel(onDone)} hitSlop={8} accessibilityRole="button" className="min-h-11 min-w-11 active:opacity-60">
-          <Text className="text-[16px] text-neutral-900 dark:text-neutral-100">Cancel</Text>
+          <Text className="text-[16px] text-primary dark:text-primary-dark">Cancel</Text>
         </Pressable>
         <Text
           accessibilityRole="header"
-          className="text-[17px] font-bold text-neutral-900 dark:text-neutral-100"
+          className="text-[17px] font-bold text-primary dark:text-primary-dark"
         >
           Requote
         </Text>
@@ -69,7 +69,7 @@ export function RequoteWithThoughtsModal({ id, onDone }: RequoteWithThoughtsModa
           accessibilityLabel="Post requote"
           accessibilityState={{ disabled: !canPost, busy: requote.isPending }}
           style={{ opacity: canPost ? 1 : 0.35 }}
-          className="min-h-11 min-w-11 h-9 items-center justify-center rounded-full bg-black px-6 active:opacity-80 dark:bg-white"
+          className="min-h-11 min-w-11 h-9 items-center justify-center rounded-full bg-action px-6 active:opacity-80 dark:bg-white"
         >
           <Text className="text-[14px] font-bold text-white dark:text-black">
             {requote.isPending ? 'Posting…' : 'Requote'}
@@ -81,7 +81,7 @@ export function RequoteWithThoughtsModal({ id, onDone }: RequoteWithThoughtsModa
   if (!root) {
     if (isLoading)
       return (
-        <View className="flex-1 bg-white dark:bg-black">
+        <View className="flex-1 bg-page dark:bg-page-dark">
           {topBar}
           <ScrollView>
             <ComposeSkeleton echo />
@@ -100,7 +100,7 @@ export function RequoteWithThoughtsModal({ id, onDone }: RequoteWithThoughtsModa
   }
 
   return (
-    <View className="flex-1 bg-white dark:bg-black">
+    <View className="flex-1 bg-page dark:bg-page-dark">
       {topBar}
       {discard.dialog}
 
@@ -133,13 +133,13 @@ export function RequoteWithThoughtsModal({ id, onDone }: RequoteWithThoughtsModa
               {length}/{REQUOTE_COMMENTARY_MAX}
             </Text>
 
-            <Text className="mb-2 text-[12px] font-semibold text-neutral-500 dark:text-neutral-400">
+            <Text className="mb-2 text-[12px] font-semibold text-muted dark:text-muted-dark">
               Requoting
             </Text>
             <EmbeddedQuote quote={root} />
 
             {already ? (
-              <Text className="mt-4 text-[14px] text-neutral-600 dark:text-neutral-400">
+              <Text className="mt-4 text-[14px] text-secondary dark:text-secondary-dark">
                 You&apos;ve already requoted this quote.
               </Text>
             ) : null}

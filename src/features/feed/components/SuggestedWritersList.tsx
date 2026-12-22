@@ -53,13 +53,13 @@ export function SuggestedWritersList() {
 
   return (
     <View>
-      <Text accessibilityRole="header" className="mb-1 text-[18px] font-bold text-neutral-900 dark:text-neutral-100">
+      <Text accessibilityRole="header" className="mb-1 text-[18px] font-bold text-primary dark:text-primary-dark">
         Suggested writers
       </Text>
       {writers.map((writer) => (
         <View
           key={writer._id}
-          className="flex-row items-center gap-3 border-b border-neutral-200 py-3 dark:border-neutral-800"
+          className="flex-row items-center gap-3 border-b border-hairline py-3 dark:border-hairline-dark"
         >
           <Pressable
             onPress={() => router.push(`/u/${writer.username}`)}
@@ -69,10 +69,10 @@ export function SuggestedWritersList() {
           >
             <MonogramAvatar username={writer.username} displayName={writer.displayName} avatarUrl={writer.avatarUrl} size={48} />
             <View className="flex-1">
-              <Text numberOfLines={1} className="text-[15px] font-bold text-neutral-900 dark:text-neutral-100">
+              <Text numberOfLines={1} className="text-[15px] font-bold text-primary dark:text-primary-dark">
                 @{writer.username}
               </Text>
-              <Text className="mt-1 text-[13px] text-neutral-500 dark:text-neutral-400">
+              <Text className="mt-1 text-[13px] text-muted dark:text-muted-dark">
                 {formatCount(writer.followerCount)} followers
               </Text>
             </View>

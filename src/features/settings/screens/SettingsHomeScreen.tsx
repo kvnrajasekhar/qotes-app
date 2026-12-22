@@ -51,7 +51,7 @@ export function SettingsHomeScreen() {
   };
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-white dark:bg-black">
+    <SafeAreaView edges={['top']} className="flex-1 bg-page dark:bg-page-dark">
       <ScrollView className="w-full max-w-[640px] flex-1 self-center px-4" showsVerticalScrollIndicator={false}>
         <View className="h-14 flex-row items-center gap-4">
           <Pressable
@@ -64,7 +64,7 @@ export function SettingsHomeScreen() {
           </Pressable>
           <Text
             accessibilityRole="header"
-            className="text-xl font-bold text-neutral-900 dark:text-neutral-100"
+            className="text-xl font-bold text-primary dark:text-primary-dark"
           >
             Settings
           </Text>
@@ -73,24 +73,24 @@ export function SettingsHomeScreen() {
         <Pressable
           onPress={() => router.push('/settings/edit-profile')}
           accessibilityRole="button"
-          className="min-h-11 min-w-11 h-14 flex-row items-center gap-4 border-b border-neutral-200 dark:border-neutral-800"
+          className="min-h-11 min-w-11 h-14 flex-row items-center gap-4 border-b border-hairline dark:border-hairline-dark"
         >
           <UserRound size={20} color={colors.text} />
-          <Text className="flex-1 text-base text-neutral-900 dark:text-neutral-100">Edit profile</Text>
+          <Text className="flex-1 text-base text-primary dark:text-primary-dark">Edit profile</Text>
           <ChevronRight size={20} color={colors.textMuted} />
         </Pressable>
 
         <Pressable
           onPress={() => router.push('/settings/safety' as Href)}
           accessibilityRole="button"
-          className="min-h-11 min-w-11 h-14 flex-row items-center gap-4 border-b border-neutral-200 dark:border-neutral-800"
+          className="min-h-11 min-w-11 h-14 flex-row items-center gap-4 border-b border-hairline dark:border-hairline-dark"
         >
           <ShieldCheck size={20} color={colors.text} />
-          <Text className="flex-1 text-base text-neutral-900 dark:text-neutral-100">Safety settings</Text>
+          <Text className="flex-1 text-base text-primary dark:text-primary-dark">Safety settings</Text>
           <ChevronRight size={20} color={colors.textMuted} />
         </Pressable>
 
-        <Pressable onPress={() => router.push('/settings/preferences' as Href)} accessibilityRole="button" className="min-h-11 min-w-11 min-h-14 justify-center border-b border-neutral-200 dark:border-neutral-800">
+        <Pressable onPress={() => router.push('/settings/preferences' as Href)} accessibilityRole="button" className="min-h-11 min-w-11 min-h-14 justify-center border-b border-hairline dark:border-hairline-dark">
           <Text style={{ color: colors.text }}>Content preferences</Text>
         </Pressable>
         <Text accessibilityRole="header" style={{ color: colors.text }} className="mt-8 mb-2 text-lg font-semibold">Appearance</Text>
@@ -114,30 +114,30 @@ export function SettingsHomeScreen() {
         <Pressable
           onPress={() => router.push('/settings/legal?doc=privacy' as Href)}
           accessibilityRole="link"
-          className="min-h-11 min-w-11 h-14 flex-row items-center gap-4 border-b border-neutral-200 dark:border-neutral-800"
+          className="min-h-11 min-w-11 h-14 flex-row items-center gap-4 border-b border-hairline dark:border-hairline-dark"
         >
           <ShieldCheck size={20} color={colors.text} />
-          <Text className="flex-1 text-base text-neutral-900 dark:text-neutral-100">Privacy Policy</Text>
+          <Text className="flex-1 text-base text-primary dark:text-primary-dark">Privacy Policy</Text>
           <ChevronRight size={20} color={colors.textMuted} />
         </Pressable>
 
         <Pressable
           onPress={() => router.push('/settings/legal?doc=terms' as Href)}
           accessibilityRole="link"
-          className="min-h-11 min-w-11 h-14 flex-row items-center gap-4 border-b border-neutral-200 dark:border-neutral-800"
+          className="min-h-11 min-w-11 h-14 flex-row items-center gap-4 border-b border-hairline dark:border-hairline-dark"
         >
           <FileText size={20} color={colors.text} />
-          <Text className="flex-1 text-base text-neutral-900 dark:text-neutral-100">Terms of Service</Text>
+          <Text className="flex-1 text-base text-primary dark:text-primary-dark">Terms of Service</Text>
           <ChevronRight size={20} color={colors.textMuted} />
         </Pressable>
 
         <Pressable
           onPress={() => router.push('/settings/legal?doc=guidelines' as Href)}
           accessibilityRole="link"
-          className="min-h-11 min-w-11 h-14 flex-row items-center gap-4 border-b border-neutral-200 dark:border-neutral-800"
+          className="min-h-11 min-w-11 h-14 flex-row items-center gap-4 border-b border-hairline dark:border-hairline-dark"
         >
           <FileText size={20} color={colors.text} />
-          <Text className="flex-1 text-base text-neutral-900 dark:text-neutral-100">
+          <Text className="flex-1 text-base text-primary dark:text-primary-dark">
             Community Guidelines
           </Text>
           <ChevronRight size={20} color={colors.textMuted} />
@@ -147,10 +147,10 @@ export function SettingsHomeScreen() {
           onPress={() => void handleContactSupport().catch(() => showGlobalErrorToast("Could not open support. Please try again."))}
           accessibilityRole="button"
           accessibilityLabel={`Contact support at ${SUPPORT_EMAIL}`}
-          className="min-h-11 min-w-11 h-14 flex-row items-center gap-4 border-b border-neutral-200 dark:border-neutral-800"
+          className="min-h-11 min-w-11 h-14 flex-row items-center gap-4 border-b border-hairline dark:border-hairline-dark"
         >
           <Mail size={20} color={colors.text} />
-          <Text className="flex-1 text-base text-neutral-900 dark:text-neutral-100">Contact support</Text>
+          <Text className="flex-1 text-base text-primary dark:text-primary-dark">Contact support</Text>
           <ChevronRight size={20} color={colors.textMuted} />
         </Pressable>
 
@@ -169,7 +169,7 @@ export function SettingsHomeScreen() {
           }}
           accessibilityRole="button"
           accessibilityLabel="Delete account"
-          className="min-h-11 min-w-11 h-14 flex-row items-center gap-4 border-b border-neutral-200 dark:border-neutral-800 active:opacity-70"
+          className="min-h-11 min-w-11 h-14 flex-row items-center gap-4 border-b border-hairline dark:border-hairline-dark active:opacity-70"
         >
           <Trash2 size={20} color={colors.danger} />
           <Text style={{ color: colors.danger }} className="flex-1 text-base font-medium">

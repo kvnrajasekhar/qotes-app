@@ -73,7 +73,7 @@ function ResetPasswordForm({ userId, token, onSuccess, onRequestNewLink }: Reset
     <Text
       accessibilityRole="header"
       style={{ color: colors.text }}
-      className="font-display text-[30px] font-bold leading-[34px] tracking-tight"
+      className="font-display text-[30px] font-bold leading-[34px] tracking-normal"
     >
       {text}
     </Text>

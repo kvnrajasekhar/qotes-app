@@ -29,7 +29,7 @@ export function FloatingComposeButton({ onPress }: FloatingComposeButtonProps) {
         width: FAB_SIZE,
         height: FAB_SIZE,
       }}
-      className="min-h-11 min-w-11 absolute bottom-6 right-6 z-50 items-center justify-center rounded-full bg-black active:opacity-85 dark:bg-white"
+      className="min-h-11 min-w-11 absolute bottom-6 right-6 z-50 items-center justify-center rounded-full bg-action active:opacity-85 dark:bg-white"
     >
       <Feather size={24} color={colors.buttonText} strokeWidth={2} />
     </Pressable>

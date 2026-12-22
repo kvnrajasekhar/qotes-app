@@ -85,10 +85,10 @@ export function GlobalFeedScreen({ onCompose, onPressSearch, onPressNotification
   }, [logout]);
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-white dark:bg-black">
+    <SafeAreaView edges={['top']} className="flex-1 bg-page dark:bg-page-dark">
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <View className="w-full max-w-[640px] flex-1 self-center">
-        <View className="border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-black">
+        <View className="border-b border-hairline bg-page dark:border-hairline-dark dark:bg-page-dark">
           <View className="h-14 flex-row items-center justify-between px-4">
             <Pressable
               onPress={() => setIsDrawerOpen(true)}
@@ -108,7 +108,7 @@ export function GlobalFeedScreen({ onCompose, onPressSearch, onPressNotification
               pointerEvents="none"
               className="absolute inset-x-0 flex-row items-center justify-center gap-1"
             >
-              <Text accessibilityRole="header" style={{ fontFamily: fonts.serifBold }} className="text-xl font-semibold text-neutral-900 dark:text-neutral-100">Qotes</Text>
+              <Text accessibilityRole="header" style={{ fontFamily: fonts.serifBold }} className="text-xl font-semibold text-primary dark:text-primary-dark">Qotes</Text>
             </View>
             <View className="flex-row items-center gap-1">
               <Pressable

@@ -83,7 +83,7 @@ export default function TabLayout() {
           title: 'Alerts',
           tabBarIcon: tabIcon(Bell),
           tabBarBadge: unread > 0 ? (unread > 99 ? '99+' : unread) : undefined,
-          tabBarBadgeStyle: { backgroundColor: active, color: background, fontSize: 10, fontWeight: '700' },
+          tabBarBadgeStyle: { backgroundColor: active, color: background, fontSize: 12, fontWeight: '700' },
         }}
       />
       <Tabs.Screen name="profile" options={{ title: 'Me', tabBarIcon: tabIcon(User) }} />

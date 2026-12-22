@@ -16,7 +16,7 @@ export function ProfileTabs({ tabs, value, onChange }: ProfileTabsProps) {
   return (
     <View
       accessibilityRole="tablist"
-      className="flex-row border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-black"
+      className="flex-row border-b border-hairline bg-page dark:border-hairline-dark dark:bg-page-dark"
     >
       {tabs.map((tab) => {
         const selected = tab === value;
@@ -31,8 +31,8 @@ export function ProfileTabs({ tabs, value, onChange }: ProfileTabsProps) {
             <Text
               className={`py-4 text-[15px] ${
                 selected
-                  ? 'font-bold text-neutral-900 dark:text-neutral-100'
-                  : 'font-medium text-neutral-500 dark:text-neutral-400'
+                  ? 'font-bold text-primary dark:text-primary-dark'
+                  : 'font-medium text-muted dark:text-muted-dark'
               }`}
             >
               {LABELS[tab]}

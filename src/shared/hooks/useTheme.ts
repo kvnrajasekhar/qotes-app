@@ -1,3 +1,4 @@
+import { palettes } from '../tokens/designTokens';
 import { useEffect } from 'react';
 import { Platform, useColorScheme as useSystemScheme } from 'react-native';
 import { useColorScheme as useNativeWindScheme } from 'nativewind';
@@ -17,6 +18,8 @@ export interface ThemeColors {
   surface: string;
   text: string;
   textMuted: string;
+  textSecondary: string;
+  hairline: string;
   border: string;
   danger: string;
   buttonBg: string;
@@ -24,28 +27,7 @@ export interface ThemeColors {
 }
 
 /** Monochrome tokens only: black / white / neutral scale, plus one red reserved for errors. */
-export const THEME_COLORS: Record<ResolvedScheme, ThemeColors> = {
-  light: {
-    background: '#FFFFFF',
-    surface: '#F5F5F5',
-    text: '#1A1A1A',
-    textMuted: '#6B6B6B',
-    border: '#8A8A8A',
-    danger: '#B91C1C',
-    buttonBg: '#000000',
-    buttonText: '#FFFFFF',
-  },
-  dark: {
-    background: '#0F0F0F',
-    surface: '#1A1A1A',
-    text: '#F5F5F5',
-    textMuted: '#8C8C8C',
-    border: '#6B6B6B',
-    danger: '#F87171',
-    buttonBg: '#FFFFFF',
-    buttonText: '#000000',
-  },
-};
+export const THEME_COLORS: Record<ResolvedScheme, ThemeColors> = palettes;
 
 export interface UseThemeResult {
   scheme: ResolvedScheme;

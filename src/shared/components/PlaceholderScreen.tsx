@@ -15,7 +15,7 @@ type PlaceholderScreenProps = {
 export function PlaceholderScreen({ title, description, onBack }: PlaceholderScreenProps) {
   const { colors } = useThemeColors('app');
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-white dark:bg-black">
+    <SafeAreaView edges={['top']} className="flex-1 bg-page dark:bg-page-dark">
       <View className="w-full max-w-md flex-1 self-center px-6">
         <View className="h-14 justify-center">
           {onBack ? (
@@ -24,15 +24,15 @@ export function PlaceholderScreen({ title, description, onBack }: PlaceholderScr
             </Pressable>
           ) : null}
         </View>
-        <View className="flex-1 items-center justify-center pb-24">
+        <View className="flex-1 items-center justify-center pb-12">
           <Text
             accessibilityRole="header"
             style={{ fontFamily: fonts.serifBold, fontWeight: '700' }}
-            className="text-center text-[26px] text-neutral-900 dark:text-neutral-100"
+            className="text-center text-[26px] text-primary dark:text-primary-dark"
           >
             {title}
           </Text>
-          <Text className="mt-3 text-center text-[15px] leading-6 text-neutral-600 dark:text-neutral-400">{description}</Text>
+          <Text className="mt-3 text-center text-[15px] leading-6 text-secondary dark:text-secondary-dark">{description}</Text>
         </View>
       </View>
     </SafeAreaView>

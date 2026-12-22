@@ -49,6 +49,7 @@ export function QuoteFeedList({
 
   return (
     <LazyFlatList
+      feed
       data={data}
       renderItem={renderItem}
       keyExtractor={keyExtractor}

@@ -1,3 +1,4 @@
+import { ChevronLeft } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 import { Text } from '../../../shared/components/Typography';
@@ -43,7 +44,7 @@ export function AuthLayout({ children, onBack }: AuthLayoutProps) {
                   accessibilityLabel="Go back"
                   className="min-h-11 min-w-11 h-10 w-10 justify-center active:opacity-70"
                 >
-                  <Text style={{ color: colors.text, fontSize: 32, lineHeight: 36 }}>‹</Text>
+                  <ChevronLeft size={24} color={colors.text} />
                 </Pressable>
               ) : null}
             </View>

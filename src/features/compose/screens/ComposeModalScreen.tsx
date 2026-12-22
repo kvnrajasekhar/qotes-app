@@ -79,7 +79,7 @@ export function ComposeModalScreen({ mode = 'create', quoteId, onDone }: Compose
         <ComposeSkeleton />
       ) : editQuoteQuery.isError ? (
         <View className="items-center gap-3 px-6 py-12">
-          <Text className="text-center text-[14px] text-neutral-600 dark:text-neutral-400">
+          <Text className="text-center text-[14px] text-secondary dark:text-secondary-dark">
             {editQuoteQuery.error.status === 404
               ? 'This quote is no longer available.'
               : editQuoteQuery.error.message}
@@ -90,7 +90,7 @@ export function ComposeModalScreen({ mode = 'create', quoteId, onDone }: Compose
               accessibilityRole="button"
               className="min-h-11 min-w-11 min-h-11 justify-center px-4"
             >
-              <Text className="text-[14px] font-bold text-neutral-900 underline dark:text-neutral-100">
+              <Text className="text-[14px] font-bold text-primary underline dark:text-primary-dark">
                 Try again
               </Text>
             </Pressable>
@@ -98,7 +98,7 @@ export function ComposeModalScreen({ mode = 'create', quoteId, onDone }: Compose
         </View>
       ) : (
         <View className="items-center px-6 py-12">
-          <Text className="text-center text-[14px] text-neutral-600 dark:text-neutral-400">
+          <Text className="text-center text-[14px] text-secondary dark:text-secondary-dark">
             This quote could not be loaded.
           </Text>
         </View>
@@ -132,20 +132,20 @@ export function ComposeModalScreen({ mode = 'create', quoteId, onDone }: Compose
   };
 
   return (
-    <View className="flex-1 bg-white dark:bg-black">
+    <View className="flex-1 bg-page dark:bg-page-dark">
       {discard.dialog}
       {/* Header */}
       <View
         style={{ paddingTop: Platform.OS === 'ios' ? 12 : insets.top }}
-        className="border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-black"
+        className="border-b border-hairline bg-page dark:border-hairline-dark dark:bg-page-dark"
       >
         <View className="h-14 w-full max-w-[640px] flex-row items-center justify-between self-center px-4">
           <Pressable onPress={cancel} hitSlop={8} accessibilityRole="button" className="min-h-11 min-w-11 active:opacity-60">
-            <Text className="text-[16px] text-neutral-900 dark:text-neutral-100">Cancel</Text>
+            <Text className="text-[16px] text-primary dark:text-primary-dark">Cancel</Text>
           </Pressable>
           <Text
             accessibilityRole="header"
-            className="text-[17px] font-bold text-neutral-900 dark:text-neutral-100"
+            className="text-[17px] font-bold text-primary dark:text-primary-dark"
           >
             {isEditing ? 'Edit Quote' : 'New Quote'}
           </Text>
@@ -156,7 +156,7 @@ export function ComposeModalScreen({ mode = 'create', quoteId, onDone }: Compose
             accessibilityLabel={isEditing ? 'Save quote changes' : 'Post quote'}
             accessibilityState={{ disabled: !canPost, busy: isSubmitting }}
             style={{ opacity: canPost ? 1 : 0.35 }}
-            className="min-h-11 min-w-11 h-9 items-center justify-center rounded-full bg-black px-6 active:opacity-80 dark:bg-white"
+            className="min-h-11 min-w-11 h-9 items-center justify-center rounded-full bg-action px-6 active:opacity-80 dark:bg-white"
           >
             <Text className="text-[14px] font-bold text-white dark:text-black">
               {isSubmitting ? (isEditing ? 'Saving…' : 'Posting…') : isEditing ? 'Save' : 'Post'}
@@ -176,7 +176,7 @@ export function ComposeModalScreen({ mode = 'create', quoteId, onDone }: Compose
               {/* Identity */}
               <View className="flex-row items-center gap-3">
                 <UserAvatar username={identity?.username ?? 'you'} size={36} />
-                <Text className="text-[14px] font-semibold text-neutral-900 dark:text-neutral-100">
+                <Text className="text-[14px] font-semibold text-primary dark:text-primary-dark">
                   @{identity?.username ?? 'you'}
                 </Text>
               </View>
@@ -206,7 +206,7 @@ export function ComposeModalScreen({ mode = 'create', quoteId, onDone }: Compose
 
               {/* Author */}
               <View className="gap-2">
-                <Text className="text-[13px] font-semibold text-neutral-900 dark:text-neutral-100">
+                <Text className="text-[13px] font-semibold text-primary dark:text-primary-dark">
                   Author
                 </Text>
                 <TextInput
@@ -229,13 +229,13 @@ export function ComposeModalScreen({ mode = 'create', quoteId, onDone }: Compose
 
               {/* Category */}
               <View className="gap-2">
-                <Text className="text-[13px] font-semibold text-neutral-900 dark:text-neutral-100">
+                <Text className="text-[13px] font-semibold text-primary dark:text-primary-dark">
                   Category
                 </Text>
                 <CategoryChips value={category} onChange={setCategory} />
                 {isEditing && category && !COMPOSE_CATEGORIES.some((item) => item === category) ? (
                   <View className="flex-row items-center justify-between">
-                    <Text className="text-[13px] text-neutral-600 dark:text-neutral-400">
+                    <Text className="text-[13px] text-secondary dark:text-secondary-dark">
                       Current category: {category}
                     </Text>
                     <Pressable

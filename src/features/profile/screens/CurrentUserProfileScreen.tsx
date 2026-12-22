@@ -95,7 +95,7 @@ export function CurrentUserProfileScreen() {
               accessibilityLabel="Edit profile"
               className="min-h-11 min-w-11 h-10 items-center justify-center rounded-full border border-neutral-900 px-6 active:opacity-70 dark:border-neutral-100"
             >
-              <Text className="text-[14px] font-bold text-neutral-900 dark:text-neutral-100">
+              <Text className="text-[14px] font-bold text-primary dark:text-primary-dark">
                 Edit profile
               </Text>
             </Pressable>

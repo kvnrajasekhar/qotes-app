@@ -97,15 +97,15 @@ export function EditProfileScreen({ onDone }: EditProfileScreenProps) {
   const topBar = (
     <View
       style={{ paddingTop: insets.top }}
-      className="border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-black"
+      className="border-b border-hairline bg-page dark:border-hairline-dark dark:bg-page-dark"
     >
       <View className="h-14 w-full max-w-[640px] flex-row items-center justify-between self-center px-4">
         <Pressable onPress={() => discard.cancel(onDone)} hitSlop={8} accessibilityRole="button" className="min-h-11 min-w-11 active:opacity-60">
-          <Text className="text-[16px] text-neutral-900 dark:text-neutral-100">Cancel</Text>
+          <Text className="text-[16px] text-primary dark:text-primary-dark">Cancel</Text>
         </Pressable>
         <Text
           accessibilityRole="header"
-          className="text-[17px] font-bold text-neutral-900 dark:text-neutral-100"
+          className="text-[17px] font-bold text-primary dark:text-primary-dark"
         >
           Edit profile
         </Text>
@@ -119,7 +119,7 @@ export function EditProfileScreen({ onDone }: EditProfileScreenProps) {
         >
           <Text
             style={{ opacity: canSave ? 1 : 0.4 }}
-            className="text-[16px] font-bold text-neutral-900 dark:text-neutral-100"
+            className="text-[16px] font-bold text-primary dark:text-primary-dark"
           >
             {update.isPending ? 'Saving…' : 'Save'}
           </Text>
@@ -129,7 +129,7 @@ export function EditProfileScreen({ onDone }: EditProfileScreenProps) {
   );
   if (loading)
     return (
-      <View className="flex-1 bg-white dark:bg-black">
+      <View className="flex-1 bg-page dark:bg-page-dark">
         {topBar}
         <EditProfileSkeleton />
       </View>
@@ -147,7 +147,7 @@ export function EditProfileScreen({ onDone }: EditProfileScreenProps) {
   }
 
   return (
-    <View className="flex-1 bg-white dark:bg-black">
+    <View className="flex-1 bg-page dark:bg-page-dark">
       {topBar}
       {discard.dialog}
 

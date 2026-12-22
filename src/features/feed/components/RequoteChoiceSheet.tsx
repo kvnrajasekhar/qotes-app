@@ -39,8 +39,8 @@ function Option({ Icon, title, description, disabled, onPress, color }: OptionPr
         <Icon size={22} color={color} strokeWidth={1.9} />
       </View>
       <View className="flex-1">
-        <Text className="text-[16px] font-bold text-neutral-900 dark:text-neutral-100">{title}</Text>
-        <Text className="mt-1 text-[13px] text-neutral-500 dark:text-neutral-400">{description}</Text>
+        <Text className="text-[16px] font-bold text-primary dark:text-primary-dark">{title}</Text>
+        <Text className="mt-1 text-[13px] text-muted dark:text-muted-dark">{description}</Text>
       </View>
     </Pressable>
   );
@@ -72,11 +72,11 @@ export function RequoteChoiceSheet({ quote, onClose }: RequoteChoiceSheetProps) 
 
   return (
     <BottomSheet visible={quote !== null} onClose={onClose} accessibilityLabel="Requote options">
-      <Text accessibilityRole="header" className="px-6 pb-2 pt-2 text-[18px] font-bold text-neutral-900 dark:text-neutral-100">
+      <Text accessibilityRole="header" className="px-6 pb-2 pt-2 text-[18px] font-bold text-primary dark:text-primary-dark">
         Requote
       </Text>
       {already ? (
-        <Text className="px-6 pb-2 text-[13px] text-neutral-500 dark:text-neutral-400">
+        <Text className="px-6 pb-2 text-[13px] text-muted dark:text-muted-dark">
           You&apos;ve already requoted this quote.
         </Text>
       ) : null}

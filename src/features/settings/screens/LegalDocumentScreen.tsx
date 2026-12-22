@@ -102,9 +102,9 @@ export function LegalDocumentScreen({ doc }: { doc: LegalDocKind }) {
   };
 
   return (
-    <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-white dark:bg-black">
+    <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-page dark:bg-page-dark">
       <StatusBar style={isDark ? 'light' : 'dark'} />
-      <View className="border-b border-neutral-200 dark:border-neutral-800">
+      <View className="border-b border-hairline dark:border-hairline-dark">
         <View className="h-14 w-full max-w-[640px] flex-row items-center gap-3 self-center px-2">
           <Pressable
             onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
@@ -142,7 +142,7 @@ export function LegalDocumentScreen({ doc }: { doc: LegalDocKind }) {
           ))}
         </View>
 
-        <View className="mt-8 gap-3 border-t border-neutral-200 pt-6 dark:border-neutral-800">
+        <View className="mt-8 gap-3 border-t border-hairline pt-6 dark:border-hairline-dark">
           {externalUrl ? (
             <Pressable
               onPress={() => void handleOpenExternal()}

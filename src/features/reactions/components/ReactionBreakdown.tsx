@@ -33,14 +33,14 @@ export function ReactionBreakdown({ reactions, userReaction }: ReactionBreakdown
           >
             <View className="flex-row items-center">
               <Icon size={18} color={tint} strokeWidth={2} />
-              <Text className={`ml-2 flex-1 text-[15px] text-neutral-900 dark:text-neutral-100 ${mine ? 'font-bold' : 'font-semibold'}`}>
+              <Text className={`ml-2 flex-1 text-[15px] text-primary dark:text-primary-dark ${mine ? 'font-bold' : 'font-semibold'}`}>
                 {label}
-                {mine ? <Text className="text-[12px] font-medium text-neutral-500 dark:text-neutral-400">{'  \u00B7 You'}</Text> : null}
+                {mine ? <Text className="text-[12px] font-medium text-muted dark:text-muted-dark">{'  \u00B7 You'}</Text> : null}
               </Text>
-              <Text style={{ fontVariant: ['tabular-nums'] }} className="w-10 text-right text-[14px] font-semibold text-neutral-900 dark:text-neutral-100">
+              <Text style={{ fontVariant: ['tabular-nums'] }} className="w-10 text-right text-[14px] font-semibold text-primary dark:text-primary-dark">
                 {formatCount(count)}
               </Text>
-              <Text style={{ fontVariant: ['tabular-nums'] }} className="w-12 text-right text-[13px] text-neutral-500 dark:text-neutral-400">
+              <Text style={{ fontVariant: ['tabular-nums'] }} className="w-12 text-right text-[13px] text-muted dark:text-muted-dark">
                 {percent}%
               </Text>
             </View>

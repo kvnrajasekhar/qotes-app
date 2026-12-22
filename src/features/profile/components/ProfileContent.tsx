@@ -99,22 +99,22 @@ export function ProfileContent({ profile, top, header, notice, tabs, onRefreshPr
     if (stream.isError && stream.quotes.length === 0) {
       return (
         <View className="items-center px-8 py-12">
-          <Text className="text-center text-[14px] text-neutral-600 dark:text-neutral-400">
+          <Text className="text-center text-[14px] text-secondary dark:text-secondary-dark">
             {stream.error instanceof Error ? stream.error.message : 'Could not load quotes.'}
           </Text>
-          <Text
+          <Pressable accessibilityRole="button" accessibilityLabel="Retry profile quotes"
             onPress={() => void stream.refetch()}
-            className="mt-3 text-[14px] font-bold text-neutral-900 underline dark:text-neutral-100"
+            className="mt-3 min-h-11 min-w-11 justify-center"
           >
-            Try again
-          </Text>
+            <Text className="text-label font-semibold text-primary dark:text-primary-dark">Try again</Text>
+          </Pressable>
         </View>
       );
     }
     if (stream.quotes.length === 0) {
       return (
         <View className="items-center px-8 py-12">
-          <Text className="text-center text-[15px] leading-6 text-neutral-600 dark:text-neutral-400">
+          <Text className="text-center text-[15px] leading-6 text-secondary dark:text-secondary-dark">
             {emptyCopy(tab, profile)}
           </Text>
         </View>
@@ -131,13 +131,16 @@ export function ProfileContent({ profile, top, header, notice, tabs, onRefreshPr
   })();
 
   return (
-    <View className="flex-1 bg-white dark:bg-black">
+    <View className="flex-1 bg-page dark:bg-page-dark">
       <StatusBar style="light" />
       {interactions.sheets}
       {top}
       {notice}
       <View className="w-full max-w-[640px] flex-1 self-center">
         <FlatList
+          role="feed"
+          accessibilityLabel="Profile quotes"
+          accessibilityState={{ busy: stream.isFetching }}
           data={rows}
           renderItem={renderItem}
           keyExtractor={keyExtractor}

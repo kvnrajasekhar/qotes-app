@@ -47,12 +47,14 @@ function QuoteCardBase({
   return (
     <View
       testID={`quote-card-${quote._id}`}
-      className="w-full max-w-[640px] self-center border-b border-neutral-200 bg-white px-4 pb-3 pt-4 md:px-6 md:py-6 dark:border-neutral-800 dark:bg-black"
+      role="article"
+      accessibilityLabel={`${quote.author}, quote posted by ${quote.creator.username}, ${time}`}
+      className="w-full max-w-[640px] self-center border-b border-hairline bg-page px-4 pb-3 pt-4 md:px-6 md:py-6 dark:border-hairline-dark dark:bg-page-dark"
     >
       {requotedBy ? (
         <View className="mb-2 flex-row items-center gap-2" accessibilityLabel={`Requoted by ${requotedBy}`}>
           <Repeat2 size={14} color={colors.textMuted} />
-          <Text className="text-[12px] font-medium text-neutral-500 dark:text-neutral-400">@{requotedBy} requoted</Text>
+          <Text className="text-[12px] font-medium text-muted dark:text-muted-dark">@{requotedBy} requoted</Text>
         </View>
       ) : null}
 
@@ -65,10 +67,10 @@ function QuoteCardBase({
           className="min-h-11 min-w-11 min-h-11 min-w-0 flex-1 flex-row items-center gap-3 active:opacity-70"
         >
           <MonogramAvatar username={quote.creator.username} avatarUrl={quote.creator.avatarUrl} size={40} />
-          <Text numberOfLines={1} className="shrink text-[14px] font-semibold text-neutral-900 dark:text-neutral-100">
+          <Text numberOfLines={1} className="shrink text-[14px] font-semibold text-primary dark:text-primary-dark">
             @{quote.creator.username}
           </Text>
-          {time ? <Text className="text-[13px] text-neutral-500 dark:text-neutral-400">· {time}</Text> : null}
+          {time ? <Text className="text-[13px] text-muted dark:text-muted-dark">· {time}</Text> : null}
         </Pressable>
         <Pressable
           onPress={() => onPressMore?.(quote)}
@@ -91,11 +93,11 @@ function QuoteCardBase({
         <Text
           maxFontSizeMultiplier={1.6}
           style={{ fontFamily: fonts.serif }}
-          className="mt-3 text-lg leading-7 md:text-xl md:leading-8 text-neutral-900 dark:text-neutral-100"
+          className="mt-3 text-quote-feed md:text-quote-feed-wide text-primary dark:text-primary-dark"
         >
           {`\u201C${quote.text}\u201D`}
         </Text>
-        <Text className="mt-2 text-sm font-medium text-neutral-600 dark:text-neutral-400">
+        <Text className="mt-2 text-sm font-medium text-secondary dark:text-secondary-dark">
           {`\u2014 ${quote.author}`}
         </Text>
       </Pressable>
@@ -105,16 +107,16 @@ function QuoteCardBase({
         <View className="mt-3 flex-row flex-wrap items-center gap-2">
           {quote.category ? (
             <View className="rounded-full bg-neutral-100 px-3 py-1 dark:bg-neutral-900">
-              <Text className="text-xs text-neutral-600 dark:text-neutral-400">{quote.category}</Text>
+              <Text className="text-xs text-secondary dark:text-secondary-dark">{quote.category}</Text>
             </View>
           ) : null}
           {visibleTags.map((tag) => (
-            <View key={tag} className="rounded-full border border-neutral-200 px-3 py-1 dark:border-neutral-800">
-              <Text className="text-xs text-neutral-500 dark:text-neutral-400">{tag}</Text>
+            <View key={tag} className="rounded-full border border-hairline px-3 py-1 dark:border-hairline-dark">
+              <Text className="text-xs text-muted dark:text-muted-dark">{tag}</Text>
             </View>
           ))}
           {hiddenTags > 0 ? (
-            <Text className="text-xs text-neutral-500 dark:text-neutral-400">+{hiddenTags}</Text>
+            <Text className="text-xs text-muted dark:text-muted-dark">+{hiddenTags}</Text>
           ) : null}
         </View>
       )}

@@ -60,7 +60,7 @@ export function ProfileHeader({ profile, action, badge, onPressFollowers, onPres
     <View>
 <View className="px-4 py-6">
         <View className="flex-row flex-wrap items-center justify-between gap-4">
-          <View className="rounded-full border-4 border-white bg-white dark:border-black dark:bg-black">
+          <View className="rounded-full border-4 border-white bg-page dark:border-black dark:bg-page-dark">
             <UserAvatar
               username={profile.username}
               displayName={profile.displayName}
@@ -74,28 +74,28 @@ export function ProfileHeader({ profile, action, badge, onPressFollowers, onPres
         <Text
           numberOfLines={2}
           style={{ fontFamily: fonts.serifBold, fontWeight: '700' }}
-          className="mt-3 text-[24px] text-neutral-900 dark:text-neutral-100"
+          className="mt-3 text-[24px] text-primary dark:text-primary-dark"
         >
           {profile.displayName}
         </Text>
 
         <View className="mt-1 flex-row items-center gap-2">
-          <Text className="text-[14px] text-neutral-500 dark:text-neutral-400">@{profile.username}</Text>
+          <Text className="text-[14px] text-muted dark:text-muted-dark">@{profile.username}</Text>
           {badge ? (
             <View className="rounded-md bg-neutral-100 px-2 py-1 dark:bg-neutral-900">
-              <Text className="text-[12px] font-semibold text-neutral-600 dark:text-neutral-400">{badge}</Text>
+              <Text className="text-[12px] font-semibold text-secondary dark:text-secondary-dark">{badge}</Text>
             </View>
           ) : null}
         </View>
 
         {profile.bio ? (
-          <Text className="mt-3 text-[15px] leading-6 text-neutral-900 dark:text-neutral-100">{profile.bio}</Text>
+          <Text className="mt-3 text-[15px] leading-6 text-primary dark:text-primary-dark">{profile.bio}</Text>
         ) : null}
 
         {joined ? (
           <View className="mt-3 flex-row items-center gap-2">
             <Calendar size={14} color={colors.textMuted} />
-            <Text className="text-[13px] text-neutral-500 dark:text-neutral-400">{joined}</Text>
+            <Text className="text-[13px] text-muted dark:text-muted-dark">{joined}</Text>
           </View>
         ) : null}
 

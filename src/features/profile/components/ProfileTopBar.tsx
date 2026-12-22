@@ -1,4 +1,4 @@
-import { MoreHorizontal } from 'lucide-react-native';
+import { ChevronLeft, MoreHorizontal } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 import { Text } from '../../../shared/components/Typography';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -23,7 +23,7 @@ export function ProfileTopBar({ title, onBack, onMore }: ProfileTopBarProps) {
             accessibilityLabel="Go back"
             className="min-h-11 min-w-11 absolute left-3 h-9 w-9 items-center justify-center rounded-full bg-black/50 active:opacity-70"
           >
-            <Text style={{ color: '#FFFFFF', fontSize: 26, lineHeight: 30 }}>‹</Text>
+            <ChevronLeft size={24} color="#FFFFFF" />
           </Pressable>
         ) : null}
         <Text numberOfLines={1} accessibilityRole="header" className="text-[16px] font-bold text-white">

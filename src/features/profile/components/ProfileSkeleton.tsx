@@ -6,7 +6,7 @@ import { SkeletonBlock as Block, SkeletonRegion } from '../../../shared/componen
 
 export function ProfileSkeleton({ top }: { top: ReactNode }) {
   return (
-    <View className="flex-1 bg-white dark:bg-black">
+    <View className="flex-1 bg-page dark:bg-page-dark">
       <StatusBar style="light" />
       {top}
       <ScrollView showsVerticalScrollIndicator={false} className="w-full max-w-[640px] flex-1 self-center">
@@ -28,7 +28,7 @@ export function ProfileSkeleton({ top }: { top: ReactNode }) {
               ))}
             </View>
           </View>
-          <View className="flex-row justify-around border-y border-neutral-200 py-4 dark:border-neutral-800">
+          <View className="flex-row justify-around border-y border-hairline py-4 dark:border-hairline-dark">
             <Block width={64} />
             <Block width={64} />
           </View>

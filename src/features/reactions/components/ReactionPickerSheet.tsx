@@ -31,19 +31,19 @@ export function ReactionPickerSheet({ quoteId, onClose }: ReactionPickerSheetPro
 
   return (
     <BottomSheet visible={quoteId !== null} onClose={onClose} accessibilityLabel="Choose a reaction">
-          {query.isLoading && <Text accessibilityLiveRegion="polite" className="px-6 py-4 text-neutral-600 dark:text-neutral-400">Loading reactions…</Text>}
+          {query.isLoading && <Text accessibilityLiveRegion="polite" className="px-6 py-4 text-secondary dark:text-secondary-dark">Loading reactions…</Text>}
           {query.error && <View className="px-6 py-4">
             <Text accessibilityRole="alert" className="text-red-700 dark:text-red-400">{query.error.message}</Text>
             <Pressable accessibilityRole="button" className="min-h-11 min-w-11 justify-center" onPress={() => void query.refetch()}>
-              <Text className="text-neutral-900 dark:text-neutral-100">Retry</Text>
+              <Text className="text-primary dark:text-primary-dark">Retry</Text>
             </Pressable>
           </View>}
           <View className="flex-row items-center justify-between px-6 pb-2 pt-2">
             <View className="flex-1">
-              <Text accessibilityRole="header" className="text-[18px] font-bold text-neutral-900 dark:text-neutral-100">
+              <Text accessibilityRole="header" className="text-[18px] font-bold text-primary dark:text-primary-dark">
                 How did this land?
               </Text>
-              <Text className="mt-1 text-[13px] text-neutral-500 dark:text-neutral-400">
+              <Text className="mt-1 text-[13px] text-muted dark:text-muted-dark">
                 One reaction per quote. Tap again to remove it.
               </Text>
             </View>
@@ -82,12 +82,12 @@ export function ReactionPickerSheet({ quoteId, onClose }: ReactionPickerSheetPro
                   <Text style={{ color: tint }} className="text-[16px] font-bold">
                     {label}
                   </Text>
-                  <Text className="text-[13px] text-neutral-500 dark:text-neutral-400">{hint}</Text>
+                  <Text className="text-[13px] text-muted dark:text-muted-dark">{hint}</Text>
                 </View>
                 {selected ? <Check size={20} color={tint} strokeWidth={2.6} /> : null}
                 <Text
                   style={{ fontVariant: ['tabular-nums'] }}
-                  className="min-w-[36px] text-right text-[14px] font-medium text-neutral-600 dark:text-neutral-400"
+                  className="min-w-[36px] text-right text-[14px] font-medium text-secondary dark:text-secondary-dark"
                 >
                   {formatCount(count)}
                 </Text>

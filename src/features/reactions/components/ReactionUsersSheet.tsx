@@ -63,14 +63,14 @@ export function ReactionUsersSheet({ quoteId, reactions, onClose }: ReactionUser
         onPress={() => openProfile(item.username)}
         accessibilityRole="button"
         accessibilityLabel={`@${item.username} reacted ${meta.label}`}
-        className="min-h-11 min-w-11 flex-row items-center gap-3 border-b border-neutral-200 px-6 py-3 active:bg-neutral-100 dark:border-neutral-800 dark:active:bg-neutral-900"
+        className="min-h-11 min-w-11 flex-row items-center gap-3 border-b border-hairline px-6 py-3 active:bg-neutral-100 dark:border-hairline-dark dark:active:bg-neutral-900"
       >
         <MonogramAvatar username={item.username} avatarUrl={item.avatarUrl} size={44} />
         <View className="flex-1">
-          <Text numberOfLines={1} className="text-[15px] font-bold text-neutral-900 dark:text-neutral-100">
+          <Text numberOfLines={1} className="text-[15px] font-bold text-primary dark:text-primary-dark">
             @{item.username}
           </Text>
-          {time ? <Text className="mt-1 text-[13px] text-neutral-500 dark:text-neutral-400">{time}</Text> : null}
+          {time ? <Text className="mt-1 text-[13px] text-muted dark:text-muted-dark">{time}</Text> : null}
         </View>
         <meta.Icon size={18} color={tint} strokeWidth={2} />
         <Text style={{ color: tint }} className="min-w-[84px] text-right text-[13px] font-bold">
@@ -83,7 +83,7 @@ export function ReactionUsersSheet({ quoteId, reactions, onClose }: ReactionUser
   return (
     <BottomSheet visible={open} onClose={onClose} heightRatio={0.72} accessibilityLabel="Reactions">
       <View className="flex-row items-center justify-between px-6 pb-2 pt-2">
-        <Text accessibilityRole="header" className="text-[18px] font-bold text-neutral-900 dark:text-neutral-100">
+        <Text accessibilityRole="header" className="text-[18px] font-bold text-primary dark:text-primary-dark">
           Reactions
         </Text>
         <Pressable
@@ -114,12 +114,12 @@ export function ReactionUsersSheet({ quoteId, reactions, onClose }: ReactionUser
               accessibilityRole="tab"
               accessibilityState={{ selected }}
               className={`min-h-11 min-w-11 ${`rounded-full px-4 py-2 active:opacity-80 ${
-                selected ? 'bg-black dark:bg-white' : 'bg-neutral-100 dark:bg-neutral-900'
+                selected ? 'bg-action dark:bg-white' : 'bg-neutral-100 dark:bg-neutral-900'
               }`}`}
             >
               <Text
                 className={`text-[13px] font-semibold ${
-                  selected ? 'text-white dark:text-black' : 'text-neutral-600 dark:text-neutral-400'
+                  selected ? 'text-white dark:text-black' : 'text-secondary dark:text-secondary-dark'
                 }`}
               >
                 {pill.label}
@@ -146,7 +146,7 @@ export function ReactionUsersSheet({ quoteId, reactions, onClose }: ReactionUser
         bottomPadding={16}
         empty={
           <View className="items-center px-8 py-12">
-            <Text className="text-center text-[14px] text-neutral-500 dark:text-neutral-400">
+            <Text className="text-center text-[14px] text-muted dark:text-muted-dark">
               No reactions here yet.
             </Text>
           </View>

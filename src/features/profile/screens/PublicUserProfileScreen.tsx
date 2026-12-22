@@ -177,7 +177,7 @@ export function PublicUserProfileScreen({ username, onReport, onBlock }: PublicU
       accessibilityLabel="Edit profile"
       className="min-h-11 min-w-11 h-10 items-center justify-center rounded-full border border-neutral-900 px-6 active:opacity-70 dark:border-neutral-100"
     >
-      <Text className="text-[14px] font-bold text-neutral-900 dark:text-neutral-100">Edit profile</Text>
+      <Text className="text-[14px] font-bold text-primary dark:text-primary-dark">Edit profile</Text>
     </Pressable>
   ) : profile.isBlocked ? (
     <Pressable
@@ -189,7 +189,7 @@ export function PublicUserProfileScreen({ username, onReport, onBlock }: PublicU
       accessibilityLabel={`Unblock @${profile.username}`}
       className="min-h-11 min-w-11 h-10 items-center justify-center rounded-full border border-neutral-400 px-6 active:opacity-70 dark:border-neutral-600"
     >
-      <Text className="text-[14px] font-bold text-neutral-700 dark:text-neutral-300">Blocked</Text>
+      <Text className="text-[14px] font-bold text-secondary dark:text-secondary-dark">Blocked</Text>
     </Pressable>
   ) : (
     <FollowButton
@@ -203,13 +203,13 @@ export function PublicUserProfileScreen({ username, onReport, onBlock }: PublicU
   return (
     <>
       <ProfileContent
-        notice={isError && <View className="gap-2 bg-white px-4 py-3 dark:bg-black">
-        <Text accessibilityRole="alert" className="text-sm text-neutral-700 dark:text-neutral-300">
+        notice={isError && <View className="gap-2 bg-page px-4 py-3 dark:bg-page-dark">
+        <Text accessibilityRole="alert" className="text-sm text-secondary dark:text-secondary-dark">
           {error?.message ?? 'Could not refresh this profile.'} Showing the last loaded profile.
         </Text>
         <Pressable accessibilityRole="button" accessibilityLabel="Retry profile refresh"
           onPress={() => void refetch()} className="min-h-11 min-w-11 justify-center">
-          <Text className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">Retry</Text>
+          <Text className="text-sm font-semibold text-primary dark:text-primary-dark">Retry</Text>
         </Pressable>
         </View>}
         profile={profile}
@@ -260,7 +260,7 @@ export function PublicUserProfileScreen({ username, onReport, onBlock }: PublicU
         <View className="px-4 pb-4">
           {menuActions.map((action) => (
             <Pressable key={action.text} onPress={action.onPress} accessibilityRole="button" className="min-h-11 min-w-11 min-h-11 justify-center py-3">
-              <Text className="text-base text-neutral-900 dark:text-neutral-100">{action.text}</Text>
+              <Text className="text-base text-primary dark:text-primary-dark">{action.text}</Text>
             </Pressable>
           ))}
         </View>

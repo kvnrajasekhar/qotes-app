@@ -11,7 +11,7 @@ export function ComposeSkeleton({ echo = false }: { echo?: boolean }) {
         </View>
         <Block height={160} />
         {echo ? (
-          <View className="gap-3 border border-neutral-200 p-4 dark:border-neutral-800">
+          <View className="gap-3 border border-hairline p-4 dark:border-hairline-dark">
             <Block />
             <Block width="80%" />
             <Block width={96} height={12} />

@@ -6,7 +6,7 @@ export function CommentSkeleton({ count = 3 }: { count?: number }) {
   return (
     <SkeletonRegion label="Loading comments">
       {Array.from({ length: count }, (_, i) => (
-        <View key={i} className="flex-row gap-3 border-b border-neutral-200 p-4 dark:border-neutral-800">
+        <View key={i} className="flex-row gap-3 border-b border-hairline p-4 dark:border-hairline-dark">
           <Block width={32} height={32} circle />
           <View className="flex-1 gap-3">
             <Block width="45%" height={12} />
@@ -22,7 +22,7 @@ export function CommentSkeleton({ count = 3 }: { count?: number }) {
 
 export function QuoteDetailSkeleton({ top }: { top: ReactNode }) {
   return (
-    <View className="flex-1 bg-white dark:bg-black">
+    <View className="flex-1 bg-page dark:bg-page-dark">
       {top}
       <ScrollView showsVerticalScrollIndicator={false} className="w-full max-w-[640px] flex-1 self-center">
         <SkeletonRegion label="Loading quote details">
@@ -42,7 +42,7 @@ export function QuoteDetailSkeleton({ top }: { top: ReactNode }) {
               ))}
             </View>
           </View>
-          <View className="flex-row justify-around border-y border-neutral-200 py-4 dark:border-neutral-800">
+          <View className="flex-row justify-around border-y border-hairline py-4 dark:border-hairline-dark">
             <Block width={80} />
             <Block width={80} />
           </View>

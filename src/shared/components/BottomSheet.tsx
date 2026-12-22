@@ -19,7 +19,7 @@ export function BottomSheet({ visible, onClose, children, heightRatio, accessibi
           style={{ width: '100%', maxWidth: 640, alignSelf: 'center', maxHeight: height * 0.85,
             height: heightRatio ? height * Math.min(heightRatio, 0.85) : undefined,
             paddingBottom: desktop ? 16 : insets.bottom + 16 }}
-          className="rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-black">
+          className="rounded-xl border border-hairline bg-page dark:border-hairline-dark dark:bg-page-dark">
           {heightRatio ? <View className="flex-1">{children}</View> :
             <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: 16 }}>{children}</ScrollView>}
         </View>

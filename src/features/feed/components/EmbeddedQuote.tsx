@@ -25,19 +25,19 @@ export function EmbeddedQuote({ quote, onPress }: EmbeddedQuoteProps) {
     >
       <View className="flex-row items-center gap-2">
         <MonogramAvatar username={quote.creator.username} avatarUrl={quote.creator.avatarUrl} size={20} />
-        <Text numberOfLines={1} className="shrink text-[13px] font-semibold text-neutral-900 dark:text-neutral-100">
+        <Text numberOfLines={1} className="shrink text-[13px] font-semibold text-primary dark:text-primary-dark">
           @{quote.creator.username}
         </Text>
-        {time ? <Text className="text-[12px] text-neutral-500 dark:text-neutral-400">· {time}</Text> : null}
+        {time ? <Text className="text-[12px] text-muted dark:text-muted-dark">· {time}</Text> : null}
       </View>
       <Text
         maxFontSizeMultiplier={1.6}
           style={{ fontFamily: fonts.serif }}
-        className="mt-2 text-[16px] leading-[26px] md:text-[17px] md:leading-7 text-neutral-900 dark:text-neutral-100"
+        className="mt-2 text-quote-compact md:text-quote-compact-wide text-primary dark:text-primary-dark"
       >
         {`\u201C${quote.text}\u201D`}
       </Text>
-      <Text className="mt-2 text-[13px] font-medium text-neutral-600 dark:text-neutral-400">
+      <Text className="mt-2 text-[13px] font-medium text-secondary dark:text-secondary-dark">
         {`\u2014 ${quote.author}`}
       </Text>
     </Pressable>

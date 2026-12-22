@@ -90,7 +90,7 @@ export function ActivityScreen() {
             )
           }
           renderItem={({ item }) => (
-            <View className="flex-row items-center border-b border-neutral-200 px-4 py-4 dark:border-neutral-800">
+            <View className="flex-row items-center border-b border-hairline px-4 py-4 dark:border-hairline-dark">
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={(item.isRead ? '' : 'Unread. ') + item.message}

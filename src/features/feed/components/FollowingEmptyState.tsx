@@ -22,18 +22,18 @@ export function FollowingEmptyState({ errorMessage, onRetry }: FollowingEmptySta
         >
           {'\u201C'}
         </Text>
-        <Text accessibilityRole="header" className="mt-1 text-[20px] font-bold text-neutral-900 dark:text-neutral-100">
+        <Text accessibilityRole="header" className="mt-1 text-[20px] font-bold text-primary dark:text-primary-dark">
           Your feed is quiet
         </Text>
-        <Text className="mt-2 text-center text-[15px] text-neutral-600 dark:text-neutral-400">
+        <Text className="mt-2 text-center text-[15px] text-secondary dark:text-secondary-dark">
           Follow writers to see their quotes here.
         </Text>
         {errorMessage ? (
           <View className="mt-4 items-center gap-2">
-            <Text className="text-center text-[13px] text-neutral-500 dark:text-neutral-400">{errorMessage}</Text>
+            <Text className="text-center text-[13px] text-muted dark:text-muted-dark">{errorMessage}</Text>
             {onRetry ? (
               <Pressable className="min-h-11 min-w-11" onPress={onRetry} accessibilityRole="button" hitSlop={8}>
-                <Text className="text-[14px] font-bold text-neutral-900 underline dark:text-neutral-100">Try again</Text>
+                <Text className="text-[14px] font-bold text-primary underline dark:text-primary-dark">Try again</Text>
               </Pressable>
             ) : null}
           </View>

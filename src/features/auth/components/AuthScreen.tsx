@@ -208,7 +208,7 @@ export default function AuthScreen({
       hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
       accessibilityRole="button"
       accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
-      className="min-h-11 min-w-11 rounded-lg bg-transparent px-2 py-1 active:opacity-70 dark:bg-black"
+      className="min-h-11 min-w-11 rounded-lg bg-transparent px-2 py-1 active:opacity-70 dark:bg-page-dark"
     >
       <Text className="text-[13px] font-semibold text-slate-700 dark:text-white">
         {showPassword ? 'Hide' : 'Show'}
@@ -258,7 +258,7 @@ export default function AuthScreen({
             <View className="gap-2">
               <Text
                 accessibilityRole="header"
-                className="font-display text-[30px] leading-[34px] tracking-tight text-ink dark:text-mist"
+                className="font-display text-[30px] leading-[34px] tracking-normal text-ink dark:text-mist"
               >
                 {copy.title}
               </Text>
@@ -488,7 +488,7 @@ export default function AuthScreen({
 /* ---------- small local pieces ---------- */
 
 function Wordmark({ size = 72 }: { size?: number }) {
-  return <Text accessibilityRole="header" style={{ fontFamily: fonts.serifBold, fontSize: Math.min(size, 48), lineHeight: 64 }} className="text-neutral-900 dark:text-neutral-100">{APP_NAME}</Text>;
+  return <Text accessibilityRole="header" style={{ fontFamily: fonts.serifBold, fontSize: Math.min(size, 48), lineHeight: 64 }} className="text-primary dark:text-primary-dark">{APP_NAME}</Text>;
 }
 
 function StrengthMeter({ score, label, dark }: { score: number; label: string; dark: boolean }) {

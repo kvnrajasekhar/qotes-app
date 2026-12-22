@@ -77,7 +77,7 @@ export function SearchScreen() {
   return (
     <SafeAreaView edges={['top', 'bottom']} style={{ backgroundColor: colors.background }} className="flex-1">
       <View className="w-full max-w-[640px] flex-1 self-center">
-        <View className="flex-row items-center gap-2 border-b border-neutral-200 px-4 py-2 dark:border-neutral-800">
+        <View className="flex-row items-center gap-2 border-b border-hairline px-4 py-2 dark:border-hairline-dark">
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Go back"
@@ -117,7 +117,7 @@ export function SearchScreen() {
         </View>
         <View
           accessibilityRole="tablist"
-          className="flex-row border-b border-neutral-200 dark:border-neutral-800"
+          className="flex-row border-b border-hairline dark:border-hairline-dark"
         >
           {TABS.map((tab) => (
             <Pressable
@@ -163,7 +163,7 @@ export function SearchScreen() {
                       params: { username: item.user.username },
                     })
                   }
-                  className="min-h-11 min-w-11 min-h-11 flex-row items-center gap-3 border-b border-neutral-200 px-4 py-4 dark:border-neutral-800"
+                  className="min-h-11 min-w-11 min-h-11 flex-row items-center gap-3 border-b border-hairline px-4 py-4 dark:border-hairline-dark"
                 >
                   <MonogramAvatar username={item.user.username} avatarUrl={item.user.avatarUrl} size={40} />
                   <View className="min-w-0 flex-1">
@@ -183,7 +183,7 @@ export function SearchScreen() {
                   setQ('#' + item.tag.tag);
                   setType('quotes');
                 }}
-                className="min-h-11 min-w-11 min-h-11 border-b border-neutral-200 px-4 py-4 dark:border-neutral-800"
+                className="min-h-11 min-w-11 min-h-11 border-b border-hairline px-4 py-4 dark:border-hairline-dark"
               >
                 <Text style={{ color: colors.text }} className="font-semibold">
                   #{item.tag.tag}

@@ -28,7 +28,7 @@ function MonogramAvatarBase({ username, displayName, avatarUrl, size = 40 }: Mon
   }
   return (
     <View style={box} className="items-center justify-center bg-neutral-200 dark:bg-neutral-800">
-      <Text style={{ fontSize: size * 0.4 }} className="font-semibold text-neutral-700 dark:text-neutral-300">
+      <Text style={{ fontSize: size * 0.4 }} className="font-semibold text-secondary dark:text-secondary-dark">
         {letter}
       </Text>
     </View>

@@ -16,7 +16,7 @@ export function FollowingFeedScreen() {
   const interactions = useQuoteInteractions();
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-white dark:bg-black">
+    <SafeAreaView edges={['top']} className="flex-1 bg-page dark:bg-page-dark">
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <View className="w-full max-w-[640px] flex-1 self-center">
         <ScreenTitleBar title="Following" />

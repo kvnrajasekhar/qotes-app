@@ -22,7 +22,7 @@ function stateOf(user: FollowListUser): FollowState {
 
 function UserListItemBase({ user, isSelf, onPress, onToggleFollow, pending = false }: UserListItemProps) {
   return (
-    <View className="w-full max-w-[640px] flex-row items-center gap-3 self-center border-b border-neutral-200 px-4 py-3 dark:border-neutral-800">
+    <View className="w-full max-w-[640px] flex-row items-center gap-3 self-center border-b border-hairline px-4 py-3 dark:border-hairline-dark">
       <Pressable
         onPress={() => onPress(user)}
         accessibilityRole="button"
@@ -31,11 +31,11 @@ function UserListItemBase({ user, isSelf, onPress, onToggleFollow, pending = fal
       >
         <UserAvatar username={user.username} displayName={user.displayName} avatarUrl={user.avatarUrl} size={44} />
         <View className="flex-1">
-          <Text numberOfLines={1} className="text-[15px] font-bold text-neutral-900 dark:text-neutral-100">
+          <Text numberOfLines={1} className="text-[15px] font-bold text-primary dark:text-primary-dark">
             @{user.username}
           </Text>
           {user.displayName !== user.username ? (
-            <Text numberOfLines={1} className="mt-1 text-[13px] text-neutral-500 dark:text-neutral-400">
+            <Text numberOfLines={1} className="mt-1 text-[13px] text-muted dark:text-muted-dark">
               {user.displayName}
             </Text>
           ) : null}

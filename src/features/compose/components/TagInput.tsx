@@ -35,8 +35,8 @@ export function TagInput({ tags, onChange }: TagInputProps) {
   return (
     <View className="gap-3">
       <View className="flex-row items-center justify-between">
-        <Text className="text-[13px] font-semibold text-neutral-900 dark:text-neutral-100">Tags</Text>
-        <Text style={{ fontVariant: ['tabular-nums'] }} className="text-[12px] text-neutral-500 dark:text-neutral-400">
+        <Text className="text-[13px] font-semibold text-primary dark:text-primary-dark">Tags</Text>
+        <Text style={{ fontVariant: ['tabular-nums'] }} className="text-[12px] text-muted dark:text-muted-dark">
           {tags.length} / {MAX_TAGS}
         </Text>
       </View>
@@ -51,7 +51,7 @@ export function TagInput({ tags, onChange }: TagInputProps) {
               accessibilityLabel={`Remove tag ${tag}`}
               className="min-h-11 min-w-11 flex-row items-center gap-2 rounded-full bg-neutral-100 py-2 pl-3 pr-3 active:opacity-70 dark:bg-neutral-900"
             >
-              <Text className="text-[13px] text-neutral-700 dark:text-neutral-300">#{tag}</Text>
+              <Text className="text-[13px] text-secondary dark:text-secondary-dark">#{tag}</Text>
               <X size={13} color={colors.textMuted} strokeWidth={2.4} />
             </Pressable>
           ))}

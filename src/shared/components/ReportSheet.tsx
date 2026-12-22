@@ -65,7 +65,7 @@ export function ReportSheet({ target, onClose, onSubmit }: ReportSheetProps) {
     <BottomSheet visible={target !== null} onClose={onClose} accessibilityLabel={title}>
       {target ? (
         <View className="px-4 pb-4">
-          <View className="min-h-12 flex-row items-center justify-between border-b border-neutral-200 dark:border-neutral-800">
+          <View className="min-h-12 flex-row items-center justify-between border-b border-hairline dark:border-hairline-dark">
             <Text accessibilityRole="header" style={{ color: colors.text }} className="text-[17px] font-bold">
               {submitted ? 'Report submitted' : title}
             </Text>

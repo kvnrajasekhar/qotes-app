@@ -1,7 +1,7 @@
 import { QuoteDetailSkeleton, CommentSkeleton } from '../components/QuoteDetailSkeleton';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { MoreHorizontal } from 'lucide-react-native';
+import { ChevronLeft, MoreHorizontal } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, View, type ListRenderItem } from 'react-native';
 import { Text } from '../../../shared/components/Typography';
@@ -37,7 +37,7 @@ function DetailTabs({ value, onChange }: { value: DetailTab; onChange: (tab: Det
   return (
     <View
       accessibilityRole="tablist"
-      className="flex-row border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-black"
+      className="flex-row border-b border-hairline bg-page dark:border-hairline-dark dark:bg-page-dark"
     >
       {(Object.keys(TAB_LABELS) as DetailTab[]).map((tab) => {
         const selected = tab === value;
@@ -52,8 +52,8 @@ function DetailTabs({ value, onChange }: { value: DetailTab; onChange: (tab: Det
             <Text
               className={`py-4 text-[15px] ${
                 selected
-                  ? 'font-bold text-neutral-900 dark:text-neutral-100'
-                  : 'font-medium text-neutral-500 dark:text-neutral-400'
+                  ? 'font-bold text-primary dark:text-primary-dark'
+                  : 'font-medium text-muted dark:text-muted-dark'
               }`}
             >
               {TAB_LABELS[tab]}
@@ -90,21 +90,21 @@ function QuoteHero({ quote, onPressUser, onPressParent }: QuoteHeroProps) {
           className="min-h-11 min-w-11 flex-row items-center gap-3 active:opacity-70"
         >
           <MonogramAvatar username={quote.creator.username} avatarUrl={quote.creator.avatarUrl} size={36} />
-          <Text className="text-[14px] font-semibold text-neutral-900 dark:text-neutral-100">
+          <Text className="text-[14px] font-semibold text-primary dark:text-primary-dark">
             @{quote.creator.username}
           </Text>
-          {time ? <Text className="text-[13px] text-neutral-500 dark:text-neutral-400">· {time}</Text> : null}
+          {time ? <Text className="text-[13px] text-muted dark:text-muted-dark">· {time}</Text> : null}
         </Pressable>
       ) : null}
 
       {isCommentary ? (
         <>
-          <Text selectable className="mt-6 text-[18px] leading-7 text-neutral-900 dark:text-neutral-100">
+          <Text selectable className="mt-6 text-[18px] leading-7 text-primary dark:text-primary-dark">
             {quote.text}
           </Text>
           <View className="mt-4">
             {quote.parent ? <EmbeddedQuote quote={quote.parent} onPress={onPressParent} /> :
-              <Text className="text-neutral-600 dark:text-neutral-400">The original quote isn't available.</Text>}
+              <Text className="text-secondary dark:text-secondary-dark">The original quote isn't available.</Text>}
           </View>
         </>
       ) : (
@@ -112,34 +112,34 @@ function QuoteHero({ quote, onPressUser, onPressParent }: QuoteHeroProps) {
           <Text
             selectable
             maxFontSizeMultiplier={1.6}
-          style={{ fontFamily: fonts.serif, fontSize: 24, lineHeight: 36 }}
-            className={`${hasCreator ? 'mt-6' : ''} text-neutral-900 dark:text-neutral-100`}
+          style={{ fontFamily: fonts.serif }}
+            className={`text-quote-hero md:text-quote-hero-wide ${hasCreator ? 'mt-6' : ''} text-primary dark:text-primary-dark`}
           >
             {`\u201C${quote.text}\u201D`}
           </Text>
-          <Text className="mt-6 text-[16px] font-medium text-neutral-700 dark:text-neutral-300">
+          <Text className="mt-6 text-[16px] font-medium text-secondary dark:text-secondary-dark">
             {`\u2014 ${quote.author}`}
           </Text>
         </>
       )}
 
       {stamp ? (
-        <Text className="mt-2 text-[13px] text-neutral-500 dark:text-neutral-400">{stamp}</Text>
+        <Text className="mt-2 text-[13px] text-muted dark:text-muted-dark">{stamp}</Text>
       ) : null}
 
       {(quote.category || quote.tags.length > 0) && (
         <View className="mt-4 flex-row flex-wrap items-center gap-2">
           {quote.category ? (
             <View className="rounded-full bg-neutral-100 px-3 py-1 dark:bg-neutral-900">
-              <Text className="text-[13px] text-neutral-700 dark:text-neutral-300">{quote.category}</Text>
+              <Text className="text-[13px] text-secondary dark:text-secondary-dark">{quote.category}</Text>
             </View>
           ) : null}
           {quote.tags.map((tag) => (
             <View
               key={tag}
-              className="rounded-full border border-neutral-200 px-3 py-1 dark:border-neutral-800"
+              className="rounded-full border border-hairline px-3 py-1 dark:border-hairline-dark"
             >
-              <Text className="text-[13px] text-neutral-500 dark:text-neutral-400">{tag}</Text>
+              <Text className="text-[13px] text-muted dark:text-muted-dark">{tag}</Text>
             </View>
           ))}
         </View>
@@ -197,13 +197,13 @@ export function QuoteDetailScreen({ id }: QuoteDetailScreenProps) {
             accessibilityHint="Opens the list of people who reacted"
             className="min-h-11 min-w-11 px-6 py-6 active:opacity-80"
           >
-            <Text className="text-[13px] text-neutral-500 dark:text-neutral-400">
+            <Text className="text-[13px] text-muted dark:text-muted-dark">
               {`${formatCount(totalReactions)} reactions \u00B7 ${formatCount(quote.repostsCount)} echoes \u00B7 ${formatCount(quote.savesCount)} saves`}
             </Text>
             <View className="mt-4">
               <ReactionBreakdown reactions={quote.reactions} userReaction={quote.userReaction} />
             </View>
-            <Text className="mt-6 text-[13px] font-semibold text-neutral-900 dark:text-neutral-100">
+            <Text className="mt-6 text-[13px] font-semibold text-primary dark:text-primary-dark">
               See who reacted {'\u203A'}
             </Text>
           </Pressable>
@@ -217,7 +217,7 @@ export function QuoteDetailScreen({ id }: QuoteDetailScreenProps) {
   const topBar = (
     <View
       style={{ paddingTop: insets.top }}
-      className="border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-black"
+      className="border-b border-hairline bg-page dark:border-hairline-dark dark:bg-page-dark"
     >
       <View className="h-14 w-full max-w-[640px] flex-row items-center justify-between self-center px-3">
         <Pressable
@@ -227,11 +227,11 @@ export function QuoteDetailScreen({ id }: QuoteDetailScreenProps) {
           accessibilityLabel="Go back"
           className="min-h-11 min-w-11 h-10 w-10 items-center justify-center active:opacity-60"
         >
-          <Text style={{ color: colors.text, fontSize: 24, lineHeight: 28 }}>←</Text>
+          <ChevronLeft size={24} color={colors.text} />
         </Pressable>
         <Text
           accessibilityRole="header"
-          className="text-[17px] font-bold text-neutral-900 dark:text-neutral-100"
+          className="text-[17px] font-bold text-primary dark:text-primary-dark"
         >
           Quote
         </Text>
@@ -295,7 +295,7 @@ export function QuoteDetailScreen({ id }: QuoteDetailScreenProps) {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      className="flex-1 bg-white dark:bg-black"
+      className="flex-1 bg-page dark:bg-page-dark"
     >
       <StatusBar style={isDark ? 'light' : 'dark'} />
 
@@ -330,7 +330,7 @@ export function QuoteDetailScreen({ id }: QuoteDetailScreenProps) {
       {/* Fixed bottom action bar: React, Requote, Save, Copy */}
       <View
         style={{ paddingBottom: insets.bottom + 8 }}
-        className="border-t border-neutral-200 bg-white pt-3 dark:border-neutral-800 dark:bg-black"
+        className="border-t border-hairline bg-page pt-3 dark:border-hairline-dark dark:bg-page-dark"
       >
         <View className="w-full max-w-[640px] self-center px-4">
           {tab === 'comments' ? (
