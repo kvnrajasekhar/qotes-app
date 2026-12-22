@@ -125,6 +125,8 @@ test('comment recovery retains a submitted retry key and clears it after confirm
       react: h.react, '../lib/sessionRecovery': recovery, '../stores/global-error-toast.store': notices,
     });
     const { CommentComposer } = loadSource('src/features/feed/components/CommentComposer.tsx', {
+      '../../../shared/lib/formFeedback': loadSource('src/shared/lib/formFeedback.ts', {}),
+      '../../../shared/stores/global-error-toast.store': notices,
       react: h.react, 'react-native': { ActivityIndicator: 'Spinner', Pressable: 'Pressable', View: 'View' },
       '../../../shared/components/Typography': { Text: 'Text', TextInput: 'TextInput' },
       'expo-router': { useRouter: () => ({}) }, '../../auth': { useAuth: () => ({ token: 'session' }) },
@@ -132,7 +134,7 @@ test('comment recovery retains a submitted retry key and clears it after confirm
       '../../../core/api/v1/comments.contract': contract,
       '../../../shared/hooks/useTheme': { useThemeColors: () => ({ colors: {} }) },
       '../../../shared/hooks/useSessionTextDraft': drafts,
-      '../hooks/useComments': { useCommentMutation: () => ({ isPending: false,
+      '../hooks/useComments': { useCommentMutation: () => ({ isPending: false, reset() {},
         mutateAsync: async (value: { key: string; text: string }) => {
           calls.push(value);
           if (fail) { recovery.checkpointSessionWork(); throw new Error('Expired session'); }

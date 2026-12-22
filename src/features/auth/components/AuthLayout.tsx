@@ -26,7 +26,7 @@ export function AuthLayout({ children, onBack }: AuthLayoutProps) {
       >
         <ScrollView
           keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="on-drag"
+          keyboardDismissMode={Platform.OS === 'web' ? 'none' : 'on-drag'}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{
             flexGrow: 1,

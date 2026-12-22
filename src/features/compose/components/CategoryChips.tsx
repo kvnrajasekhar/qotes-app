@@ -6,10 +6,11 @@ import { COMPOSE_CATEGORIES } from '../types/compose.types';
 type CategoryChipsProps = {
   value: string | null;
   /** Tapping the selected chip clears the choice. */
+  disabled?: boolean;
   onChange: (category: string | null) => void;
 };
 
-export function CategoryChips({ value, onChange }: CategoryChipsProps) {
+export function CategoryChips({ value, onChange, disabled = false }: CategoryChipsProps) {
   return (
     <ScrollView
       horizontal
@@ -22,10 +23,11 @@ export function CategoryChips({ value, onChange }: CategoryChipsProps) {
         const selected = category === value;
         return (
           <Pressable
+            disabled={disabled}
             key={category}
             onPress={() => onChange(selected ? null : category)}
             accessibilityRole="button"
-            accessibilityState={{ selected }}
+            accessibilityState={{ selected, disabled }}
             accessibilityLabel={`Category ${category}`}
             className={`min-h-11 min-w-11 ${`rounded-full px-4 py-2 active:opacity-80 ${
               selected ? 'bg-action dark:bg-white' : 'bg-neutral-100 dark:bg-neutral-900'

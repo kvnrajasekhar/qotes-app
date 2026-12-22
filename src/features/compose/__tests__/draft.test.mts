@@ -16,3 +16,12 @@ test('invalid draft shapes cannot populate the composer', () => {
   assert.equal(decodeDraft(JSON.stringify({ savedAt: 1, text: 'hello', author: '', category: null, tags: [42] }), 2), null);
   assert.throws(() => decodeDraft('{broken'), SyntaxError);
 });
+
+test('unfinished tags survive draft recovery and older draft shapes remain compatible', () => {
+  const old = { text: 'Keep this quote', author: '', category: null, tags: [] };
+  assert.deepEqual(decodeDraft(encodeDraft(old, 1000)!, 1000), old);
+  const current = { ...old, tagDraft: 'bad!' };
+  assert.deepEqual(decodeDraft(encodeDraft(current, 1000)!, 1000), current);
+  assert.equal(decodeDraft(JSON.stringify({ ...old, tagDraft: 123, savedAt: 1000 }), 1000), null);
+  assert.ok(encodeDraft({ ...old, text: '', tagDraft: '#' }, 1000));
+});

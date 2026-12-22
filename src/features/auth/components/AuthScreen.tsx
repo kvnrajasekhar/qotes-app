@@ -2,7 +2,7 @@ import { OfflineNotice, PendingWriteNotice } from '../../../shared/components/Re
 import { fonts } from '../../../shared/tokens/typography';
 import type { ImagePickerAsset } from 'expo-image-picker';
 import { type Href, useRouter } from 'expo-router';
-import { useMemo, useRef, useState, type ComponentRef } from 'react';
+import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 import { Text } from '../../../shared/components/Typography';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,6 +10,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useThemeColors } from '../../../shared/hooks/useTheme';
 import * as authApi from '../api/authApi';
 import { ApiError } from '../api/authApi';
+import { authFeedback } from '../lib/serverFeedback';
+import { showGlobalNotice } from '../../../shared/stores/global-error-toast.store';
 import { useAuth } from '../auth/AuthProvider';
 import { APP_NAME } from '../config';
 import { navigateAfterLogin } from '../lib/returnTo';
@@ -42,7 +44,7 @@ const COPY = {
   },
   signup: {
     title: 'Create your profile',
-    body: 'Add a photo and a handle. Your feed loads as soon as you’re in.',
+    body: 'Choose a handle. You can add a profile photo later.',
     cta: 'Create account',
     busy: 'Creating account…',
     panel: 'This is how you’ll show up in the feed.',
@@ -84,6 +86,7 @@ export default function AuthScreen({
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const inputs = useRef<Partial<Record<FieldName, InputHandle | null>>>({});
+  const pendingFocus = useRef<FieldName | null>(null);
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const fieldPositions = useRef<Partial<Record<FieldName, number>>>({});
 
@@ -96,6 +99,11 @@ export default function AuthScreen({
   };
 
   const copy = COPY[mode];
+  useEffect(() => {
+    if (submitting || !pendingFocus.current) return;
+    const field = pendingFocus.current; pendingFocus.current = null;
+    inputs.current[field]?.focus(); scrollToField(field);
+  }, [serverErrors, submitting]);
   const isSignup = mode === 'signup';
   const errors = useMemo(() => validateAll(values, mode), [values, mode]);
   const strength = useMemo(() => passwordStrength(values.password), [values.password]);
@@ -119,6 +127,7 @@ export default function AuthScreen({
   };
 
   const bind = (name: FieldName) => ({
+    editable: !submitting,
     ref: (el: InputHandle | null) => {
       inputs.current[name] = el;
     },
@@ -150,13 +159,11 @@ export default function AuthScreen({
       setBanner({ tone: 'error', text: 'Something went wrong. Try again.' });
       return;
     }
-    const duplicate = api.status === 409 || /already (exists|registered|taken)/i.test(api.message);
-    if (isSignup && duplicate) {
-      setServerErrors({ username: 'That username or email is already registered.' });
-      inputs.current.username?.focus();
-      return;
-    }
-    setBanner({ tone: 'error', text: api.message });
+    const feedback = authFeedback(api, mode);
+    setServerErrors(feedback.errors);
+    const first = fieldsFor(mode).find((field) => feedback.errors[field]);
+    pendingFocus.current = first ?? null;
+    setBanner(feedback.message ? { tone: 'error', text: feedback.message } : null);
   };
 
   const onSubmit = async () => {
@@ -185,6 +192,7 @@ export default function AuthScreen({
         password: values.password,
       });
       await signIn(tokens);
+      showGlobalNotice(isSignup ? 'Account created. Welcome to your feed.' : 'Signed in. Welcome back.');
       navigateAfterLogin(router, returnTo);
     } catch (err) {
       if (accountCreated) {
@@ -242,7 +250,7 @@ export default function AuthScreen({
           ref={scrollRef}
           automaticallyAdjustKeyboardInsets
           keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="on-drag"
+          keyboardDismissMode={Platform.OS === 'web' ? 'none' : 'on-drag'}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{
             flexGrow: 1,

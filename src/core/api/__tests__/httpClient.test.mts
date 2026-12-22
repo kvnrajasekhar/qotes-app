@@ -64,6 +64,21 @@ test('rate-limit errors retain envelope and header retry deadlines for the UI', 
   }
 });
 
+test('field validation metadata survives HTTP conversion and malformed entries are discarded', async () => {
+  const error = makeAxios401({});
+  error.response!.status = 422;
+  error.response!.data = { message: 'Check the form', errors: [
+    { field: 'email', message: 'Enter a valid email.' }, { field: 'other', message: 'Form-level issue.' },
+    null, { field: 'password', message: 123 }, { field: 123, message: 'Invalid field' },
+  ] };
+  const http = createHttpClient({ axiosInstance: { request: async () => { throw error; } }, tokenStorage: createMemoryStorage(), isWeb: true, requestTimeoutMs: 10000 });
+  await assert.rejects(http.apiRequest('/auth/signup', { authenticated: false }), (failure: unknown) => {
+    assert.ok(failure instanceof ApiRequestError);
+    assert.deepEqual(failure.fieldErrors, [{ field: 'email', message: 'Enter a valid email.' }, { field: 'other', message: 'Form-level issue.' }]);
+    return true;
+  });
+});
+
 test('automatic and manual reads honor cooldowns without carrying them across credentials', async () => {
   const storage = createMemoryStorage({ accessToken: 'first-session' });
   const failure = makeAxios401({});

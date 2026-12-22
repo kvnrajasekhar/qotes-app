@@ -34,19 +34,24 @@ export type HttpClientDeps = {
   isOnline?: () => boolean;
 };
 
+export type ApiFieldError = { field: string; message: string };
+
 export class ApiRequestError extends Error {
   readonly status: number;
   readonly retryAt?: number;
+  readonly fieldErrors: readonly ApiFieldError[];
 
   constructor(
     status: number,
     message: string,
     onErrorToast?: (message: string) => void,
     retryAfterSeconds?: number,
+    fieldErrors: readonly ApiFieldError[] = [],
   ) {
     super(message);
     this.name = 'ApiRequestError';
     this.status = status;
+    this.fieldErrors = fieldErrors;
     if (retryAfterSeconds !== undefined) this.retryAt = Date.now() + Math.max(0, retryAfterSeconds) * 1000;
     if (status !== 401 && onErrorToast) onErrorToast(message);
   }
@@ -92,8 +97,8 @@ export function createHttpClient(deps: HttpClientDeps) {
     };
   }
 
-  function makeError(status: number, message: string, retryAfterSeconds?: number): ApiRequestError {
-    return new ApiRequestError(status, message, deps.onErrorToast, retryAfterSeconds);
+  function makeError(status: number, message: string, retryAfterSeconds?: number, fieldErrors?: readonly ApiFieldError[]): ApiRequestError {
+    return new ApiRequestError(status, message, deps.onErrorToast, retryAfterSeconds, fieldErrors);
   }
 
   function toApiError(error: unknown, signal?: AbortSignal): Error {
@@ -107,6 +112,9 @@ export function createHttpClient(deps: HttpClientDeps) {
       const status = error.response?.status ?? 0;
       if (status) {
         const data: unknown = error.response?.data;
+        const fieldErrors = isRecord(data) && Array.isArray(data.errors) ? data.errors.flatMap((entry: unknown) =>
+          isRecord(entry) && typeof entry.field === 'string' && typeof entry.message === 'string' && entry.message.trim()
+            ? [{ field: entry.field, message: entry.message }] : []) : [];
         const meta = isRecord(data) && isRecord(data.meta) ? data.meta : undefined;
         const header: unknown = error.response?.headers?.['retry-after'];
         const raw = meta?.retryAfter ?? header;
@@ -117,6 +125,7 @@ export function createHttpClient(deps: HttpClientDeps) {
           status,
           responseMessage(error.response?.data) ?? 'The request could not be completed.',
           retryAfter,
+          fieldErrors,
         );
       }
       if (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT') {

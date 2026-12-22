@@ -1,3 +1,5 @@
+import { formFeedback } from '../../../shared/lib/formFeedback';
+import { showGlobalNotice } from '../../../shared/stores/global-error-toast.store';
 import { useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import { Text, TextInput } from '../../../shared/components/Typography';
@@ -24,6 +26,7 @@ export function CommentComposer({ quoteId, parentId, editing, onDone, onCancel }
   const [text, setText] = useState(editing?.text ?? '');
   const attempt = useRef<CommentIntent | null>(null);
   const mutation = useCommentMutation(quoteId);
+  const feedback = mutation.error ? formFeedback(mutation.error, ['text'] as const) : undefined;
   const trimmed = text.trim();
   const disabled = !trimmed || text.length > 2000 || mutation.isPending;
   const draft = useSessionTextDraft(identity?.userId,
@@ -55,6 +58,7 @@ export function CommentComposer({ quoteId, parentId, editing, onDone, onCancel }
           key: attempt.current.key,
           parentId,
         });
+      showGlobalNotice(editing ? 'Comment updated.' : parentId ? 'Reply posted.' : 'Comment posted. Keep the conversation going.');
       draft.clear();
       setText('');
       attempt.current = null;
@@ -83,7 +87,8 @@ export function CommentComposer({ quoteId, parentId, editing, onDone, onCancel }
         placeholder={parentId ? 'Write a reply…' : 'Write a comment…'}
         placeholderTextColor={colors.textMuted}
         value={text}
-        onChangeText={setText}
+        onChangeText={(value) => { setText(value); mutation.reset(); }}
+        accessibilityHint={feedback?.errors.text}
         multiline
         maxLength={2000}
         editable={!mutation.isPending}
@@ -96,9 +101,9 @@ export function CommentComposer({ quoteId, parentId, editing, onDone, onCancel }
         }}
         className="rounded-lg border px-3 py-3 text-base"
       />
-      {mutation.error ? (
+      {(feedback?.errors.text || feedback?.message || text.length > 2000) ? (
         <Text accessibilityRole="alert" style={{ color: colors.danger }}>
-          {mutation.error.message}
+          {feedback?.errors.text ?? feedback?.message ?? 'Use 2000 characters or fewer.'}
         </Text>
       ) : null}
       <View className="flex-row items-center justify-end gap-4">

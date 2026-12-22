@@ -7,6 +7,7 @@ import {
     type AuthTokens,
 } from '../../../core/api/client';
 import type { FormValues } from '../lib/validation';
+import type { ApiFieldError } from '../../../core/api/httpClient';
 
 export type { AuthTokens };
 
@@ -15,11 +16,13 @@ const LOGIN_PATH = '/auth/login';
 
 export class ApiError extends Error {
     status: number;
+    readonly fieldErrors: readonly ApiFieldError[];
 
-    constructor(status: number, message: string) {
+    constructor(status: number, message: string, fieldErrors: readonly ApiFieldError[] = []) {
         super(message);
         this.name = 'ApiError';
         this.status = status;
+        this.fieldErrors = fieldErrors;
     }
 }
 
@@ -32,7 +35,7 @@ async function post(path: string, body: unknown): Promise<unknown> {
         return await apiClient.post<unknown>(path, body, undefined, false);
     } catch (error) {
         if (error instanceof ApiRequestError) {
-            throw new ApiError(error.status, error.message);
+            throw new ApiError(error.status, error.message, error.fieldErrors);
         }
         throw error;
     }
@@ -89,7 +92,7 @@ export async function refreshAccessToken(): Promise<AuthTokens> {
         return await refreshCoreAccessToken();
     } catch (error) {
         if (error instanceof ApiRequestError) {
-            throw new ApiError(error.status, error.message);
+            throw new ApiError(error.status, error.message, error.fieldErrors);
         }
         throw error;
     }

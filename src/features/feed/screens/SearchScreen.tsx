@@ -1,6 +1,7 @@
+import { SearchEmptyState } from '../components/SearchEmptyState';
 import { RequestState } from '../../../shared/components/RequestState';
 import { ListSkeleton } from '../../../shared/components/ListSkeleton';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { FlatList, Pressable, View } from 'react-native';
 import { Text, TextInput } from '../../../shared/components/Typography';
@@ -35,11 +36,16 @@ export function SearchScreen() {
   const [q, setQ] = useState(initial.trim());
   const type: SearchType = params.type === 'users' || params.type === 'hashtags' ? params.type : 'quotes';
   const setType = (type: SearchType) => router.setParams({ type });
-  useEffect(() => { setText(initial); setQ(initial.trim()); }, [initial]);
+  const writtenQuery = useRef(initial.trim());
+  useEffect(() => { if (initial.trim() !== writtenQuery.current) { setText(initial); setQ(initial.trim()); writtenQuery.current = initial.trim(); } }, [initial]);
+  const search = (value: string, nextType: SearchType = type) => {
+    const next = value.trim().slice(0, 100);
+    writtenQuery.current = next; setText(next); setQ(next); router.setParams({ q: next, type: nextType });
+  };
   const trimmed = text.trim();
   const waiting = trimmed !== q;
   useEffect(() => {
-    const timer = setTimeout(() => { setQ(trimmed); router.setParams({ q: trimmed }); }, 300);
+    const timer = setTimeout(() => { writtenQuery.current = trimmed; setQ(trimmed); router.setParams({ q: trimmed }); }, 300);
     return () => clearTimeout(timer);
   }, [trimmed]);
   const query = useSearch(q, type, !waiting);
@@ -98,7 +104,7 @@ export function SearchScreen() {
             autoCapitalize="none"
             autoCorrect={false}
             returnKeyType="search"
-            onSubmitEditing={() => setQ(trimmed)}
+            onSubmitEditing={() => search(trimmed)}
             style={{ color: colors.text }}
             className="min-h-11 min-w-0 flex-1 text-base"
           />
@@ -108,8 +114,7 @@ export function SearchScreen() {
               accessibilityLabel="Clear search"
               className="min-h-11 min-w-11 h-11 w-11 items-center justify-center"
               onPress={() => {
-                setText('');
-                setQ('');
+                search('');
               }}
             >
               <X color={colors.text} size={20} />
@@ -180,9 +185,7 @@ export function SearchScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={'Browse #' + item.tag.tag}
                 onPress={() => {
-                  setText('#' + item.tag.tag);
-                  setQ('#' + item.tag.tag);
-                  setType('quotes');
+                  search('#' + item.tag.tag, 'quotes');
                 }}
                 className="min-h-11 min-w-11 min-h-11 border-b border-hairline px-4 py-4 dark:border-hairline-dark"
               >
@@ -195,9 +198,7 @@ export function SearchScreen() {
           }}
           ListHeaderComponent={rows.length > 0 ? <RequestState hasContent fetching={query.isFetching} error={error} queryKey={query.queryKey} onRetry={retry} /> : undefined}
           ListEmptyComponent={<RequestState enabled={Boolean(trimmed)} pending={loading} fetching={query.isFetching} error={error} queryKey={query.queryKey} onRetry={retry}>
-            {loading ? <ListSkeleton variant={type === 'quotes' ? 'quote' : type === 'users' ? 'compact' : 'row'} count={type === 'quotes' ? undefined : 6} action={type === 'quotes'} /> : <Text accessibilityLiveRegion="polite" style={{ color: colors.textMuted }} className="px-4 py-12">
-              {!q ? 'Search for quotes, people, or hashtags.' : 'No results found. Try another search.'}
-            </Text>}
+            {loading ? <ListSkeleton variant={type === 'quotes' ? 'quote' : type === 'users' ? 'compact' : 'row'} count={type === 'quotes' ? undefined : 6} action={type === 'quotes'} /> : <SearchEmptyState query={trimmed ? q : ''} type={type} onSearch={search} />}
           </RequestState>}
           ListFooterComponent={
             <View className="px-4 py-4">

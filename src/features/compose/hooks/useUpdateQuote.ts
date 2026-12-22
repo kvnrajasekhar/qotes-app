@@ -1,3 +1,4 @@
+import { showGlobalNotice } from '../../../shared/stores/global-error-toast.store';
 import { patchQuoteEverywhere } from '../../feed/public';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
@@ -24,6 +25,7 @@ export function useUpdateQuote() {
         hashtags: input.tags,
       }),
     onSuccess: (updated, { quoteId }) => {
+      showGlobalNotice('Quote updated. Your changes are saved.');
       patchQuoteEverywhere(queryClient, quoteId, (current) => ({ ...current,
         text: updated.text, author: updated.author, category: updated.category, tags: updated.tags,
       }));

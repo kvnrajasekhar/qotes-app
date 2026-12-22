@@ -1,3 +1,4 @@
+import { showGlobalNotice } from '../../../shared/stores/global-error-toast.store';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import type { ApiRequestError } from '../../../core/api/client';
@@ -19,6 +20,7 @@ export function useCreateQuote() {
         hashtags: tags,
       }),
     onSuccess: () => {
+      showGlobalNotice('Quote posted. Open your profile to see your quotes.');
       void queryClient.invalidateQueries({ queryKey: ['feed'] });
       adjustOwnQuoteCount(queryClient, 1);
       void queryClient.invalidateQueries({ queryKey: ['profile', 'quotes'] });

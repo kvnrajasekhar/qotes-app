@@ -1,3 +1,4 @@
+import { formFeedback } from '../../../shared/lib/formFeedback';
 import { OfflineNotice, PendingWriteNotice, RequestState } from '../../../shared/components/RequestState';
 import { useDiscardChanges } from '../../../shared/hooks/useDiscardChanges';
 import { useSessionTextDraft } from '../../../shared/hooks/useSessionTextDraft';
@@ -28,6 +29,7 @@ export function RequoteWithThoughtsModal({ id, onDone }: RequoteWithThoughtsModa
   const { data: root, refetch } = query;
   const { identity } = useCurrentIdentity();
   const requote = useRequote();
+  const feedback = requote.error ? formFeedback(requote.error, ['text'] as const, { commentary: 'text' }) : undefined;
   const [text, setText] = useState('');
   const inputRef = useRef<TextInputInstance>(null);
 
@@ -102,8 +104,10 @@ export function RequoteWithThoughtsModal({ id, onDone }: RequoteWithThoughtsModa
           <View className="w-full max-w-[640px] px-6 pt-6">
             <TextInput
               ref={inputRef}
+              editable={!requote.isPending}
               value={text}
-              onChangeText={setText}
+              onChangeText={(value) => { setText(value); requote.reset(); }}
+              accessibilityHint={feedback?.errors.text}
               multiline
               scrollEnabled={false}
               textAlignVertical="top"
@@ -114,6 +118,7 @@ export function RequoteWithThoughtsModal({ id, onDone }: RequoteWithThoughtsModa
               accessibilityLabel="Your commentary"
               style={{ color: colors.text, fontSize: 18, lineHeight: 28, minHeight: 120 }}
             />
+            {(feedback?.errors.text || over) && <Text accessibilityRole="alert" style={{ color: colors.danger }}>{feedback?.errors.text ?? 'Use ' + REQUOTE_COMMENTARY_MAX + ' characters or fewer.'}</Text>}
             <Text
               accessibilityLabel={`${length} of ${REQUOTE_COMMENTARY_MAX} characters`}
               style={{ color: over ? colors.danger : colors.textMuted, fontVariant: ['tabular-nums'] }}
@@ -133,9 +138,9 @@ export function RequoteWithThoughtsModal({ id, onDone }: RequoteWithThoughtsModa
               </Text>
             ) : null}
             <PendingWriteNotice pending={requote.isPending} />
-            {requote.isError ? (
+            {feedback?.message ? (
               <Text accessibilityRole="alert" style={{ color: colors.danger }} className="mt-4 text-[14px]">
-                {requote.error.message}
+                {feedback.message}
               </Text>
             ) : null}
           </View>

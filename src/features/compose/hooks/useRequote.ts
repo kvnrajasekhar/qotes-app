@@ -1,4 +1,4 @@
-import { showGlobalErrorToast } from '../../../shared/stores/global-error-toast.store';
+import { showGlobalErrorToast, showGlobalNotice } from '../../../shared/stores/global-error-toast.store';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import type { ApiRequestError } from '../../../core/api/client';
@@ -33,7 +33,8 @@ export function useRequote() {
     },
     onError: (error, _vars, context) => { context?.rollback(); showGlobalErrorToast(error.message); },
     onSettled: (_data, _err, _vars, context) => { context?.release(); },
-    onSuccess: () => {
+    onSuccess: (_data, { commentary }) => {
+      showGlobalNotice(commentary ? 'Commentary posted. Open your profile to read it.' : 'Requoted to your profile.');
       // The new requote should appear in feeds and on the viewer's profile.
       void queryClient.invalidateQueries({ queryKey: ['feed'] });
       void queryClient.invalidateQueries({ queryKey: ['profile'] });

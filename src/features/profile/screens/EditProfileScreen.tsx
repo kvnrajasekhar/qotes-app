@@ -1,15 +1,17 @@
+import { pickAvatar, type AvatarIssue } from '../lib/pickAvatar';
+import { formFeedback } from '../../../shared/lib/formFeedback';
 import { OfflineNotice, PendingWriteNotice, RequestState } from '../../../shared/components/RequestState';
 import { useDiscardChanges } from '../../../shared/hooks/useDiscardChanges';
 import { useSessionTextDraft } from '../../../shared/hooks/useSessionTextDraft';
 import { EditProfileSkeleton } from '../components/ProfileSkeleton';
-import * as ImagePicker from 'expo-image-picker';
-import { useEffect, useMemo, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+import type * as ImagePicker from 'expo-image-picker';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, View } from 'react-native';
 import { Text } from '../../../shared/components/Typography';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '../../../shared/hooks/useTheme';
-import { Field } from '../../auth';
+import { Field, type InputHandle } from '../../auth';
 import { MonogramAvatar } from '../../../shared/components/MonogramAvatar';
 import { useUpdateProfile } from '../hooks/useUpdateProfile';
 import { useCurrentUserProfile } from '../hooks/useUserProfile';
@@ -33,7 +35,20 @@ export function EditProfileScreen({ onDone }: EditProfileScreenProps) {
   const [avatar, setAvatar] = useState<ImagePicker.ImagePickerAsset | null>(null);
   const [attempted, setAttempted] = useState(false);
   const [ready, setReady] = useState(false);
-  const [avatarError, setAvatarError] = useState<string>();
+  const [avatarIssue, setAvatarIssue] = useState<AvatarIssue>();
+  const [picking, setPicking] = useState(false);
+  const [serverErrors, setServerErrors] = useState<Partial<Record<'firstName' | 'lastName' | 'bio' | 'avatar', string>>>({});
+  const [formError, setFormError] = useState<string>();
+  const [touched, setTouched] = useState<Partial<Record<'firstName' | 'lastName' | 'bio', boolean>>>({});
+  const inputs = useRef<Partial<Record<'firstName' | 'lastName' | 'bio', InputHandle | null>>>({});
+  const pendingFocus = useRef<'firstName' | 'lastName' | 'bio' | null>(null);
+  useEffect(() => {
+    if (update.isPending || !pendingFocus.current) return;
+    const field = pendingFocus.current; pendingFocus.current = null; inputs.current[field]?.focus();
+  }, [serverErrors, update.isPending]);
+  const active = useRef(true);
+  useEffect(() => { active.current = true; return () => { active.current = false; }; }, []);
+  const clearError = (field: 'firstName' | 'lastName' | 'bio' | 'avatar') => { setServerErrors((errors) => ({ ...errors, [field]: undefined })); setFormError(undefined); };
 
   // Seed the form once, when the profile first arrives (not on every background refetch).
   useEffect(() => {
@@ -47,11 +62,11 @@ export function EditProfileScreen({ onDone }: EditProfileScreenProps) {
 
   const errors = useMemo(
     () => ({
-      firstName: !firstName.trim() ? 'First name is required.' : undefined,
-      lastName: undefined,
+      firstName: !firstName.trim() ? 'First name is required.' : firstName.trim().length > NAME_MAX_LENGTH ? `Use ${NAME_MAX_LENGTH} characters or fewer.` : undefined,
+      lastName: lastName.trim().length > NAME_MAX_LENGTH ? `Use ${NAME_MAX_LENGTH} characters or fewer.` : undefined,
       bio: bio.length > BIO_MAX_LENGTH ? `Bio must be ${BIO_MAX_LENGTH} characters or fewer.` : undefined,
     }),
-    [firstName, bio],
+    [firstName, lastName, bio],
   );
 
   const dirty =
@@ -65,36 +80,37 @@ export function EditProfileScreen({ onDone }: EditProfileScreenProps) {
     (fields) => { setFirstName(fields.firstName); setLastName(fields.lastName); setBio(fields.bio); });
   const discard = useDiscardChanges(ready && dirty, update.isPending, draft.clear);
 
-  const pickAvatar = async () => {
-    setAvatarError(undefined);
-    try {
-      const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.8,
-    });
-      if (result.canceled || !result.assets[0]) return;
-      const asset = result.assets[0];
-      if (asset.fileSize && asset.fileSize > 5 * 1024 * 1024) {
-        setAvatarError('Choose a JPEG or PNG smaller than 5 MiB.'); return;
-      }
-      if (asset.mimeType && !['image/jpeg', 'image/png'].includes(asset.mimeType)) {
-        setAvatarError('Choose a JPEG or PNG image.'); return;
-      }
-      setAvatar(asset);
-    } catch { setAvatarError('Could not open your photo library. Check photo access and try again.'); }
+  const chooseAvatar = async () => {
+    if (picking || update.isPending) return;
+    setPicking(true); setAvatarIssue(undefined); clearError('avatar');
+    const choice = await pickAvatar();
+    if (!active.current) return;
+    setPicking(false);
+    if (choice.kind === 'selected') setAvatar(choice.asset);
+    else if (choice.kind !== 'cancelled') setAvatarIssue(choice);
+  };
+  const openPhotoSettings = async () => {
+    try { await Linking.openSettings(); }
+    catch { if (active.current) setAvatarIssue({ kind: 'denied', message: 'Could not open Settings. Open device Settings manually to check photo access, or continue with your current avatar.' }); }
   };
 
   const save = () => {
     setAttempted(true);
-    if (!profile || errors.firstName || errors.bio || update.isPending) return;
+    const first = (['firstName', 'lastName', 'bio'] as const).find((field) => errors[field]);
+    if (first) { inputs.current[first]?.focus(); return; }
+    if (!profile || update.isPending || picking) return;
+    setServerErrors({}); setFormError(undefined);
     update.mutate({ username: profile.username, firstName, lastName, bio, avatar },
-      { onSuccess: () => { draft.clear(); discard.finish(onDone); } });
+      { onSuccess: () => { draft.clear(); discard.finish(onDone); }, onError: (error) => {
+        const feedback = formFeedback(error, ['firstName', 'lastName', 'bio', 'avatar'] as const);
+        setServerErrors(feedback.errors); setFormError(feedback.message);
+        const first = (['firstName', 'lastName', 'bio'] as const).find((field) => feedback.errors[field]);
+        pendingFocus.current = first ?? null;
+      } });
   };
 
   const loading = isLoading || Boolean(profile && !ready);
-  const canSave = dirty && !update.isPending && !loading;
+  const canSave = dirty && !update.isPending && !picking && !loading;
   const topBar = (
     <View
       style={{ paddingTop: insets.top }}
@@ -144,12 +160,14 @@ export function EditProfileScreen({ onDone }: EditProfileScreenProps) {
       <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <ScrollView
           keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="on-drag"
+          keyboardDismissMode={Platform.OS === 'web' ? 'none' : 'on-drag'}
           contentContainerStyle={{ alignItems: 'center', paddingBottom: insets.bottom + 32 }}
         >
           <View className="w-full max-w-[640px] gap-6 px-6 pt-6">
             <Pressable
-              onPress={pickAvatar}
+              onPress={() => void chooseAvatar()}
+              disabled={picking || update.isPending}
+              accessibilityState={{ disabled: picking || update.isPending, busy: picking }}
               accessibilityRole="button"
               accessibilityLabel="Change profile photo"
               className="min-h-11 min-w-11 items-center gap-2 active:opacity-70"
@@ -161,18 +179,27 @@ export function EditProfileScreen({ onDone }: EditProfileScreenProps) {
                 size={96}
               />
               <Text style={{ color: colors.text }} className="text-[14px] font-bold">
-                Change photo
+                {picking ? 'Opening photos…' : 'Change photo'}
               </Text>
             </Pressable>
 
-            {avatarError && <Text accessibilityRole="alert" style={{ color: colors.danger }}>{avatarError}</Text>}
+            {(avatarIssue || serverErrors.avatar) && <View className="gap-2">
+              <Text accessibilityRole="alert" style={{ color: colors.danger }}>{serverErrors.avatar ?? avatarIssue?.message}</Text>
+              <View className="flex-row flex-wrap gap-4">
+                <Pressable accessibilityRole="button" onPress={() => void chooseAvatar()} disabled={picking || update.isPending} className="min-h-11 min-w-11 justify-center py-2"><Text className="text-label font-semibold text-primary dark:text-primary-dark">Try photo picker again</Text></Pressable>
+                {avatarIssue?.kind === 'denied' && Platform.OS !== 'web' && <Pressable accessibilityRole="button" onPress={() => void openPhotoSettings()} className="min-h-11 min-w-11 justify-center py-2"><Text className="text-label font-semibold text-primary dark:text-primary-dark">Open Settings</Text></Pressable>}
+                <Pressable accessibilityRole="button" disabled={update.isPending} onPress={() => { setAvatar(null); setAvatarIssue(undefined); clearError('avatar'); }} className="min-h-11 min-w-11 justify-center py-2"><Text className="text-label font-semibold text-primary dark:text-primary-dark">Keep current avatar</Text></Pressable>
+              </View>
+            </View>}
             <View className="flex-row flex-wrap gap-3">
               <View className="flex-1">
-                <Field scope="app"
+                <Field editable={!update.isPending} scope="app"
                   label="First name"
                   value={firstName}
-                  onChangeText={setFirstName}
-                  error={attempted ? errors.firstName : undefined}
+                  onChangeText={(value) => { setFirstName(value); clearError('firstName'); }}
+                  ref={(input) => { inputs.current.firstName = input; }}
+                  onBlur={() => setTouched((value) => ({ ...value, firstName: true }))}
+                  error={serverErrors.firstName ?? (attempted || touched.firstName ? errors.firstName : undefined)}
                   maxLength={NAME_MAX_LENGTH}
                   autoCapitalize="words"
                   autoComplete="given-name"
@@ -184,7 +211,10 @@ export function EditProfileScreen({ onDone }: EditProfileScreenProps) {
                 <Field scope="app"
                   label="Last name"
                   value={lastName}
-                  onChangeText={setLastName}
+                  onChangeText={(value) => { setLastName(value); clearError('lastName'); }}
+                  ref={(input) => { inputs.current.lastName = input; }}
+                  onBlur={() => setTouched((value) => ({ ...value, lastName: true }))}
+                  error={serverErrors.lastName ?? (attempted || touched.lastName ? errors.lastName : undefined)}
                   maxLength={NAME_MAX_LENGTH}
                   autoCapitalize="words"
                   autoComplete="family-name"
@@ -197,8 +227,9 @@ export function EditProfileScreen({ onDone }: EditProfileScreenProps) {
             <Field scope="app"
               label="Bio"
               value={bio}
-              onChangeText={setBio}
-              error={errors.bio}
+              onChangeText={(value) => { setBio(value); clearError('bio'); }}
+              ref={(input) => { inputs.current.bio = input; }}
+              error={serverErrors.bio ?? errors.bio}
               multiline
               maxLength={BIO_MAX_LENGTH}
               autoCapitalize="sentences"
@@ -206,9 +237,9 @@ export function EditProfileScreen({ onDone }: EditProfileScreenProps) {
             />
 
             <PendingWriteNotice pending={update.isPending} />
-            {update.isError ? (
-              <Text accessibilityRole="alert" style={{ color: '#B91C1C' }} className="text-[14px]">
-                {update.error.message}
+            {formError ? (
+              <Text accessibilityRole="alert" style={{ color: colors.danger }} className="text-[14px]">
+                {formError}
               </Text>
             ) : null}
           </View>

@@ -2,11 +2,11 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { isSessionRecovering, readRecoverableValue, recoveryGeneration, registerSessionCheckpoint, writeRecoverableValue } from '../../../shared/lib/sessionRecovery';
 import { showGlobalErrorToast, showGlobalNotice } from '../../../shared/stores/global-error-toast.store';
 import { decodeDraft, encodeDraft } from '../draft';
-import type { ComposeQuoteInput } from '../types/compose.types';
+import type { ComposeDraft } from '../draft';
 
-const EMPTY: ComposeQuoteInput = { text: '', author: '', category: null, tags: [] };
-export function useCreateDraft(userId: string | undefined, enabled: boolean, value: ComposeQuoteInput,
-  restore: (draft: ComposeQuoteInput) => void) {
+const EMPTY: ComposeDraft = { text: '', author: '', category: null, tags: [] };
+export function useCreateDraft(userId: string | undefined, enabled: boolean, value: ComposeDraft,
+  restore: (draft: ComposeDraft) => void) {
   const [readyKey, setReadyKey] = useState<string | null>(null);
   const active = useRef(true);
   const key = userId ? 'qotes-create-draft-' + userId : null;
@@ -18,7 +18,7 @@ export function useCreateDraft(userId: string | undefined, enabled: boolean, val
   useEffect(() => {
     if (!enabled || !key) return;
     active.current = true;
-    let draft: ComposeQuoteInput | null = null;
+    let draft: ComposeDraft | null = null;
     try {
       const raw = readRecoverableValue(key);
       draft = raw ? decodeDraft(raw) : null;
@@ -47,7 +47,7 @@ export function useCreateDraft(userId: string | undefined, enabled: boolean, val
     if (!enabled || !key || readyKey !== key) return;
     const timer = setTimeout(() => { if (active.current && !isSessionRecovering()) saveRef.current(); }, 300);
     return () => clearTimeout(timer);
-  }, [readyKey, enabled, key, value.text, value.author, value.category, value.tags]);
+  }, [readyKey, enabled, key, value.text, value.author, value.category, value.tags, value.tagDraft]);
   return { save, clear: () => {
     try {
       if (key) writeRecoverableValue(key, null);

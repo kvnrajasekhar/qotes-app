@@ -1,3 +1,5 @@
+import { formFeedback } from '../../../shared/lib/formFeedback';
+import { validateTag } from '../lib/tagValidation';
 import { OfflineNotice, PendingWriteNotice, RequestState } from '../../../shared/components/RequestState';
 import { useDiscardChanges } from '../../../shared/hooks/useDiscardChanges';
 import { useCreateDraft } from '../hooks/useCreateDraft';
@@ -42,6 +44,13 @@ export function ComposeModalScreen({ mode = 'create', quoteId, onDone }: Compose
   const [author, setAuthor] = useState('');
   const [category, setCategory] = useState<string | null>(null);
   const [tags, setTags] = useState<string[]>([]);
+  const [tagDraft, setTagDraft] = useState('');
+  const [serverErrors, setServerErrors] = useState<Partial<Record<'text' | 'author' | 'category' | 'tags', string>>>({});
+  const [formError, setFormError] = useState<string>();
+  const authorRef = useRef<ComponentRef<typeof TextInput>>(null);
+  const tagsRef = useRef<ComponentRef<typeof TextInput>>(null);
+  const pendingFocus = useRef<'text' | 'author' | 'tags' | null>(null);
+  const clearError = (field: 'text' | 'author' | 'category' | 'tags') => { setServerErrors((value) => ({ ...value, [field]: undefined })); setFormError(undefined); };
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
   const prefilledQuoteId = useRef<string | null>(null);
 
@@ -67,41 +76,54 @@ export function ComposeModalScreen({ mode = 'create', quoteId, onDone }: Compose
         (text.trim() !== editQuote.text ||
           (author.trim() || 'Anonymous') !== editQuote.author ||
           (category ?? '') !== editQuote.category ||
-          tags.join('\u0000') !== originalTags.join('\u0000')),
+          tags.join('\u0000') !== originalTags.join('\u0000') || Boolean(tagDraft)),
       )
-    : text.trim().length > 0 || author.trim().length > 0 || tags.length > 0 || category !== null;
+    : text.trim().length > 0 || author.trim().length > 0 || tags.length > 0 || Boolean(tagDraft) || category !== null;
   const isSubmitting = isEditing ? update.isPending : create.isPending;
+  useEffect(() => {
+    if (isSubmitting || !pendingFocus.current) return;
+    const field = pendingFocus.current; pendingFocus.current = null;
+    (field === 'text' ? inputRef : field === 'author' ? authorRef : tagsRef).current?.focus();
+  }, [serverErrors, isSubmitting]);
   const canPost =
-    quoteValidity(text) === 'valid' && !isSubmitting && (!isEditing || Boolean(editQuote && hasChanges));
-  const mutationError = isEditing ? update.error : create.error;
+    quoteValidity(text) === 'valid' && !validateTag(tagDraft, tags).error && !isSubmitting && (!isEditing || Boolean(editQuote && hasChanges));
+
   const editStatus = isEditing && !editQuote ? <RequestState pending={editQuoteQuery.isPending} fetching={editQuoteQuery.isFetching}
     error={quoteId ? editQuoteQuery.error : { status: 404 }} queryKey={editQuoteQuery.queryKey} onRetry={editQuoteQuery.refetch}>
     <ComposeSkeleton />
   </RequestState> : null;
 
-  const draft = useCreateDraft(identity?.userId, !isEditing, { text, author, category, tags }, (draft) => {
-    setText(draft.text); setAuthor(draft.author); setCategory(draft.category); setTags(draft.tags);
+  const draft = useCreateDraft(identity?.userId, !isEditing, { text, author, category, tags, tagDraft }, (draft) => {
+    setText(draft.text); setAuthor(draft.author); setCategory(draft.category); setTags(draft.tags); setTagDraft(draft.tagDraft ?? '');
   });
   const editDraft = useSessionTextDraft(identity?.userId, `quote-edit-${quoteId}`,
     isEditing && Boolean(editQuote && prefilledQuoteId.current === editQuote._id), hasChanges,
-    { text, author, category: category ?? '', tags: JSON.stringify(tags) }, (fields) => {
+    { text, author, category: category ?? '', tags: JSON.stringify(tags), tagDraft }, (fields) => {
       try {
         const savedTags: unknown = JSON.parse(fields.tags);
         if (!Array.isArray(savedTags) || !savedTags.every((tag: unknown) => typeof tag === 'string')) return;
-        setText(fields.text); setAuthor(fields.author); setCategory(fields.category || null); setTags(savedTags);
+        setText(fields.text); setAuthor(fields.author); setCategory(fields.category || null); setTags(savedTags); setTagDraft(fields.tagDraft);
       } catch { /* Invalid stored tags cannot replace current form values. */ }
-    });
+    }, { tagDraft: '' });
   const discard = useDiscardChanges(hasChanges, isSubmitting, isEditing ? editDraft.clear : draft.clear, isEditing ? undefined : draft.save);
   const done = () => { if (isEditing) editDraft.clear(); else draft.clear(); discard.finish(onDone); };
   const cancel = () => discard.cancel(onDone);
 
   const submit = () => {
     if (!canPost) return;
-    const input = { text, author, category, tags };
+    const pendingTag = validateTag(tagDraft, tags).tag;
+    const submittedTags = pendingTag ? [...tags, pendingTag] : tags;
+    setTags(submittedTags); setTagDraft(''); setServerErrors({}); setFormError(undefined);
+    const input = { text, author, category, tags: submittedTags };
+    const failure = (error: { message: string; fieldErrors?: readonly { field: string; message: string }[] }) => {
+      const feedback = formFeedback(error, ['text', 'author', 'category', 'tags'] as const, { hashtags: 'tags' });
+      setServerErrors(feedback.errors); setFormError(feedback.message);
+      pendingFocus.current = feedback.errors.text ? 'text' : feedback.errors.author ? 'author' : feedback.errors.tags ? 'tags' : null;
+    };
     if (isEditing && editQuote) {
-      update.mutate({ quoteId: editQuote._id, input }, { onSuccess: done });
+      update.mutate({ quoteId: editQuote._id, input }, { onSuccess: done, onError: failure });
     } else {
-      create.mutate(input, { onSuccess: done });
+      create.mutate(input, { onSuccess: done, onError: failure });
     }
   };
 
@@ -158,9 +180,11 @@ export function ComposeModalScreen({ mode = 'create', quoteId, onDone }: Compose
 
               {/* Quote body */}
               <TextInput
+                editable={!isSubmitting}
                 ref={inputRef}
                 value={text}
-                onChangeText={setText}
+                onChangeText={(value) => { setText(value); clearError('text'); }}
+                accessibilityHint={serverErrors.text}
                 multiline
                 maxFontSizeMultiplier={1.6}
                 scrollEnabled={false}
@@ -179,6 +203,7 @@ export function ComposeModalScreen({ mode = 'create', quoteId, onDone }: Compose
                 }}
               />
 
+              {serverErrors.text && <Text accessibilityRole="alert" style={{ color: colors.danger }}>{serverErrors.text}</Text>}
               {/* Author */}
               <View className="gap-2">
                 <Text className="text-[13px] font-semibold text-primary dark:text-primary-dark">
@@ -186,7 +211,10 @@ export function ComposeModalScreen({ mode = 'create', quoteId, onDone }: Compose
                 </Text>
                 <TextInput
                   value={author}
-                  onChangeText={setAuthor}
+                  editable={!isSubmitting}
+                  ref={authorRef}
+                  onChangeText={(value) => { setAuthor(value); clearError('author'); }}
+                  accessibilityHint={serverErrors.author}
                   placeholder="Anonymous"
                   placeholderTextColor={colors.textMuted}
                   maxLength={AUTHOR_MAX_LENGTH}
@@ -202,19 +230,21 @@ export function ComposeModalScreen({ mode = 'create', quoteId, onDone }: Compose
                 />
               </View>
 
+              {serverErrors.author && <Text accessibilityRole="alert" style={{ color: colors.danger }}>{serverErrors.author}</Text>}
               {/* Category */}
               <View className="gap-2">
                 <Text className="text-[13px] font-semibold text-primary dark:text-primary-dark">
                   Category
                 </Text>
-                <CategoryChips value={category} onChange={setCategory} />
+                <CategoryChips disabled={isSubmitting} value={category} onChange={(value) => { setCategory(value); clearError('category'); }} />
                 {isEditing && category && !COMPOSE_CATEGORIES.some((item) => item === category) ? (
                   <View className="flex-row items-center justify-between">
                     <Text className="text-[13px] text-secondary dark:text-secondary-dark">
                       Current category: {category}
                     </Text>
                     <Pressable
-                      onPress={() => setCategory(null)}
+                      disabled={isSubmitting}
+                      onPress={() => { setCategory(null); clearError('category'); }}
                       accessibilityRole="button"
                       accessibilityLabel={`Clear category ${category}`}
                       className="min-h-11 min-w-11 min-h-11 justify-center px-3"
@@ -227,13 +257,14 @@ export function ComposeModalScreen({ mode = 'create', quoteId, onDone }: Compose
                 ) : null}
               </View>
 
+              {serverErrors.category && <Text accessibilityRole="alert" style={{ color: colors.danger }}>{serverErrors.category}</Text>}
               {/* Tags */}
-              <TagInput tags={tags} onChange={setTags} />
+              <TagInput disabled={isSubmitting} tags={tags} onChange={(value) => { setTags(value); clearError('tags'); }} draft={tagDraft} onDraftChange={(value) => { setTagDraft(value); clearError('tags'); }} error={serverErrors.tags} inputRef={tagsRef} />
 
             <PendingWriteNotice pending={isSubmitting} />
-              {mutationError ? (
+              {formError ? (
                 <Text accessibilityRole="alert" style={{ color: colors.danger }} className="text-[14px]">
-                  {mutationError.message}
+                  {formError}
                 </Text>
               ) : null}
             </View>

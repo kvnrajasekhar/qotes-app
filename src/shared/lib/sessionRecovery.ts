@@ -44,7 +44,7 @@ export function clearRecoveryMemory(): void {
 }
 
 const MAX_AGE = 7 * 24 * 60 * 60 * 1000;
-export function readTextDraft(key: string, names: readonly string[], now = Date.now()): Record<string, string> | null {
+export function readTextDraft(key: string, names: readonly string[], now = Date.now(), optionalDefaults: Readonly<Record<string, string>> = {}): Record<string, string> | null {
   const raw = readRecoverableValue(key);
   if (!raw) return null;
   try {
@@ -55,7 +55,7 @@ export function readTextDraft(key: string, names: readonly string[], now = Date.
     const fields = value.fields;
     const result: Record<string, string> = {};
     for (const name of names) {
-      if (!(name in fields)) return null;
+      if (!(name in fields)) { if (Object.hasOwn(optionalDefaults, name)) { result[name] = optionalDefaults[name]; continue; } return null; }
       const field: unknown = Reflect.get(fields, name);
       if (typeof field !== 'string') return null;
       result[name] = field;
