@@ -1,6 +1,6 @@
 import { formFeedback } from '../../../shared/lib/formFeedback';
 import { validateTag } from '../lib/tagValidation';
-import { OfflineNotice, PendingWriteNotice, RequestState } from '../../../shared/components/RequestState';
+import { OfflineNotice, RequestState } from '../../../shared/components/RequestState';
 import { useDiscardChanges } from '../../../shared/hooks/useDiscardChanges';
 import { useCreateDraft } from '../hooks/useCreateDraft';
 import { useSessionTextDraft } from '../../../shared/hooks/useSessionTextDraft';
@@ -261,7 +261,6 @@ export function ComposeModalScreen({ mode = 'create', quoteId, onDone }: Compose
               {/* Tags */}
               <TagInput disabled={isSubmitting} tags={tags} onChange={(value) => { setTags(value); clearError('tags'); }} draft={tagDraft} onDraftChange={(value) => { setTagDraft(value); clearError('tags'); }} error={serverErrors.tags} inputRef={tagsRef} />
 
-            <PendingWriteNotice pending={isSubmitting} />
               {formError ? (
                 <Text accessibilityRole="alert" style={{ color: colors.danger }} className="text-[14px]">
                   {formError}

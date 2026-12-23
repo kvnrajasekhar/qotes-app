@@ -1,5 +1,5 @@
 import { formFeedback } from '../../../shared/lib/formFeedback';
-import { OfflineNotice, PendingWriteNotice, RequestState } from '../../../shared/components/RequestState';
+import { OfflineNotice, RequestState } from '../../../shared/components/RequestState';
 import { useDiscardChanges } from '../../../shared/hooks/useDiscardChanges';
 import { useSessionTextDraft } from '../../../shared/hooks/useSessionTextDraft';
 import { ComposeSkeleton } from '../components/ComposeSkeleton';
@@ -137,7 +137,6 @@ export function RequoteWithThoughtsModal({ id, onDone }: RequoteWithThoughtsModa
                 You&apos;ve already requoted this quote.
               </Text>
             ) : null}
-            <PendingWriteNotice pending={requote.isPending} />
             {feedback?.message ? (
               <Text accessibilityRole="alert" style={{ color: colors.danger }} className="mt-4 text-[14px]">
                 {feedback.message}

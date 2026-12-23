@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
-import { useQueryClient, type QueryKey } from '@tanstack/react-query';
+import type { QueryKey } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { Text } from './Typography';
 import { useOnline } from '../hooks/useOnline';
@@ -39,15 +39,6 @@ export function OfflineNotice({ message = "You're offline. Loaded content and Co
   </View>;
 }
 
-export function PendingWriteNotice({ pending }: { pending: boolean }) {
-  const seconds = useElapsed(pending);
-  if (!pending || seconds < 8) return null;
-  return <View className="gap-2 bg-surface px-4 py-4 dark:bg-surface-dark">
-    <Text accessibilityLiveRegion="polite" className="text-body-ui font-semibold text-primary dark:text-primary-dark">Still waiting for confirmation…</Text>
-    <Text className="text-label text-secondary dark:text-secondary-dark">{`Waiting ${seconds}s. Your connection or Qotes may be slow. Keep this screen open and avoid submitting again while we wait for the result.`}</Text>
-  </View>;
-}
-
 export function RequestError({ error, online = true, onRetry, onBack, retryLabel = 'Try again' }: {
   error?: unknown; online?: boolean; onRetry?: () => unknown; onBack?: () => void; retryLabel?: string;
 }) {
@@ -73,34 +64,19 @@ export function RequestError({ error, online = true, onRetry, onBack, retryLabel
   </View>;
 }
 
-/** Keeps cached content outside this region while explaining pending, failed and paused reads. */
-export function RequestState({ enabled = true, pending = false, fetching = false, error, hasContent = false, queryKey, onRetry, children }: {
+/** Keeps existing loading UI and cached content intact, with recovery only for actual failures. */
+export function RequestState({ enabled = true, pending = false, fetching = false, error, hasContent = false, onRetry, children }: {
   enabled?: boolean; pending?: boolean; fetching?: boolean; error?: unknown; hasContent?: boolean; queryKey?: QueryKey;
   onRetry?: () => unknown; children?: ReactNode;
 }) {
   const online = useOnline();
-  const client = useQueryClient();
   const router = useRouter();
-  const identity = JSON.stringify(queryKey ?? []);
-  const seconds = useElapsed(fetching && online, identity);
-  const [paused, setPaused] = useState(false);
-  useEffect(() => { if (fetching) setPaused(false); }, [fetching]);
-  useEffect(() => setPaused(false), [identity]);
-  const retry = () => { setPaused(false); return onRetry?.(); };
   const back = () => router.canGoBack() ? router.back() : router.replace('/');
   if (!enabled) return <>{children}</>;
   if (!online) {
-    if (!hasContent) return <RequestError error={error} online={false} onRetry={retry} onBack={back} />;
+    if (!hasContent) return <RequestError error={error} online={false} onRetry={onRetry} onBack={back} />;
     return <OfflineNotice />;
   }
-  if (error && !fetching) return <RequestError error={error} onRetry={onRetry ? retry : undefined} onBack={back} />;
-  if (paused || (fetching && seconds >= 8)) return <View className="gap-2 bg-surface px-4 py-4 dark:bg-surface-dark">
-    <Text accessibilityLiveRegion="polite" className="text-body-ui font-semibold text-primary dark:text-primary-dark">{paused ? 'Loading paused.' : 'Still loading…'}</Text>
-    <Text className="text-label text-secondary dark:text-secondary-dark">{paused ? 'Read what is already loaded, or try again when you are ready.' : `Waiting ${seconds}s. Your connection or Qotes may be slow. You can keep reading loaded content.`}</Text>
-    <View className="flex-row flex-wrap gap-4">
-      {paused ? <Pressable accessibilityRole="button" onPress={retry} className="min-h-11 min-w-11 justify-center py-2"><Text className="text-label font-semibold text-primary dark:text-primary-dark">Try again</Text></Pressable> : queryKey ? <Pressable accessibilityRole="button" onPress={() => { setPaused(true); void client.cancelQueries({ queryKey, exact: true }); }} className="min-h-11 min-w-11 justify-center py-2"><Text className="text-label font-semibold text-primary dark:text-primary-dark">Pause loading</Text></Pressable> : null}
-      <Pressable accessibilityRole="button" onPress={back} className="min-h-11 min-w-11 justify-center py-2"><Text className="text-label font-semibold text-primary dark:text-primary-dark">Go back</Text></Pressable>
-    </View>
-  </View>;
+  if (error && !fetching) return <RequestError error={error} onRetry={onRetry} onBack={back} />;
   return <>{pending || !hasContent ? children : null}</>;
 }

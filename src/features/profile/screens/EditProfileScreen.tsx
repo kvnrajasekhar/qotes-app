@@ -1,6 +1,6 @@
 import { pickAvatar, type AvatarIssue } from '../lib/pickAvatar';
 import { formFeedback } from '../../../shared/lib/formFeedback';
-import { OfflineNotice, PendingWriteNotice, RequestState } from '../../../shared/components/RequestState';
+import { OfflineNotice, RequestState } from '../../../shared/components/RequestState';
 import { useDiscardChanges } from '../../../shared/hooks/useDiscardChanges';
 import { useSessionTextDraft } from '../../../shared/hooks/useSessionTextDraft';
 import { EditProfileSkeleton } from '../components/ProfileSkeleton';
@@ -236,7 +236,6 @@ export function EditProfileScreen({ onDone }: EditProfileScreenProps) {
               counter={`${bio.length}/${BIO_MAX_LENGTH}`}
             />
 
-            <PendingWriteNotice pending={update.isPending} />
             {formError ? (
               <Text accessibilityRole="alert" style={{ color: colors.danger }} className="text-[14px]">
                 {formError}

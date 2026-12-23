@@ -216,3 +216,11 @@ fresh APK regardless.
 - [Internal distribution and signing](https://docs.expo.dev/build/internal-distribution/)
 - [Project upload and ignore rules](https://docs.expo.dev/build-reference/easignore/)
 - [Expo Updates for SDK 58](https://docs.expo.dev/versions/v58.0.0/sdk/updates/)
+
+## Automated Android APK workflow
+
+See [the tracked workflow guide](../docs/EXPO_WORKFLOWS.md) for the GitHub
+connection, automatic builds on every push to main, manual local uploads, and
+APK downloads. The definition is `.eas/workflows/android-preview.yml` and uses
+the existing preview profile. Commit and push that definition to enable the
+push trigger after connecting the repository in Expo.

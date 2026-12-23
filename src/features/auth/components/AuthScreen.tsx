@@ -1,4 +1,4 @@
-import { OfflineNotice, PendingWriteNotice } from '../../../shared/components/RequestState';
+import { OfflineNotice } from '../../../shared/components/RequestState';
 import type { ImagePickerAsset } from 'expo-image-picker';
 import { type Href, useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
@@ -417,7 +417,6 @@ export default function AuthScreen({
               </Text>
             </Pressable>
 
-            <PendingWriteNotice pending={submitting} />
             {!isSignup ? (
               <Pressable
                 onPress={() => router.push('/forgot-password')}

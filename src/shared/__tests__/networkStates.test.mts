@@ -193,18 +193,21 @@ test('offline initial loads explain recovery; cached content gets a delayed pers
   notice.cleanup(); assert.equal(notice.timers.size, 0);
 });
 
-test('slow reads show elapsed waiting, cancel only their own query, and allow a retry', () => {
+test('slow reads keep their skeleton without waiting panels, timers or cancellation', () => {
   const h = uiHarness(); let retried = 0;
   const props = { pending: true, fetching: true, queryKey: ['feed', 'one'], onRetry: () => retried++, children: 'skeleton' };
   assert.equal(text(h.render(h.RequestState, props)), 'skeleton');
-  h.advance(8000);
+  h.advance(18000);
   const slow = h.render(h.RequestState, props);
-  assert.match(text(slow), /Waiting 8s/);
-  nodes(slow).find((node) => node.type === 'Pressable' && text(node) === 'Pause loading').props.onPress();
-  assert.equal(JSON.stringify(h.cancelled), JSON.stringify([{ queryKey: ['feed', 'one'], exact: true }]));
-  const paused = h.render(h.RequestState, { ...props, fetching: false });
-  assert.match(text(paused), /Loading paused/);
-  nodes(paused).find((node) => node.type === 'Pressable' && text(node) === 'Try again').props.onPress();
+  assert.equal(text(slow), 'skeleton');
+  assert.equal(nodes(slow).some((node) => node.type === 'Pressable'), false);
+  assert.equal(h.cancelled.length, 0);
+  assert.equal(retried, 0);
+  assert.equal(text(h.render(h.RequestState, { ...props, pending: false, hasContent: true })), '');
+  assert.equal(text(h.render(h.RequestState, { ...props, pending: false, fetching: false, children: 'results' })), 'results');
+  const failed = h.render(h.RequestState, { ...props, pending: false, fetching: false, error: new Error('Failed') });
+  assert.equal(failed.type, h.RequestError);
+  failed.props.onRetry();
   assert.equal(retried, 1);
   h.cleanup(); assert.equal(h.timers.size, 0);
 });
@@ -223,21 +226,25 @@ test('rate-limit recovery cannot submit before the supplied retry deadline', () 
   h.cleanup();
 });
 
-test('slow writes explain the pending confirmation without offering an unsafe resubmit', () => {
-  const h = uiHarness();
-  assert.equal(h.render(h.PendingWriteNotice, { pending: true }), null);
-  h.advance(8000);
-  const notice = h.render(h.PendingWriteNotice, { pending: true });
-  assert.match(text(notice), /Waiting 8s/);
-  assert.match(text(notice), /avoid submitting again/);
-  assert.equal(nodes(notice).some((node) => node.type === 'Pressable'), false);
-  assert.equal(h.render(h.PendingWriteNotice, { pending: false }), null);
-  h.cleanup(); assert.equal(h.timers.size, 0);
-});
-
 test('failure copy distinguishes known server/permission failures without blaming connectivity', () => {
   const h = uiHarness();
   assert.match(h.requestFailure({ status: 503 }, true).message, /our side/);
   assert.equal(h.requestFailure({ status: 403 }, true).retry, false);
   assert.match(h.requestFailure({ status: 0 }, true).message, /connection or the service/);
+});
+
+test('pending writes retain a busy disabled button and spinner without an extra waiting panel', () => {
+  const { PrimaryButton } = loadSource('src/features/auth/components/auth/PrimaryButton.tsx', {
+    'react-native': { ActivityIndicator: 'ActivityIndicator', Pressable: 'Pressable' },
+    '../../../../shared/components/Typography': { Text: 'Text' },
+    '../../../../shared/hooks/useTheme': { useTheme: () => ({ colors: {} }) },
+  });
+  const pending = PrimaryButton({ label: 'Signing in…', loading: true, onPress() {} });
+  assert.equal(pending.type, 'Pressable');
+  assert.equal(pending.props.disabled, true);
+  assert.equal(pending.props.accessibilityState.busy, true);
+  assert.equal(nodes(pending).filter((node) => node.type === 'ActivityIndicator').length, 1);
+  assert.equal(text(pending), 'Signing in…');
+  const ready = PrimaryButton({ label: 'Sign in', loading: false, onPress() {} });
+  assert.equal(ready.props.disabled, false);
 });

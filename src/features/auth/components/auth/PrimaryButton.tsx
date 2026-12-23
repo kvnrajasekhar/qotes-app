@@ -1,4 +1,3 @@
-import { PendingWriteNotice } from '../../../../shared/components/RequestState';
 import { ActivityIndicator, Pressable } from 'react-native';
 import { Text } from '../../../../shared/components/Typography';
 
@@ -16,7 +15,6 @@ export function PrimaryButton({ label, onPress, loading = false, disabled = fals
   const inactive = disabled || loading;
 
   return (
-    <>
     <Pressable
       onPress={onPress}
       disabled={inactive}
@@ -31,7 +29,5 @@ export function PrimaryButton({ label, onPress, loading = false, disabled = fals
         {label}
       </Text>
     </Pressable>
-    <PendingWriteNotice pending={loading} />
-    </>
   );
 }
