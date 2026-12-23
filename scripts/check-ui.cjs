@@ -22,9 +22,10 @@ function scan(dir) {
     } strings(node.initializer);
    }
    if(ts.isPropertyAssignment(node)&&/^(padding|margin|gap|rowGap|columnGap)/.test(node.name.getText(source))&&ts.isNumericLiteral(node.initializer)&&![0,4,8,12,16,24,32,48].includes(+node.initializer.text))fail(node,'Noncanonical inline spacing');
-   if(ts.isImportDeclaration(node)&&node.importClause&&node.moduleSpecifier.text==='react-native'&&!file.endsWith('MonogramAvatar.tsx')) {
+   // The auth screen also renders the bundled brand logo requested for sign-in.
+   if(ts.isImportDeclaration(node)&&node.importClause&&node.moduleSpecifier.text==='react-native'&&!file.endsWith('MonogramAvatar.tsx')&&file!==path.resolve(__dirname,'../src/features/auth/components/AuthScreen.tsx')) {
     const bindings=node.importClause.namedBindings;
-    if(bindings&&ts.isNamedImports(bindings)&&bindings.elements.some(e=>(e.propertyName??e.name).text==='Image'))fail(node,'Images belong in MonogramAvatar only');
+    if(bindings&&ts.isNamedImports(bindings)&&bindings.elements.some(e=>(e.propertyName??e.name).text==='Image'))fail(node,'Images belong in MonogramAvatar or the auth brand logo only');
    }
    if(ts.isImportDeclaration(node)&&node.moduleSpecifier.text==='expo-image')fail(node,'Quote/media images are not supported');
    ts.forEachChild(node,visit);

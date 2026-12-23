@@ -25,13 +25,14 @@ export const Field = forwardRef<InputHandle, Props>(function Field({ label, erro
     </View>
     <View style={{ borderColor: error ? colors.danger : focused ? colors.text : colors.border,
       borderWidth: focused ? 2 : 1, backgroundColor: colors.background, minHeight: multiline ? 96 : 44 }}
-      className="flex-row items-center rounded-lg px-4 py-2">
+      className="flex-row items-center rounded-lg px-3">
       <TextInput {...input} ref={inputRef} multiline={multiline} accessibilityLabel={label}
         {...(Platform.OS === 'web' ? { 'aria-invalid': Boolean(error), 'aria-describedby': error ? errorId : undefined } : {})}
         accessibilityHint={error ?? hint} onFocus={() => { setFocused(true); onFocus?.(); }}
         onBlur={() => { setFocused(false); onBlur?.(); }}
         textAlignVertical={multiline ? 'top' : 'center'} placeholderTextColor={colors.textMuted}
-        style={{ color: colors.text, minWidth: 0, flex: 1, minHeight: multiline ? 80 : 28, fontSize: 15, lineHeight: 24 }} />
+        style={{ color: colors.text, minWidth: 0, flex: 1, minHeight: multiline ? 96 : 44,
+          paddingVertical: 8, paddingHorizontal: 0, fontSize: 15, lineHeight: 24, includeFontPadding: false }} />
       {right && <View className="ml-3 items-center justify-center">{right}</View>}
     </View>
     {error ? <Text nativeID={errorId} accessibilityRole="alert" style={{ color: colors.danger }} className="text-xs">{error}</Text> :

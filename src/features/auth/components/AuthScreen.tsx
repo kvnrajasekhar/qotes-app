@@ -1,9 +1,8 @@
 import { OfflineNotice, PendingWriteNotice } from '../../../shared/components/RequestState';
-import { fonts } from '../../../shared/tokens/typography';
 import type { ImagePickerAsset } from 'expo-image-picker';
 import { type Href, useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
-import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Image, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 import { Text } from '../../../shared/components/Typography';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -29,13 +28,12 @@ import {
 import { Field, type InputHandle } from './auth/Field';
 import { NoticeCard } from './auth/NoticeCard';
 import { ProfilePreview } from './auth/ProfilePreview';
-import { SegmentedControl } from './auth/SegmentedControl';
 
 
 const COPY = {
   signin: {
     title: 'Welcome back',
-    body: 'Sign in to pick up your feed where you left it.',
+    body: 'Sign in to your Qotes feed.',
     cta: 'Sign in',
     busy: 'Signing in…',
     panel: 'Your feed is right where you left it.',
@@ -217,7 +215,7 @@ export default function AuthScreen({
       hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
       accessibilityRole="button"
       accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
-      className="min-h-11 min-w-11 rounded-lg bg-transparent px-2 py-1 active:opacity-70 dark:bg-page-dark"
+      className="min-h-11 min-w-11 items-center justify-center rounded-lg bg-transparent px-2 active:opacity-70"
     >
       <Text className="text-[13px] font-semibold text-slate-700 dark:text-white">
         {showPassword ? 'Hide' : 'Show'}
@@ -237,7 +235,7 @@ export default function AuthScreen({
           }}
           className="justify-center bg-surface px-12 dark:bg-surface-dark"
         >
-          <Wordmark size={96} />
+          <Wordmark size={80} />
         </View>
       )}
 
@@ -256,35 +254,26 @@ export default function AuthScreen({
             flexGrow: 1,
             alignItems: 'center',
             justifyContent: 'center',
-            paddingHorizontal: isSplit ? 48 : 20,
+            paddingHorizontal: isSplit ? 48 : 24,
             paddingTop: insets.top + 24,
-            paddingBottom: insets.bottom + 48,
+            paddingBottom: insets.bottom + 24,
           }}
         >
-          <View className="w-full max-w-[460px] gap-6">
-            {!isSplit && <Wordmark size={Math.min(80, Math.max(56, Math.round(width * 0.17)))} />}
+          <View className="w-full max-w-[400px] gap-6">
+            {!isSplit && <Wordmark size={64} />}
 
             <OfflineNotice message="You're offline. You can fill in the form; reconnect before submitting. Nothing is queued." />
             <View className="gap-2">
               <Text
                 accessibilityRole="header"
-                className="font-display text-[30px] leading-[34px] tracking-normal text-ink dark:text-mist"
+                className="font-display text-[26px] leading-8 tracking-normal text-ink dark:text-mist"
               >
                 {copy.title}
               </Text>
-              <Text className="text-[16px] leading-6 text-ink/70 dark:text-mist/70">
+              <Text className="text-[15px] leading-6 text-ink/70 dark:text-mist/70">
                 {copy.body}
               </Text>
             </View>
-
-            <SegmentedControl
-              value={mode}
-              onChange={switchMode}
-              options={[
-                { value: 'signin', label: 'Sign in' },
-                { value: 'signup', label: 'Create account' },
-              ]}
-            />
 
             {banner && (
               <NoticeCard
@@ -413,7 +402,7 @@ export default function AuthScreen({
               style={{
                 backgroundColor: isDark ? '#FFFFFF' : '#000000',
               }}
-              className="min-h-11 min-w-11 h-[52px] flex-row items-center justify-center gap-3 rounded-full active:opacity-85 disabled:opacity-50"
+              className="min-h-12 min-w-11 flex-row items-center justify-center gap-3 rounded-lg px-4 py-3 active:opacity-85 disabled:opacity-50"
             >
               {submitting && (
                 <ActivityIndicator color={isDark ? '#000000' : '#FFFFFF'} />
@@ -498,8 +487,9 @@ export default function AuthScreen({
 
 /* ---------- small local pieces ---------- */
 
-function Wordmark({ size = 72 }: { size?: number }) {
-  return <Text accessibilityRole="header" style={{ fontFamily: fonts.serifBold, fontSize: Math.min(size, 48), lineHeight: 64 }} className="text-primary dark:text-primary-dark">{APP_NAME}</Text>;
+function Wordmark({ size = 64 }: { size?: number }) {
+  return <Image source={require('../../../assets/images/qotes-logo-main.png')} accessibilityLabel={APP_NAME}
+    accessible resizeMode="contain" style={{ width: size, height: size, borderRadius: 12 }} />;
 }
 
 function StrengthMeter({ score, label, dark }: { score: number; label: string; dark: boolean }) {
