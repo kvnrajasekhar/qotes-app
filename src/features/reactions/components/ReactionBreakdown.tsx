@@ -2,8 +2,8 @@ import { View } from 'react-native';
 import { Text } from '../../../shared/components/Typography';
 
 import { useThemeColors } from '../../../shared/hooks/useTheme';
-import { REACTION_TYPES, type ReactionCounts, type ReactionType } from '../../feed/public';
-import { formatCount } from '../../feed/public';
+import { REACTION_TYPES, type ReactionCounts, type ReactionType } from '../../feed/public-data';
+import { formatCount } from '../../feed/public-data';
 import { EMOTION_MATRIX } from '../constants/emotionMatrix';
 
 type ReactionBreakdownProps = {

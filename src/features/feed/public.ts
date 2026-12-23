@@ -1,13 +1,6 @@
 export { QuoteActionBar } from './components/QuoteActionBar';
 export { EmbeddedQuote } from './components/EmbeddedQuote';
-export { patchQuoteEverywhere } from './utils/quoteCache';
-export type { QuoteItem, QuoteHandlers } from './types/feed.types';
 export { QuoteFeedItem } from './components/QuoteFeedItem';
 export { useQuoteInteractions } from './hooks/useQuoteInteractions';
-export { useQuote } from './hooks/useQuote';
-export { quoteKeys } from './hooks/quoteKeys';
-export { isMockQuoteId } from './data/mockQuotes';
-export { beginQuoteChange, removeQuoteRows, type QuoteCacheChange } from './utils/quoteCache';
-export { formatCount } from './utils/format';
-export { FEED_CATEGORIES, REACTION_TYPES } from './types/feed.types';
-export type { FeedPage, FeedCategory, QuoteCreator, ReactionCounts, ReactionType } from './types/feed.types';
+export { useQuote, quoteKeys, isMockQuoteId, beginQuoteChange, removeQuoteRows, patchQuoteEverywhere, formatCount, FEED_CATEGORIES, REACTION_TYPES } from './public-data';
+export type { QuoteItem, QuoteHandlers, FeedPage, FeedCategory, QuoteCreator, ReactionCounts, ReactionType, QuoteCacheChange } from './public-data';

@@ -3,7 +3,7 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
 import { reactionApiV1 } from '../../../core/api/v1/reaction.api';
-import { isMockQuoteId } from '../../feed/public';
+import { isMockQuoteId } from '../../feed/public-data';
 import { MOCK_REACTORS } from '../data/mockReactors';
 import type { ReactionFilter, ReactionUser, ReactionUsersPage } from '../types/reaction.types';
 

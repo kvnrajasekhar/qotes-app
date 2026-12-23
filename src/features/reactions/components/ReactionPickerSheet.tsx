@@ -6,8 +6,8 @@ import { Pressable, View } from 'react-native';
 import { Text } from '../../../shared/components/Typography';
 
 import { useThemeColors } from '../../../shared/hooks/useTheme';
-import { useQuote } from '../../feed/public';
-import { formatCount } from '../../feed/public';
+import { useQuote } from '../../feed/public-data';
+import { formatCount } from '../../feed/public-data';
 import { EMOTION_MATRIX } from '../constants/emotionMatrix';
 import { useReactionToggle } from '../hooks/useReactionToggle';
 

@@ -140,6 +140,7 @@ test('create, edit and requote confirmation belongs to the successful mutation l
       '../../../shared/stores/global-error-toast.store': { showGlobalNotice: (message: string) => notices.push(message), showGlobalErrorToast() {} },
       '../../../core/api/v1/quote.api': { quoteApiV1: {} }, '../../profile/public': { adjustOwnQuoteCount() {} },
       '../../feed/public': { patchQuoteEverywhere() {} },
+      '../../feed/public-data': {},
     });
     const mutation = exports[hook](); assert.equal(notices.length, 0);
     mutation.onSuccess({ text: 'Updated', tags: [] }, { quoteId: 'quote', commentary: 'My thoughts' });

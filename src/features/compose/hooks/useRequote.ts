@@ -3,13 +3,13 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import type { ApiRequestError } from '../../../core/api/client';
 import { quoteApiV1 } from '../../../core/api/v1/quote.api';
-import { isMockQuoteId } from '../../feed/public';
-import { quoteKeys } from '../../feed/public';
-import type { QuoteItem } from '../../feed/public';
+import { isMockQuoteId } from '../../feed/public-data';
+import { quoteKeys } from '../../feed/public-data';
+import type { QuoteItem } from '../../feed/public-data';
 import {
   beginQuoteChange,
   type QuoteCacheChange,
-} from '../../feed/public';
+} from '../../feed/public-data';
 
 export interface RequoteVariables {
   parent: QuoteItem;

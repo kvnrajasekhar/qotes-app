@@ -3,14 +3,14 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import type { ApiRequestError } from '../../../core/api/client';
 import { userApiV1, type CollectionSummary } from '../../../core/api/v1/user.api';
-import { isMockQuoteId } from '../../feed/public';
-import { quoteKeys } from '../../feed/public';
-import type { QuoteItem } from '../../feed/public';
+import { isMockQuoteId } from '../../feed/public-data';
+import { quoteKeys } from '../../feed/public-data';
+import type { QuoteItem } from '../../feed/public-data';
 import {
   beginQuoteChange,
   removeQuoteRows,
   type QuoteCacheChange,
-} from '../../feed/public';
+} from '../../feed/public-data';
 import { SAVED_QUOTES_KEY } from './useSavedQuotes';
 
 export const DEFAULT_COLLECTION_KEY = ['collections', 'default'] as const;
