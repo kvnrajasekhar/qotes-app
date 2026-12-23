@@ -1,4 +1,4 @@
-name: Android preview APK
+name: Android and iOS previews
 
 on:
   push:
@@ -31,4 +31,12 @@ jobs:
     type: build
     params:
       platform: android
+      profile: preview
+
+  build_ios:
+    name: Build installable iPhone preview
+    needs: [validate]
+    type: build
+    params:
+      platform: ios
       profile: preview
