@@ -23,7 +23,7 @@ import { useFollowToggle } from '../hooks/useFollowToggle';
 import { useUserProfile } from '../hooks/useUserProfile';
 import type { ProfileTabKey, UserProfile, ViewerProfile } from '../types/profile.types';
 
-const PUBLIC_TABS: readonly ProfileTabKey[] = ['quotes'];
+const PUBLIC_TABS: readonly ProfileTabKey[] = ['posts', 'replies', 'requotes'];
 
 export type PublicUserProfileScreenProps = {
   username: string | undefined;

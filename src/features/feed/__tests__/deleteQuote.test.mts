@@ -22,6 +22,7 @@ test('deleting a requote updates the original and rolls it back without undoing 
       isRequote: true, parent: original, parentQuoteId: 'original' };
     client.setQueryData(['quote', 'original'], original);
     client.setQueryData(['quote', 'echo'], echo);
+    client.setQueryData(['comments', 'by-user', 'me'], { pages: [{ comments: [] }] });
     client.setQueryData(['feed', 'global'], { pages: [{ quotes: [original, echo], pagination: { hasMore: false } }], pageParams: [undefined] });
     const { useDeleteQuote } = loadSource('src/features/feed/hooks/useDeleteQuote.ts', {
       '@tanstack/react-query': { useQueryClient: () => client, useMutation: (options: unknown) => options },
@@ -40,6 +41,7 @@ test('deleting a requote updates the original and rolls it back without undoing 
     assert.equal(parent.viewerRequoted, fail); assert.equal(parent.repostsCount, fail ? 1 : 0);
     assert.equal(parent.isSaved, true);
     assert.equal(client.getQueryData<QuoteItem>(['quote', 'echo']) !== undefined, fail);
+    assert.equal(client.getQueryState(['comments', 'by-user', 'me'])!.isInvalidated, !fail);
     client.clear();
   }
 });

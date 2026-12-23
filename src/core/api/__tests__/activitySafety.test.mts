@@ -34,6 +34,12 @@ test('missing senders and system notices remain readable without an invalid link
   assert.equal(item.sender, null);
   assert.equal(activityDestination(item), null);
 });
+
+test('old requote notifications use current wording without rewriting other messages', () => {
+  assert.equal(parseActivity({ ...base, type: 'REQUOTE_QUOTE', message: 'Someone echoed your quote' }).message, 'Someone requoted your quote');
+  assert.equal(parseActivity({ ...base, type: 'REQUOTE_QUOTE', message: 'Echo echoed your quote' }).message, 'Echo requoted your quote');
+  assert.equal(parseActivity({ ...base, message: 'Echo is my username' }).message, 'Echo is my username');
+});
 test('malformed Activity and page state are errors, not empty inboxes', () => {
   assert.throws(() => parseActivity({ ...base, isRead: 'false' }));
   assert.throws(() => parseActivity({ ...base, createdAt: 'yesterday' }));

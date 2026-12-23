@@ -199,7 +199,7 @@ export function QuoteDetailScreen({ id }: QuoteDetailScreenProps) {
             className="min-h-11 min-w-11 px-6 py-6 active:opacity-80"
           >
             <Text className="text-[13px] text-muted dark:text-muted-dark">
-              {`${formatCount(totalReactions)} reactions \u00B7 ${formatCount(quote.repostsCount)} echoes \u00B7 ${formatCount(quote.savesCount)} saves`}
+              {`${formatCount(totalReactions)} reactions \u00B7 ${formatCount(quote.repostsCount)} requotes \u00B7 ${formatCount(quote.savesCount)} saves`}
             </Text>
             <View className="mt-4">
               <ReactionBreakdown reactions={quote.reactions} userReaction={quote.userReaction} />

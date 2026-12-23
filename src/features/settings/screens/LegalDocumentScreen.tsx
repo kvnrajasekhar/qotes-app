@@ -21,7 +21,7 @@ const DOCUMENTS: Record<LegalDocKind, { title: string; updated: string; sections
     sections: [
       {
         heading: 'Information We Collect',
-        body: 'When you create a Qotes account, we collect your username, email address, and optional profile details (first name, last name, bio, and profile avatar). Quotes, reactions, echoes, and bookmarks you create are stored to provide the service.',
+        body: 'When you create a Qotes account, we collect your username, email address, and optional profile details (first name, last name, bio, and profile avatar). Quotes, reactions, requotes, and bookmarks you create are stored to provide the service.',
       },
       {
         heading: 'How We Use & Store Data',

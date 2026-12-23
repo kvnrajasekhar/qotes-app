@@ -187,7 +187,7 @@ export const userApiV1 = {
     return mapFollowPage(data, kind, opts.viewerId === userId);
   },
 
-  /** GET /feed/q/:userId: quotes created or echoed by a user. */
+  /** GET /feed/q/:userId: posts and requotes created by a user. */
   async getUserQuotes(
     userId: string,
     opts: { cursor?: string; limit?: number; signal?: AbortSignal } = {},
@@ -197,6 +197,7 @@ export const userApiV1 = {
       limit: opts.limit ?? 10,
     }), {
       signal: opts.signal,
+      authenticated: 'optional',
     });
     return mapPage(data);
   },

@@ -3,7 +3,7 @@ import { Text } from '../../../shared/components/Typography';
 
 import type { ProfileTabKey } from '../types/profile.types';
 
-const LABELS: Record<ProfileTabKey, string> = { quotes: 'Quotes', saved: 'Saved' };
+const LABELS: Record<ProfileTabKey, string> = { posts: 'Posts', replies: 'Replies', requotes: 'Requotes' };
 
 type ProfileTabsProps = {
   tabs: readonly ProfileTabKey[];
@@ -29,7 +29,7 @@ export function ProfileTabs({ tabs, value, onChange }: ProfileTabsProps) {
             className="min-h-11 min-w-11 flex-1 items-center active:opacity-70"
           >
             <Text
-              className={`py-4 text-[15px] ${
+              className={`px-2 py-4 text-center text-[15px] ${
                 selected
                   ? 'font-bold text-primary dark:text-primary-dark'
                   : 'font-medium text-muted dark:text-muted-dark'

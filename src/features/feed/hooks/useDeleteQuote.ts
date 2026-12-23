@@ -39,6 +39,7 @@ export function useDeleteQuote(onRemoved: (id: string) => void) {
       clearDeletedQuoteDetails(client, quote._id);
       client.removeQueries({ queryKey: ['reaction-users', quote._id] });
       client.removeQueries({ queryKey: ['comments', quote._id] });
+      void client.invalidateQueries({ queryKey: ['comments', 'by-user'] });
       for (const root of ['feed', 'profile', 'saved-quotes', 'search', 'collections'])
         void client.invalidateQueries({ queryKey: [root], refetchType: 'none' });
     },

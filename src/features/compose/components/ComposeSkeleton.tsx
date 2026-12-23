@@ -1,16 +1,16 @@
 import { View } from 'react-native';
 import { SkeletonBlock as Block, SkeletonRegion } from '../../../shared/components/Skeleton';
 
-export function ComposeSkeleton({ echo = false }: { echo?: boolean }) {
+export function ComposeSkeleton({ requote = false }: { requote?: boolean }) {
   return (
-    <SkeletonRegion label={echo ? 'Loading echo composer' : 'Loading quote form'}>
+    <SkeletonRegion label={requote ? 'Loading requote composer' : 'Loading quote form'}>
       <View className="w-full max-w-[640px] gap-6 self-center p-6">
         <View className="flex-row items-center gap-3">
           <Block width={40} height={40} circle />
           <Block width={112} />
         </View>
         <Block height={160} />
-        {echo ? (
+        {requote ? (
           <View className="gap-3 border border-hairline p-4 dark:border-hairline-dark">
             <Block />
             <Block width="80%" />

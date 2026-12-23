@@ -50,6 +50,7 @@ export function useCommentMutation(quoteId: string) {
     onSuccess: async () => {
       await Promise.all([
         client.invalidateQueries({ queryKey: ['comments', quoteId] }),
+        client.invalidateQueries({ queryKey: ['comments', 'by-user'] }),
         client.invalidateQueries({ queryKey: ['quote', quoteId] }),
         client.invalidateQueries({ queryKey: ['feed'] }),
         client.invalidateQueries({ queryKey: ['search', 'quotes'] }),

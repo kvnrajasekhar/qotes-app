@@ -85,7 +85,7 @@ export function RequoteWithThoughtsModal({ id, onDone }: RequoteWithThoughtsModa
   if (!root) return <View className="flex-1 bg-page dark:bg-page-dark">
     {topBar}
     <RequestState pending={query.isPending} fetching={query.isFetching} error={id ? query.error : { status: 404 }} queryKey={query.queryKey} onRetry={refetch}>
-      <ScrollView><ComposeSkeleton echo /></ScrollView>
+      <ScrollView><ComposeSkeleton requote /></ScrollView>
     </RequestState>
   </View>;
 

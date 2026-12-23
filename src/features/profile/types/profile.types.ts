@@ -3,7 +3,7 @@ import type { ImagePickerAsset } from 'expo-image-picker';
 export const BIO_MAX_LENGTH = 200;
 export const NAME_MAX_LENGTH = 40;
 
-export type ProfileTabKey = 'quotes' | 'saved';
+export type ProfileTabKey = 'posts' | 'replies' | 'requotes';
 export type FollowListKind = 'followers' | 'following';
 
 export interface UserStats {

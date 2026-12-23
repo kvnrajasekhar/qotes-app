@@ -120,7 +120,7 @@ function QuoteActionBarBase({ quote, copyQuote = quote, variant = 'inline', onPr
         {...shared}
         Icon={Repeat2}
         label={`Requote, ${quote.repostsCount}`}
-        caption={savedItem ? 'Echo' : stacked ? `Requote ${formatCount(quote.repostsCount)}` : formatCount(quote.repostsCount)}
+        caption={savedItem ? 'Requote' : stacked ? `Requote ${formatCount(quote.repostsCount)}` : formatCount(quote.repostsCount)}
         onPress={() => onPressRepost?.(quote)}
       />
       <Action

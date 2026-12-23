@@ -72,7 +72,7 @@ export function ActivityScreen() {
             onRetry={() => query.isFetchNextPageError ? query.fetchNextPage() : query.refetch()} /> : undefined}
           ListEmptyComponent={<RequestState pending={query.isPending} fetching={query.isFetching} error={query.error} queryKey={['notifications', identity?.userId, 'list']} onRetry={query.refetch}>
             {query.isPending ? <ActivitySkeleton /> : <View className="px-4 py-6">
-              <Text className="text-body-ui text-secondary dark:text-secondary-dark">You're all caught up. Reactions, comments, follows and echoes will appear here.</Text>
+              <Text className="text-body-ui text-secondary dark:text-secondary-dark">You're all caught up. Reactions, comments, follows and requotes will appear here.</Text>
               <Pressable accessibilityRole="button" onPress={() => router.push('/(tabs)')} className="mt-4 min-h-11 min-w-11 justify-center"><Text className="text-label font-semibold text-primary dark:text-primary-dark">Browse feed</Text></Pressable>
             </View>}
           </RequestState>}

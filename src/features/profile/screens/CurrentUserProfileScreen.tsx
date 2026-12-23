@@ -16,7 +16,7 @@ import { ScreenStatus } from '../components/ScreenStatus';
 import { useCurrentUserProfile } from '../hooks/useUserProfile';
 import type { ProfileTabKey } from '../types/profile.types';
 
-const OWN_TABS: readonly ProfileTabKey[] = ['quotes', 'saved'];
+const OWN_TABS: readonly ProfileTabKey[] = ['posts', 'replies', 'requotes'];
 
 /** V11: the signed-in user's profile (bottom-tab "Me"). */
 export function CurrentUserProfileScreen() {
@@ -52,7 +52,8 @@ export function CurrentUserProfileScreen() {
     } catch (cacheError) {
       console.error('Could not clear the persisted cache before sign-in.', cacheError);
     }
-    router.replace({ pathname: '/auth', params: { mode: mode === 'signup' ? 'signup' : 'signin', returnTo: params.tab === 'saved' ? '/profile?tab=saved' : '/profile' } });
+    const returnTo = params.tab === 'replies' || params.tab === 'requotes' ? `/profile?tab=${params.tab}` : '/profile';
+    router.replace({ pathname: '/auth', params: { mode: mode === 'signup' ? 'signup' : 'signin', returnTo } });
   };
 
   if (signedOut) {

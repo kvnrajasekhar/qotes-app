@@ -1771,6 +1771,17 @@ type WebhookEvent =
 
 ## Client comments and search integration (2026-12-10)
 
+Profile activity uses Posts, Replies, and Requotes tabs. Posts and Requotes split
+`GET /feed/q/:userId` by `isRequote`, following cursors past nonmatching pages.
+`GET /comments/by-user/:userId?cursor&limit` returns `{ comments, pagination }`
+using the existing comment shape. It supports optional authentication and lists
+both root comments and replies by that author, newest first by `createdAt, _id`.
+The default limit is 20 (maximum 100). Deleted comments, unavailable accounts,
+blocked authors/quote owners, hidden quotes and deletion-hidden quote ancestry
+are excluded. Invalid IDs/cursors return 400; unavailable profiles return 404;
+blocked profiles return 403. Only public author identity fields are returned.
+Bookmarks remain accessible at `/collections` rather than as a profile tab.
+
 This client uses the comments/search contract implemented on the server's codex/phase-1-2 branch.
 The server checkout must include those endpoints before enabling this client against it.
 

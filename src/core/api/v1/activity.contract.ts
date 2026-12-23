@@ -19,7 +19,9 @@ export function parseActivity(value: unknown): ActivityItem {
   return {
     _id: requiredString(row._id),
     type: requiredString(row.type),
-    message: requiredString(row.message),
+    message: row.type === 'REQUOTE_QUOTE'
+      ? requiredString(row.message).replace(/\bechoed your quote\b/g, 'requoted your quote')
+      : requiredString(row.message),
     sender: row.sender == null ? null : publicPerson(row.sender),
     isRead: row.isRead,
     createdAt,
