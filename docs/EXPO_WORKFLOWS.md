@@ -56,6 +56,15 @@ Repository visibility controls access: public repositories expose their APK
 releases publicly; private repositories require appropriate GitHub access.
 Browsers may append a number if a file named `qotes.apk` already exists locally.
 
+If publishing fails with "Publishing requires the successful Android build ID and
+full commit SHA", check the workflow's environment wiring before changing the
+token. The publisher's build ID and SHA belong in job-level `env`; the downloaded
+APK path is exported with `set-env` for the next step. A step-level `env` block
+does not supply these values to the publisher in this EAS workflow. Commit/push
+the corrected workflow for a new run: rerunning the old run retains its old
+configuration. A successful Android APK remains installable through Expo even
+when GitHub publishing fails.
+
 ## Configure iPhone signing before the first automated run
 
 An active Apple Developer membership, saved iOS signing credentials and an ad hoc

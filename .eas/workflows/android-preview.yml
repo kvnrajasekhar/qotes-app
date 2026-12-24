@@ -38,6 +38,9 @@ jobs:
     needs: [build_android]
     if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     environment: preview
+    env:
+      ANDROID_BUILD_ID: ${{ needs.build_android.outputs.build_id }}
+      BUILD_COMMIT_SHA: ${{ needs.build_android.outputs.git_commit_hash }}
     steps:
       - uses: eas/checkout
       - uses: eas/download_build
@@ -45,11 +48,9 @@ jobs:
         with:
           build_id: ${{ needs.build_android.outputs.build_id }}
           extensions: [apk]
+      - name: Set downloaded APK path
+        run: set-env APK_PATH "${{ steps.download_apk.outputs.artifact_path }}"
       - name: Publish Android prerelease
-        env:
-          APK_PATH: ${{ steps.download_apk.outputs.artifact_path }}
-          ANDROID_BUILD_ID: ${{ needs.build_android.outputs.build_id }}
-          BUILD_COMMIT_SHA: ${{ needs.build_android.outputs.git_commit_hash }}
         run: node scripts/publish-android-preview.mjs
 
   # build_ios:

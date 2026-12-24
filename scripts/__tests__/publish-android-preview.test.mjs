@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, unlinkSync, rmdirSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, readFileSync, unlinkSync, rmdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { publishAndroidPreview } from '../publish-android-preview.mjs';
+import { createRequire } from 'node:module';
+const { load } = createRequire(import.meta.url)('js-yaml');
 
 const buildId = '12345678-1234-1234-1234-123456789abc', commit = 'a'.repeat(40);
 function setup(t, responses) {
@@ -21,6 +23,23 @@ function setup(t, responses) {
 }
 const release = { id: 42, target_commitish: commit, draft: true, assets: [] };
 const asset = { name: 'qotes.apk', state: 'uploaded', size: 5 };
+
+test('workflow exports publisher metadata through job env and the downloaded APK through set-env', async t => {
+  const workflow = load(readFileSync(new URL('../../.eas/workflows/android-preview.yml', import.meta.url), 'utf8'));
+  const job = workflow.jobs.publish_android;
+  const s = setup(t, [[200, { ...release, draft: false, assets: [asset] }]]);
+  const context = { needs: { build_android: { outputs: { build_id: buildId, git_commit_hash: commit } } }, steps: { download_apk: { outputs: { artifact_path: s.path } } } };
+  const resolve = expression => expression.slice(3, -2).trim().split('.').reduce((value, key) => value?.[key], context);
+  const env = { GH_TOKEN: s.env.GH_TOKEN };
+  for (const [key, expression] of Object.entries(job.env ?? {})) env[key] = resolve(expression);
+  for (const step of job.steps) {
+    const assignment = step.run?.match(/^set-env APK_PATH "(\$\{\{ .+ \}\})"$/);
+    if (assignment) env.APK_PATH = resolve(assignment[1]);
+  }
+  await publishAndroidPreview(env, s.request);
+  assert(job.steps.every(step => !step.env), 'Use supported EAS job env/set-env rather than step-level env');
+  assert.equal(s.calls.length, 1);
+});
 
 test('creates a draft at the build commit, uploads unchanged APK bytes as qotes.apk, then publishes a prerelease', async t => {
   const s = setup(t, [[404, {}], [201, release], [201, asset], [200, {}]]);
