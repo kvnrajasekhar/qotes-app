@@ -2,12 +2,14 @@
 
 The workflow is defined in [android-preview.yml](../.eas/workflows/android-preview.yml).
 It generates Expo's route/environment types, then runs TypeScript, UI guardrails,
-and the test suite once. After validation succeeds, separate Android and iOS jobs
-build an APK and an internally distributed iPhone preview using the existing
-`preview` profile from `eas.json`. Both jobs depend on validation; neither depends
-on the other. They use saved platform signing credentials and automatically
-increment their remote version code/build number. Build concurrency depends on
-the Expo account's available capacity.
+and the app/publisher test suites once. After validation succeeds, Android builds
+an APK using the existing `preview` profile and saved signing credentials. Its
+remote version code increments automatically. On a push to main, a successful
+Android build is then published to GitHub Releases as described below.
+
+The iOS job is currently commented out pending paid Apple Developer signing setup.
+When re-enabled, it depends on validation independently of Android. Android APK
+publishing does not depend on iOS.
 
 ## Enable builds on every push to main
 
@@ -17,10 +19,42 @@ the Expo account's available capacity.
 3. Commit and push `.eas/workflows/android-preview.yml` to `main`, together with
    the app changes you want included. Each push to `main` starts a new workflow.
 4. Watch the run on the [project workflows page](https://expo.dev/accounts/vnrajasekhar/projects/qotes-app/workflows).
-5. Open each successful build job to get its Android or iPhone installation link.
+5. Open the successful publishing job for the `qotes.apk` download link, or find
+   the new prerelease on [GitHub Releases](https://github.com/kvnrajasekhar/qotes-app/releases).
 
 No GitHub Actions workflow or repository `EXPO_TOKEN` secret is needed for this
 Expo-hosted workflow. Runs use the Expo account's build quota/billing.
+
+## Set up GitHub release publishing
+
+Create a fine-grained GitHub personal access token for `kvnrajasekhar/qotes-app`
+with repository **Contents: Read and write** permission. Add it to the Qotes
+project's Expo environment variables as `GH_TOKEN`, environment **preview**, with
+**Secret** visibility. Enter the value in Expo's dashboard; never commit it or
+name it with an `EXPO_PUBLIC_` prefix. The Expo GitHub integration does not provide
+this publishing token automatically. Expired tokens, pending organization token
+approval or repository tag/release rules can block publishing.
+
+The `publish_android` job downloads the exact successful Android build, accepting
+only an APK, then runs `scripts/publish-android-preview.mjs` with Node's built-in
+APIs. It creates a draft at the build's commit, uploads unchanged APK bytes with
+the asset name `qotes.apk`, and publishes only after upload confirmation. Each
+build gets a separate prerelease tag `android-preview-<EAS_BUILD_ID>`; existing
+assets are never overwritten, and production Latest releases are unaffected.
+An upload failure can leave a draft; retrying the publishing job resumes it.
+
+The direct download URL has this shape:
+
+```text
+https://github.com/kvnrajasekhar/qotes-app/releases/download/android-preview-<EAS_BUILD_ID>/qotes.apk
+```
+
+Download this GitHub asset for the `qotes.apk` filename. Expo's original artifact
+link keeps its Expo-generated name. Each build has its own URL; GitHub's
+`releases/latest/download/qotes.apk` shortcut does not select these prereleases.
+Repository visibility controls access: public repositories expose their APK
+releases publicly; private repositories require appropriate GitHub access.
+Browsers may append a number if a file named `qotes.apk` already exists locally.
 
 ## Configure iPhone signing before the first automated run
 
@@ -53,6 +87,8 @@ npx eas-cli@28.5.0 workflow:run .eas/workflows/android-preview.yml --non-interac
 The run command uploads the local project, including uncommitted app changes
 unless excluded by the upload ignore rules. Do not use `--ref main` when you want
 local changes included; that option builds the remote Git reference instead.
+GitHub release publishing is restricted to push events on main, so ordinary
+manual local workflow runs build previews without publishing a release.
 
 To wait for a specific run and inspect a failed job:
 
@@ -80,4 +116,6 @@ workflow does not submit to either app store or update installed apps automatica
 Reference: [Expo Workflows getting started](https://docs.expo.dev/eas/workflows/get-started/)
 and [workflow syntax](https://docs.expo.dev/eas/workflows/syntax/),
 [build jobs](https://docs.expo.dev/eas/workflows/pre-packaged-jobs/#build) and
-[internal distribution](https://docs.expo.dev/build/internal-distribution/).
+[internal distribution](https://docs.expo.dev/build/internal-distribution/),
+[workflow environment variables](https://docs.expo.dev/eas/workflows/environment/)
+and [GitHub release API permissions](https://docs.github.com/en/rest/releases/releases#create-a-release).

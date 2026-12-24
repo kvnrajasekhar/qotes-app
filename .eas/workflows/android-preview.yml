@@ -23,7 +23,7 @@ jobs:
       - name: Check UI guardrails
         run: npm run check:ui
       - name: Run tests
-        run: node --test "src/**/*.test.mts"
+        run: node --test "src/**/*.test.mts" "scripts/**/*.test.mjs"
 
   build_android:
     name: Build installable Android APK
@@ -33,10 +33,29 @@ jobs:
       platform: android
       profile: preview
 
-  build_ios:
-    name: Build installable iPhone preview
-    needs: [validate]
-    type: build
-    params:
-      platform: ios
-      profile: preview
+  publish_android:
+    name: Publish qotes.apk to GitHub Releases
+    needs: [build_android]
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    environment: preview
+    steps:
+      - uses: eas/checkout
+      - uses: eas/download_build
+        id: download_apk
+        with:
+          build_id: ${{ needs.build_android.outputs.build_id }}
+          extensions: [apk]
+      - name: Publish Android prerelease
+        env:
+          APK_PATH: ${{ steps.download_apk.outputs.artifact_path }}
+          ANDROID_BUILD_ID: ${{ needs.build_android.outputs.build_id }}
+          BUILD_COMMIT_SHA: ${{ needs.build_android.outputs.git_commit_hash }}
+        run: node scripts/publish-android-preview.mjs
+
+  # build_ios:
+  #   name: Build installable iPhone preview
+  #   needs: [validate]
+  #   type: build
+  #   params:
+  #     platform: ios
+  #     profile: preview
