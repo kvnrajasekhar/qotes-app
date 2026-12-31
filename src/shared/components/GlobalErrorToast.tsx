@@ -37,7 +37,7 @@ export function GlobalErrorToast() {
       style={[styles.container, { bottom: insets.bottom + (inTabs && width < 768 ? 72 : 16) }]}
     >
       <View
-        accessibilityRole={status ? 'status' : 'alert'}
+        role={status ? 'status' : 'alert'}
         accessibilityLiveRegion={status ? 'polite' : 'assertive'}
         style={[styles.toast, { backgroundColor: colors.surface, borderColor: colors.border }]}
       >
