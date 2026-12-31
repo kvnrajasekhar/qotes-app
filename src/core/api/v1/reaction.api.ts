@@ -1,6 +1,7 @@
 import { normalizeReactionType, type ReactionType } from '../../../shared/constants/reactions';
 import type { ReactionUser, ReactionUsersPage } from '../../../features/reactions/types/reaction.types';
 import { ApiRequestError, apiRequest } from '../client';
+import { record } from '../response.contract';
 
 export type ReactionAction = 'add' | 'remove' | 'update';
 
@@ -13,7 +14,7 @@ function mapReactionUser(raw: unknown, index: number): ReactionUser | null {
   const type = normalizeReactionType(raw.type);
   if (!type) return null;
 
-  // The server nests the person under `user` and has used both `avatar` and `avatarUrl`.
+  // qotes-server returns flat { _id: userId, username, avatarUrl, type, reactedAt }; also accept nested `user`.
   const user = isRecord(raw.user) ? raw.user : raw;
   const userId = str(user._id ?? raw.userId);
   const username = str(user.username);
@@ -26,7 +27,7 @@ function mapReactionUser(raw: unknown, index: number): ReactionUser | null {
     username,
     ...(avatarUrl ? { avatarUrl } : {}),
     type,
-    createdAt: str(raw.createdAt),
+    createdAt: str(raw.reactedAt ?? raw.createdAt),
   };
 }
 
@@ -36,7 +37,7 @@ export const reactionApiV1 = {
     await apiRequest(`/reaction/${encodeURIComponent(quoteId)}/toggle`, { method: 'POST', body: payload });
   },
 
-  /** GET /reaction/:quoteId?type&cursor&limit: who reacted, optionally filtered by emotion. */
+  /** GET /reaction/:quoteId/users?type&cursor&limit: who reacted, optionally filtered by emotion. */
   async getUsers(
     quoteId: string,
     opts: { type?: ReactionType; cursor?: string; limit?: number; signal?: AbortSignal } = {},
@@ -47,16 +48,21 @@ export const reactionApiV1 = {
       if (opts.cursor !== undefined) query.set('cursor', opts.cursor);
       query.set('limit', String(opts.limit ?? 20));
       const queryString = query.toString();
-      const data = await apiRequest<unknown>(`/reaction/${encodeURIComponent(quoteId)}`, {
-        ...(queryString ? { url: `/reaction/${encodeURIComponent(quoteId)}?${queryString}` } : {}),
-        signal: opts.signal,
-      });
-      const src = isRecord(data) ? data : {};
+      const data = await apiRequest<unknown>(
+        `/reaction/${encodeURIComponent(quoteId)}/users${queryString ? `?${queryString}` : ''}`,
+        {
+          signal: opts.signal,
+          authenticated: 'optional',
+        },
+      );
+      const src = record(data);
+      if (!Array.isArray(src.users)) {
+        throw new Error('The server returned an invalid reaction user list.');
+      }
       const pagination = isRecord(src.pagination) ? src.pagination : {};
       const cursor = str(pagination.nextCursor ?? pagination.cursor) || null;
-      const rows = Array.isArray(src.users) ? src.users : [];
       return {
-        users: rows.map(mapReactionUser).filter((u): u is ReactionUser => u !== null),
+        users: src.users.map(mapReactionUser).filter((u): u is ReactionUser => u !== null),
         pagination: { cursor, hasMore: pagination.hasMore === true && cursor !== null },
       };
     } catch (err) {
